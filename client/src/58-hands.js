@@ -377,12 +377,22 @@ const onKey = (event) => {
     leaveMode();
 };
 
-const enterMode = () => {
-    mode = true;
-    ui.button.setAttribute('aria-pressed', 'true');
-    ui.buttonText.textContent = T('button.close');
-    ui.panel.classList.add('ap-open');
+/* THE HANDS ENTER THE MODE: the listeners, the observer and the first draw --
+   the half of the old enterMode that touches the page. In 'full' the head's
+   enterMode calls this straight after raising the panel; in 'hands' the
+   `pick:on` handler calls it when the head says so. It never touches the button
+   or the panel, and it never asks the server: those are the head's.
 
+   THE PAGE REDRAWS ITSELF, AND THE BADGES MUST NOT DIE OF IT. A click on the
+   site's own button can replace a whole block: the node we remembered is then
+   detached, it measures 0x0, and the badge simply stops being drawn. The
+   observer's callback raises a flag AND NOTHING ELSE; all the work happens in
+   the animation frame of refreshPositions, at most once per frame, so a page
+   that mutates in a loop does not pay a full re-anchoring per mutation record.
+   It is observed on document.body, childList and subtree, and never crosses
+   into the shadow root -- the tool cannot see, or answer, its own drawing. */
+const handsEnter = () => {
+    mode = true;
     document.addEventListener('pointerover', onHover, true);
     document.addEventListener('pointerdown', onClick, true);
     document.addEventListener('click', onClick, true);
@@ -394,21 +404,6 @@ const enterMode = () => {
     // without emitting either scroll or resize.
     timer = window.setInterval(refreshPositions, 500);
 
-    /* THE PAGE REDRAWS ITSELF, AND THE BADGES MUST NOT DIE OF IT. A click on
-       the site's own button can replace a whole block: the node we remembered
-       is then detached, it measures 0x0, and the badge simply stops being
-       drawn.
-
-       The callback raises a flag AND NOTHING ELSE. All the work -- redoing
-       the anchoring, deciding whether the panel changed -- happens in the
-       animation frame of refreshPositions, at most once per frame. A page
-       that mutates in a loop would otherwise pay for a full re-anchoring on
-       every mutation record, which is how an annotation layer turns a lively
-       page into a slow one.
-
-       Observed on document.body, childList and subtree: an element swapped
-       anywhere is what breaks us. It never crosses into the shadow root, so
-       the tool cannot see -- or answer -- its own drawing. */
     if (typeof MutationObserver === 'function') {
         observer = new MutationObserver(() => {
             domDirty = true;
@@ -418,24 +413,21 @@ const enterMode = () => {
     domDirty = false;
     zoneMissing();
 
-    // The markers for what we ALREADY know, straight away; the server is
-    // asked next and will correct if there is anything new. Waiting for the
-    // network to show what is already on screen would suggest an empty page.
+    // The markers for what we ALREADY know, straight away; in 'full' the server
+    // is asked next (the head's reload) and corrects anything new, and in
+    // 'hands' the head sends the list over the bridge. Waiting for either to
+    // show what is already on screen would suggest an empty page.
     drawMarkers();
-    reload();
 };
 
-const leaveMode = () => {
+/* THE HANDS LEAVE THE MODE: the exact undoing of handsEnter, and nothing of the
+   head's. */
+const handsLeave = () => {
     mode = false;
-    closePop();
-    ui.button.setAttribute('aria-pressed', 'false');
-    ui.buttonText.textContent = T('button.open');
-    ui.panel.classList.remove('ap-open');
-    closeForm();
     hideHighlight();
     hovered = null;
-    empty(ui.markers);
-    empty(ui.zones);
+    if (ui.markers) empty(ui.markers);
+    if (ui.zones) empty(ui.zones);
     hideZoneNotice();
 
     document.removeEventListener('pointerover', onHover, true);
@@ -457,5 +449,3 @@ const leaveMode = () => {
         timer = null;
     }
 };
-
-const toggleMode = () => (mode ? leaveMode() : enterMode());

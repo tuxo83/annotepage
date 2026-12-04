@@ -3136,12 +3136,22 @@
         leaveMode();
     };
 
-    const enterMode = () => {
-        mode = true;
-        ui.button.setAttribute('aria-pressed', 'true');
-        ui.buttonText.textContent = T('button.close');
-        ui.panel.classList.add('ap-open');
+    /* THE HANDS ENTER THE MODE: the listeners, the observer and the first draw --
+       the half of the old enterMode that touches the page. In 'full' the head's
+       enterMode calls this straight after raising the panel; in 'hands' the
+       `pick:on` handler calls it when the head says so. It never touches the button
+       or the panel, and it never asks the server: those are the head's.
 
+       THE PAGE REDRAWS ITSELF, AND THE BADGES MUST NOT DIE OF IT. A click on the
+       site's own button can replace a whole block: the node we remembered is then
+       detached, it measures 0x0, and the badge simply stops being drawn. The
+       observer's callback raises a flag AND NOTHING ELSE; all the work happens in
+       the animation frame of refreshPositions, at most once per frame, so a page
+       that mutates in a loop does not pay a full re-anchoring per mutation record.
+       It is observed on document.body, childList and subtree, and never crosses
+       into the shadow root -- the tool cannot see, or answer, its own drawing. */
+    const handsEnter = () => {
+        mode = true;
         document.addEventListener('pointerover', onHover, true);
         document.addEventListener('pointerdown', onClick, true);
         document.addEventListener('click', onClick, true);
@@ -3153,21 +3163,6 @@
         // without emitting either scroll or resize.
         timer = window.setInterval(refreshPositions, 500);
 
-        /* THE PAGE REDRAWS ITSELF, AND THE BADGES MUST NOT DIE OF IT. A click on
-           the site's own button can replace a whole block: the node we remembered
-           is then detached, it measures 0x0, and the badge simply stops being
-           drawn.
-
-           The callback raises a flag AND NOTHING ELSE. All the work -- redoing
-           the anchoring, deciding whether the panel changed -- happens in the
-           animation frame of refreshPositions, at most once per frame. A page
-           that mutates in a loop would otherwise pay for a full re-anchoring on
-           every mutation record, which is how an annotation layer turns a lively
-           page into a slow one.
-
-           Observed on document.body, childList and subtree: an element swapped
-           anywhere is what breaks us. It never crosses into the shadow root, so
-           the tool cannot see -- or answer -- its own drawing. */
         if (typeof MutationObserver === 'function') {
             observer = new MutationObserver(() => {
                 domDirty = true;
@@ -3177,24 +3172,21 @@
         domDirty = false;
         zoneMissing();
 
-        // The markers for what we ALREADY know, straight away; the server is
-        // asked next and will correct if there is anything new. Waiting for the
-        // network to show what is already on screen would suggest an empty page.
+        // The markers for what we ALREADY know, straight away; in 'full' the server
+        // is asked next (the head's reload) and corrects anything new, and in
+        // 'hands' the head sends the list over the bridge. Waiting for either to
+        // show what is already on screen would suggest an empty page.
         drawMarkers();
-        reload();
     };
 
-    const leaveMode = () => {
+    /* THE HANDS LEAVE THE MODE: the exact undoing of handsEnter, and nothing of the
+       head's. */
+    const handsLeave = () => {
         mode = false;
-        closePop();
-        ui.button.setAttribute('aria-pressed', 'false');
-        ui.buttonText.textContent = T('button.open');
-        ui.panel.classList.remove('ap-open');
-        closeForm();
         hideHighlight();
         hovered = null;
-        empty(ui.markers);
-        empty(ui.zones);
+        if (ui.markers) empty(ui.markers);
+        if (ui.zones) empty(ui.zones);
         hideZoneNotice();
 
         document.removeEventListener('pointerover', onHover, true);
@@ -3216,8 +3208,6 @@
             timer = null;
         }
     };
-
-    const toggleMode = () => (mode ? leaveMode() : enterMode());
 
     /* ==== 60-ui.js ==== */
 
@@ -3342,6 +3332,14 @@
     };
 
     /** The interface. Built AFTER the labels: no fallback text to put in. */
+    /* THE ONE LAYER, BUILT FOR THIS ROLE. In 'full' every branch is taken and the
+       layer holds everything, exactly as the tool always has -- same elements, same
+       order, so the floating stylesheet and the pixels are untouched. In 'head' the
+       page-overlay pieces are skipped: the highlight, the numbers and the zone
+       frames are drawn by the hands, in the iframe's own layer. In 'hands' it is the
+       other way round: no button, no panel, no form -- only the overlay. The append
+       ORDER is kept identical to the original for the full tool, so nothing about it
+       can move a pixel. */
     const buildUi = () => {
         const layer = create('div', 'ap-layer');
         // DOCKED (container option): the panel fills the host and there is no
@@ -3350,93 +3348,100 @@
         if (dockEl) layer.classList.add('ap-docked');
         root.appendChild(layer);
 
-        /* -- the button -- */
-        const button = create('button', 'ap-button');
-        button.type = 'button';
-        button.setAttribute('aria-pressed', 'false');
-        button.title = T('button.help');
-        const dot = create('span', 'ap-button-dot');
-        const buttonText = create('span', null, T('button.open'));
-        const buttonCount = create('span', 'ap-button-count');
-        button.appendChild(dot);
-        button.appendChild(buttonText);
-        button.appendChild(buttonCount);
-        button.addEventListener('click', () => toggleMode());
-        layer.appendChild(button);
+        let button = null, buttonText = null, buttonCount = null;
+        let zones = null, zoneNotice = null, highlight = null, label = null, markers = null;
+        let panel = null, sideToggle = null, body = null, keeps = null, footer = null, form = null;
 
-        /* -- the zones a remark can be written in (data-zone) --
-           Before the highlight, so that the outline of the element being pointed
-           at is drawn over the frame of the zone that holds it. */
-        const zones = create('div', 'ap-zones');
-        layer.appendChild(zones);
-        const zoneNotice = create('div', 'ap-zone-notice');
-        zoneNotice.setAttribute('role', 'status');
+        /* -- the button (head) -- */
+        if (ROLE !== 'hands') {
+            button = create('button', 'ap-button');
+            button.type = 'button';
+            button.setAttribute('aria-pressed', 'false');
+            button.title = T('button.help');
+            const dot = create('span', 'ap-button-dot');
+            buttonText = create('span', null, T('button.open'));
+            buttonCount = create('span', 'ap-button-count');
+            button.appendChild(dot);
+            button.appendChild(buttonText);
+            button.appendChild(buttonCount);
+            button.addEventListener('click', () => toggleMode());
+            layer.appendChild(button);
+        }
 
-        /* -- pointing highlight -- */
-        const highlight = create('div', 'ap-highlight');
-        const label = create('div', 'ap-highlight-label');
-        layer.appendChild(highlight);
-        layer.appendChild(label);
-        layer.appendChild(zoneNotice);
+        /* -- the page overlay (hands): zones, pointing highlight, markers --
+           The zones come before the highlight, so that the outline of the element
+           being pointed at is drawn over the frame of the zone that holds it. */
+        if (ROLE !== 'head') {
+            zones = create('div', 'ap-zones');
+            layer.appendChild(zones);
+            zoneNotice = create('div', 'ap-zone-notice');
+            zoneNotice.setAttribute('role', 'status');
 
-        /* -- markers -- */
-        const markers = create('div', 'ap-markers');
-        layer.appendChild(markers);
+            highlight = create('div', 'ap-highlight');
+            label = create('div', 'ap-highlight-label');
+            layer.appendChild(highlight);
+            layer.appendChild(label);
+            layer.appendChild(zoneNotice);
 
-        /* -- panel -- */
-        const panel = create('aside', 'ap-panel');
-        panel.setAttribute('role', 'complementary');
-        const header = create('div', 'ap-panel-header');
-        const title = create('span', 'ap-panel-title', T('panel.title'));
-        const close = create('button', 'ap-link', T('panel.close'));
-        close.type = 'button';
-        close.addEventListener('click', () => leaveMode());
-        /* A REAL BUTTON, in the header, beside Close -- not a draggable title
-           bar. A title bar reads as a title and not as a handle; without
-           snapping, a dragged panel ends up crooked; and under a finger the drag
-           fights the page's own scrolling. Being a button, it is reachable from
-           the keyboard for free, which is why there is no shortcut for this:
-           onKey is a capturing document listener and would fire while somebody
-           is typing their remark in the textarea. */
-        const sideToggle = create('button', 'ap-link ap-side-toggle');
-        sideToggle.type = 'button';
-        sideToggle.addEventListener('click', () => moveSide());
-        header.appendChild(title);
-        header.appendChild(sideToggle);
-        header.appendChild(close);
-        const instructions = create('div', 'ap-panel-instructions');
-        /* With a zone, the sentence says where to click: frames on the page with
-           nothing explaining them read as the site's own decoration. And the zone
-           is judged HERE, once the tool exists on this page, so that a selector
-           that does not parse is said in the console at load -- not on the day a
-           reviewer first tries to click. */
-        instructions.appendChild(create('div', null,
-            T(judgeZone().declared ? 'panel.instructions_zone' : 'panel.instructions')));
-        instructions.appendChild(create('div', null, T('panel.escape')));
-        /* HOW LONG THIS SERVER KEEPS A THREAD, AND ONLY WHERE IT KEEPS ONE FOR A
-           WHILE. "Nothing is ever deleted" is what this tool promises and what it
-           does everywhere except on a server whose operator set an age -- and
-           somebody about to write a remark is entitled to know their remark has a
-           date on it. It goes here, at the top of the panel, read once when the
-           panel opens: under the form it would be repeated at every remark, and
-           behind a button it would be findable rather than said.
+            markers = create('div', 'ap-markers');
+            layer.appendChild(markers);
+        }
 
-           The element is created and left EMPTY when nothing expires, so the
-           panel's own layout is identical on the servers that keep everything --
-           which is all but one of them. */
-        const keeps = create('div', 'ap-panel-keeps');
-        instructions.appendChild(keeps);
-        const body = create('div', 'ap-panel-body');
-        const footer = create('div', 'ap-panel-footer');
-        panel.appendChild(header);
-        panel.appendChild(instructions);
-        panel.appendChild(body);
-        panel.appendChild(footer);
-        layer.appendChild(panel);
+        /* -- the panel and the new-remark form (head) -- */
+        if (ROLE !== 'hands') {
+            panel = create('aside', 'ap-panel');
+            panel.setAttribute('role', 'complementary');
+            const header = create('div', 'ap-panel-header');
+            const title = create('span', 'ap-panel-title', T('panel.title'));
+            const close = create('button', 'ap-link', T('panel.close'));
+            close.type = 'button';
+            close.addEventListener('click', () => leaveMode());
+            /* A REAL BUTTON, in the header, beside Close -- not a draggable title
+               bar. A title bar reads as a title and not as a handle; without
+               snapping, a dragged panel ends up crooked; and under a finger the drag
+               fights the page's own scrolling. Being a button, it is reachable from
+               the keyboard for free, which is why there is no shortcut for this:
+               onKey is a capturing document listener and would fire while somebody
+               is typing their remark in the textarea. */
+            sideToggle = create('button', 'ap-link ap-side-toggle');
+            sideToggle.type = 'button';
+            sideToggle.addEventListener('click', () => moveSide());
+            header.appendChild(title);
+            header.appendChild(sideToggle);
+            header.appendChild(close);
+            const instructions = create('div', 'ap-panel-instructions');
+            /* With a zone, the sentence says where to click: frames on the page with
+               nothing explaining them read as the site's own decoration. And the zone
+               is judged HERE, once the tool exists on this page, so that a selector
+               that does not parse is said in the console at load -- not on the day a
+               reviewer first tries to click. */
+            instructions.appendChild(create('div', null,
+                T(judgeZone().declared ? 'panel.instructions_zone' : 'panel.instructions')));
+            instructions.appendChild(create('div', null, T('panel.escape')));
+            /* HOW LONG THIS SERVER KEEPS A THREAD, AND ONLY WHERE IT KEEPS ONE FOR A
+               WHILE. "Nothing is ever deleted" is what this tool promises and what it
+               does everywhere except on a server whose operator set an age -- and
+               somebody about to write a remark is entitled to know their remark has a
+               date on it. It goes here, at the top of the panel, read once when the
+               panel opens: under the form it would be repeated at every remark, and
+               behind a button it would be findable rather than said.
 
-        /* -- form -- */
-        const form = create('div', 'ap-form');
-        layer.appendChild(form);
+               The element is created and left EMPTY when nothing expires, so the
+               panel's own layout is identical on the servers that keep everything --
+               which is all but one of them. */
+            keeps = create('div', 'ap-panel-keeps');
+            instructions.appendChild(keeps);
+            body = create('div', 'ap-panel-body');
+            footer = create('div', 'ap-panel-footer');
+            panel.appendChild(header);
+            panel.appendChild(instructions);
+            panel.appendChild(body);
+            panel.appendChild(footer);
+            layer.appendChild(panel);
+
+            form = create('div', 'ap-form');
+            layer.appendChild(form);
+        }
 
         ui = {
             layer: layer,
@@ -3456,7 +3461,7 @@
             zoneNotice: zoneNotice
         };
 
-        applySide();
+        if (ROLE !== 'hands') applySide();
         if (dockEl) publishController();
     };
 
@@ -3494,6 +3499,45 @@
             // refused: the property above remains the way in.
         }
     };
+
+    /* -- 14 ter. Entering and leaving the mode -------------------------------
+       The mode is the HEAD's to open and close: the button and the panel are here,
+       and so is the server (reload). The page work -- the listeners, the markers,
+       the pointer -- is the HANDS' (handsEnter/handsLeave, 58-hands).
+
+       In 'full' this calls both halves, in the original order, so nothing it does
+       can move a pixel or change a sequence. In 'head' it does the head's half and
+       tells the hands over the bridge; the hands, booted apart in the iframe, run
+       handsEnter from their `pick:on` handler. A 'hands'-only build never has a
+       button, so it never calls this -- its mode is driven entirely by pick:on/off. */
+    const pickPayload = () => ({ declared: ZONE_DECLARED, selector: ZONE_SELECTOR });
+
+    const enterMode = () => {
+        if (ROLE !== 'hands') {
+            mode = true;
+            ui.button.setAttribute('aria-pressed', 'true');
+            ui.buttonText.textContent = T('button.close');
+            ui.panel.classList.add('ap-open');
+        }
+        if (ROLE === 'head') bridgeSend('pick:on', pickPayload());
+        else handsEnter();
+        if (ROLE !== 'hands') reload();
+    };
+
+    const leaveMode = () => {
+        if (ROLE !== 'hands') {
+            mode = false;
+            closePop();
+            ui.button.setAttribute('aria-pressed', 'false');
+            ui.buttonText.textContent = T('button.open');
+            ui.panel.classList.remove('ap-open');
+            closeForm();
+        }
+        if (ROLE === 'head') bridgeSend('pick:off');
+        else handsLeave();
+    };
+
+    const toggleMode = () => (mode ? leaveMode() : enterMode());
 
     /* -- What the whole project holds ----------------------------------------
        IN THE FOOTER, WHICH IS WHERE THE PANEL ALREADY KEEPS ITS STANDING FACTS:
