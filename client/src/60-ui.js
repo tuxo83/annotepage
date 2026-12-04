@@ -58,6 +58,20 @@ const sendMarkers = () => {
     bridgeSend('markers', { items: items });
 };
 
+/* SHOW A NOTE'S ELEMENT ON THE PAGE. In 'full' the page is right here and
+   showElement scrolls to it; in 'head' the page is in the iframe, so the hands
+   are asked to scroll and flash it. The head cannot see the result across the
+   boundary, so it answers 'scrolled' optimistically -- the orphan case, which
+   is the one that must not promise a scroll, is already decided by the caller
+   (showNote passes 'gone' for an orphan before ever asking). */
+const locate = (note) => {
+    if (ROLE === 'head') {
+        bridgeSend('show', { id: note.id });
+        return 'scrolled';
+    }
+    return showElement(note);
+};
+
 /* A pick came back from the hands. The head owns the decision the hands could
    not make (hard problem 1): a click dismisses an open window; a half-written
    form is kept; otherwise a new form opens on the sent anchor. */
@@ -380,7 +394,7 @@ const showNotes = (notes, orphan, title, why) => {
 const showNote = (note, orphan) => {
     /* THE PAGE IS ASKED TO MOVE FIRST, so that what the window says about it is
        what actually happened rather than a guess made before trying. */
-    const went = orphan ? 'gone' : showElement(note);
+    const went = orphan ? 'gone' : locate(note);
     showNotes([note], orphan, note.title || note.excerpt || T('list.untitled'),
         went === 'scrolled' ? null
             : T(went === 'hidden' ? 'list.not_shown' : 'list.not_here'));
@@ -442,7 +456,7 @@ const noteCard = (note, orphan) => {
     if (!orphan) {
         const show = create('button', 'ap-link', T('note.show'));
         show.type = 'button';
-        show.addEventListener('click', () => showElement(note));
+        show.addEventListener('click', () => locate(note));
         actions.appendChild(show);
     }
     /* Mark resolved, and take that mark back. Without this button, half the

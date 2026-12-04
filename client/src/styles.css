@@ -851,6 +851,25 @@
     display: flex;
 }
 
+/* THE NEW-REMARK FORM, SHOWN IN THE PANEL. Only in frame mode: the clicked
+   element is in another document, so the form cannot float over it (decision
+   A, FRAME-DESIGN). It is then a child of the panel and fills it, over the
+   list, with the panel's own surface -- the panel is a positioning context
+   (fixed when floating, absolute when docked), so inset:0 means "fill it".
+   This class is never added in the ordinary tool, so none of the floating
+   rules above move. */
+.ap-form-in-panel {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: auto;
+    z-index: 2;
+}
+
 .ap-form-title {
     font-size: 15px;
     font-weight: 600;
