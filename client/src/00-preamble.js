@@ -122,7 +122,23 @@ const INSTANCE_SLOT = Symbol.for('annotepage');
    window.annotepageConfig is ours alone, so a name we do not know there is a
    typo, and a typo that is ignored is a setting somebody believes they set. */
 const SETTINGS = ['server', 'project', 'key', 'setup', 'mode', 'path',
-    'domains', 'version', 'environment', 'labels', 'zone', 'page'];
+    'domains', 'version', 'environment', 'labels', 'zone', 'page',
+    'author', 'container'];
+
+/* THE OBJECT-ONLY OPTIONS. Each carries a live JavaScript value -- a function,
+   or an element -- that a data- attribute cannot hold and a tag therefore
+   cannot declare: they are read from window.annotepageConfig alone, never from
+   the tag. They are NOT part of what makes a configuration (COPY_IDENTITY
+   leaves them out), because they are the host page wiring ITSELF to the tool,
+   not a statement about which project runs here: two copies that differ only
+   by them are the same configuration, and a router re-executing the tag does
+   not bring a second tool.
+
+   `container` is in SETTINGS above and not here, because it also has a string
+   form -- a selector -- that a tag can carry; its element form is read beside
+   these two (adoptObjectOption). Each is documented in the client's README,
+   and client/tools/check.mjs refuses a list that has drifted from it. */
+const OBJECT_OPTIONS = ['frame', 'onChange'];
 
 /* Not "written": 60-ui already holds a local of that name, and a helper of the
    whole file shadowed inside one function is a reader's trap for nothing. */
@@ -212,8 +228,14 @@ const data = (script && script.dataset) || {};
    still holding the document would read this one's identity as a different
    configuration and warn about a second tool, on a page carrying one tag.
 
-   3 SINCE `page` JOINED THEM, for that same reason. */
-const IDENTITY_FORMAT = 'annotepage/identity/3';
+   3 SINCE `page` JOINED THEM, for that same reason.
+
+   4 SINCE `author` AND `container` JOINED THE SETTINGS -- two more members in
+   every identity. The object-only options (OBJECT_OPTIONS: frame, onChange)
+   add NO member: they are left out of the identity on purpose, so that a page
+   wiring a callback or an iframe to the tool is not read as a second tool, and
+   a router re-executing its tag is still the same configuration. */
+const IDENTITY_FORMAT = 'annotepage/identity/4';
 const readableIdentity = (value) =>
     typeof value === 'string' && value.indexOf('["' + IDENTITY_FORMAT + '",') === 0;
 const REFUSED_KEPT = 8;
@@ -289,6 +311,13 @@ const objectText = (object) => {
         for (let i = 0; i < names.length; i += 1) {
             const name = names[i];
             if (name === 'version') continue;
+            /* The object-only options are left out of the identity (see
+               OBJECT_OPTIONS): a page wiring a callback or an iframe to the tool
+               is the same configuration with or without them. `container` stays
+               when it is a selector -- a real setting -- and leaves when it is an
+               element, which is page wiring like the other two. */
+            if (name === 'frame' || name === 'onChange') continue;
+            if (name === 'container' && typeof object[name] !== 'string') continue;
             let text;
             try {
                 text = SETTINGS.indexOf(name) === -1
@@ -372,16 +401,40 @@ for (let i = 0; i < SETTINGS.length; i += 1) {
    sources can be compared at all. */
 if (declaredIn(data, 'setup')) fromTag.setup = 'yes';
 
+/* THE OBJECT-ONLY OPTIONS, read apart from the string settings. Each carries a
+   live value a tag cannot hold: a function (onChange), or an element (frame,
+   and container in its element form). They never go into `fromPage`, so the
+   two-sources agreement below never compares them and the identity above never
+   includes them -- they are the page wiring itself to the tool, honoured even
+   when a tag is what configures the project. */
+const pageHandles = {};
+const isElement = (v) => !!v && typeof v === 'object' && v.nodeType === 1;
+
 const fromPage = {};
 if (HAS_CONFIG && !CONFIG_FAILURE) {
     const names = Object.keys(declaredConfig);
     for (let i = 0; i < names.length; i += 1) {
         const name = names[i];
         const value = declaredConfig[name];
-        if (SETTINGS.indexOf(name) === -1) {
+        if (SETTINGS.indexOf(name) === -1 && OBJECT_OPTIONS.indexOf(name) === -1) {
             refuse('tag.config_setting', { name: name },
                 'window.annotepageConfig carries "' + name + '", which is not a '
                 + 'setting of this client. Nothing was read from it.');
+        } else if (name === 'onChange') {
+            // A function, never text: it is kept as a handle, not a setting.
+            if (typeof value === 'function') pageHandles.onChange = value;
+            else refuse('tag.config_function', { name: name },
+                '"onChange" in window.annotepageConfig has to be a function. '
+                + 'Nothing was read from it.');
+        } else if (name === 'frame') {
+            if (isElement(value)) pageHandles.frame = value;
+            else refuse('tag.config_element', { name: name },
+                '"frame" in window.annotepageConfig has to be an element, the '
+                + '<iframe> to annotate. Nothing was read from it.');
+        } else if (name === 'container' && isElement(value)) {
+            // The element form of container; its selector form falls through to
+            // the string branch below and is a setting like any other.
+            pageHandles.container = value;
         } else if (name === 'setup') {
             fromPage.setup = value ? 'yes' : 'no';
         } else if (typeof value === 'string') {
@@ -629,6 +682,29 @@ const ZONE_SELECTOR = read('zone');
    project does strictly nothing, like a directory copied there by mistake.
    That is the rule of silence, applied to setup. */
 const SETUP_REQUESTED = read('setup') === 'yes';
+
+/* -- The embedding options --------------------------------------------------
+   Each is off by default: without it, the tool behaves exactly as it did
+   before any of this existed.
+
+   AUTHOR -- the signature the host declares. Given, the tool signs with it and
+   never shows the "your name" field; empty is "not given", and the tool asks
+   and remembers as it always has. Not normalised here -- 10-utils is evaluated
+   later -- so 90-boot trims and clips it (MAX_AUTHOR) where the name is read. */
+const DECLARED_AUTHOR = read('author');
+const AUTHOR_FIXED = DECLARED_AUTHOR !== '';
+
+/* CONTAINER -- where the panel is drawn. An element handed in the object
+   (CONTAINER_EL), or a selector resolved against the document when the UI is
+   built (CONTAINER_SELECTOR). With neither, the panel floats as always.
+   FRAME -- the <iframe> whose page is annotated. ON_CHANGE -- the host's hook,
+   called when a remark is added, resolved or reopened. All three are page
+   wiring: read from the object alone, and only when the configuration is sound
+   (a refused one draws nothing, so its handles would never be used). */
+const CONTAINER_EL = (!CONFIG_FAILURE && pageHandles.container) || null;
+const CONTAINER_SELECTOR = read('container');
+const FRAME_EL = (!CONFIG_FAILURE && pageHandles.frame) || null;
+const ON_CHANGE = (!CONFIG_FAILURE && pageHandles.onChange) || null;
 
 /* Note-taking context, DECLARED by the host site, never guessed. A
    standalone tool cannot know how the site names its version; the site

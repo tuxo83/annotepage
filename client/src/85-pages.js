@@ -381,6 +381,12 @@ const keepHostAttached = () => {
         if (found[i] !== host && !found[i].shadowRoot) found[i].remove();
     }
     if (!detached) return;
+    /* DOCKED (container option): the host belongs INSIDE the page's element,
+       not on the body. While that element is here, the host goes back into it;
+       once the page has taken its own element away, there is nowhere of ours to
+       put the host back -- the page owns that element's life, and pinning the
+       panel to the body instead would be worse than letting it go with it. */
+    if (dockEl && !dockEl.isConnected) return;
     if (!reattachAllowed(reattached, Date.now())) {
         /* THE BOOT UNDER WAY ENDS HERE TOO. The ping-pong runs in microtasks,
            so it can spend the budget while a label file is still on the
@@ -402,7 +408,7 @@ const keepHostAttached = () => {
         }
         return;
     }
-    body.appendChild(host);
+    (dockEl || body).appendChild(host);
 };
 
 /**

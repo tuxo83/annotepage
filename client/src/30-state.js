@@ -2,6 +2,10 @@
 
 let host = null;            // the single element added to the site
 let root = null;            // its shadow root
+let dockEl = null;          // the element the panel is drawn INSIDE (container
+                            // option), or null when the tool floats as it always
+                            // has. Set at buildHost, read where the host is put
+                            // back after a navigation (85-pages)
 let ui = null;              // the interface elements, once built
 let mode = false;           // is annotation mode on?
 let notes = [];             // the page's notes, as the server states them
@@ -163,6 +167,13 @@ function readAuthor() {
 
 function writeAuthor(value) {
     author = value;
+    // A DECLARED author (AUTHOR_FIXED, 00-preamble) is the host's to set, not
+    // the browser's to remember: it is kept in memory for the session -- which
+    // the line above does -- and never written to the shared author key, where
+    // it would bleed onto every other project reviewed from this browser. This
+    // is also the "keep in memory even when storage throws" the option asks
+    // for: the value is held whatever the storage does, with nothing said.
+    if (AUTHOR_FIXED) return;
     try {
         window.localStorage.setItem(AUTHOR_KEY, value);
     } catch (e) {

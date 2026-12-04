@@ -295,7 +295,10 @@ const start = () => {
     // dropped when it lands (bootIsStale, 85-pages).
     bootRun += 1;
     const run = bootRun;
-    author = readAuthor();
+    /* A DECLARED author wins and is NOT read from storage; otherwise the name
+       this browser remembers, exactly as before. Trimmed and clipped here,
+       where 10-utils exists -- the preamble that read it could not. */
+    author = AUTHOR_FIXED ? clip(normalize(DECLARED_AUTHOR), MAX_AUTHOR) : readAuthor();
     // Read ONCE, here, and never again: the side is asked of the storage at
     // startup like the name, not at every draw.
     side = readSide();

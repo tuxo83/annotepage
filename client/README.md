@@ -69,12 +69,56 @@ the site.
 | `data-version` | the version really being served, as the site names it |
 | `data-environment` | the name of the environment, written into the note as it stands |
 | `data-labels` | a label file belonging to the site, resolved against the document |
+| `data-author` | the reviewer's name: the tool signs with it and never asks for one. Without it, the name is asked for once and remembered. The object's `author` is the same |
+| `data-container` | a CSS selector for an element to draw the panel **inside**, instead of floating it over the page; the host then opens and closes annotation mode itself. The object may pass the element itself. See **Embedding it in an application** |
 
 `data-version` earns its place: when a note is resolved, the tool compares the
 version of the fix with this one to tell "resolved and online" — which folds
 into the history — from "resolved, not deployed yet" — which stays in front of
 the reviewer, because the defect is still on their screen. Missing: the fix is
 taken as not deployed and the note stays visible.
+
+## Embedding it in an application
+
+Four options let the tool sit inside a component you already have, rather than
+float over a whole page. Each is **off by default**: without it, the tool
+behaves exactly as it does today — same tag, same attributes, same format.
+
+- **`author`** — the signature, given once by the host (`data-author`, or
+  `author` in the object). The "your name" field is then never shown and every
+  remark and reply is signed with this name. Left out, the name is asked for and
+  remembered, as before.
+- **`container`** — where the panel is drawn: a CSS selector (`data-container`,
+  or `container`), or — in the object only — the **element itself**. The panel
+  fills that element instead of floating, and there is **no floating button**:
+  the host opens and closes annotation mode. When the tool is ready it sets a
+  small controller on the element and raises a `ready` event on it:
+
+  ```js
+  const box = document.querySelector('#remarks');
+  box.addEventListener('annotepage:ready', () => {
+    myButton.onclick = () => box.annotepage.toggle();
+  });
+  ```
+
+  `box.annotepage` carries `open()`, `close()`, `toggle()` and `isOpen`.
+- **`frame`** — an `<iframe>` (object only) whose page is annotated instead of
+  this one. The iframe is sealed (`sandbox="allow-scripts"`, without
+  `allow-same-origin`): it reaches no network and no storage, and the host
+  cannot touch its DOM. The page inside it loads the small companion
+  `dist/annotepage-frame.js`, which does only the pointing, the numbers and the
+  scrolling; this client, in the host page, holds the panel (drawn in
+  `container`) and talks to the server. The two speak by `postMessage`, each
+  message namespaced and checked by source. The page path (the blind index)
+  comes from the `page` option on the host side, never from the iframe's URL.
+- **`onChange`** — a function (object only), called when a remark is **added,
+  resolved or reopened**, with `{ type, id, title, open, total }`. The tool
+  notifies nothing else; without it, nothing happens.
+
+`frame` and `onChange` carry a live value — an element, a function — that a
+`data-` attribute cannot hold, so they live in `window.annotepageConfig` alone,
+never on a tag. They are page wiring, not a statement about which project runs
+here, so they take no part in the "one tool per page" rule.
 
 ## Translating it
 

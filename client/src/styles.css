@@ -367,6 +367,30 @@
     left: 16px;
 }
 
+/* ----------------------------------------------------------------------------
+   DOCKED (the `container` option): the panel FILLS the element the host page
+   handed over, and there is no floating button -- the page opens and closes the
+   tool. One class, added only when `container` is set (buildUi), so none of the
+   floating layout above is touched without it.
+
+   Two classes of specificity, so it wins over the edge-card rules and over the
+   narrow-screen bottom band below: inside a container, the container's own box
+   is what decides the size, not the viewport. The markers, the highlight and
+   the pointing stay viewport-fixed and are untouched here -- only the panel
+   moves from a floating card to a fill.
+   ---------------------------------------------------------------------------- */
+.ap-docked .ap-button { display: none; }
+.ap-docked .ap-side-toggle { display: none; }
+.ap-docked .ap-panel {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
 .ap-panel-header {
     display: flex;
     align-items: baseline;

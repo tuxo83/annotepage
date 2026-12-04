@@ -9,6 +9,17 @@
  * load them into -- but it shows nothing: the interface itself is only built
  * once the texts are available.
  */
+/* The first element matching a selector, or null -- and null, not a throw, for
+   a selector the browser cannot parse. The container option takes a selector
+   from the host page, and a mistake in it must not take the whole tool down. */
+const firstMatch = (selector) => {
+    try {
+        return document.querySelector(selector);
+    } catch (e) {
+        return null;
+    }
+};
+
 const buildHost = () => {
     // IDEMPOTENT, and this is not a stylistic precaution: the key-pasting
     // screen built the host BEFORE the normal startup asked for it in turn.
@@ -17,20 +28,52 @@ const buildHost = () => {
     // first pasted key.
     if (host) return;
     host = document.createElement('annotepage-notes');
+
+    /* WHERE THE TOOL IS DRAWN. By default it floats: the host is a full-screen,
+       click-through layer pinned to the viewport, exactly as it has always
+       been. With the `container` option it is DOCKED instead -- the host fills
+       the element the host page handed over, the panel fills the host, and
+       there is no floating button (the page opens and closes it, see buildUi).
+       A container asked for but not found on the page is said once and the tool
+       floats: a tool that draws nothing, silently, is the failure nobody finds. */
+    dockEl = CONTAINER_EL
+        || (CONTAINER_SELECTOR ? firstMatch(CONTAINER_SELECTOR) : null);
+    if (!dockEl && (CONTAINER_EL || CONTAINER_SELECTOR)) {
+        complain('the container "' + (CONTAINER_SELECTOR || '[element]') + '" was not '
+            + 'found on the page; the tool falls back to its floating button.');
+    }
+
     // These properties are set INLINE and with !important, on our own
     // element: a site rule aiming at "body > div" must not be able to move
     // the layer. "all: initial" also cuts off any inheritance from the site
     // into the tool.
-    host.style.cssText =
-        'all: initial !important;' +
-        'position: fixed !important;' +
-        'top: 0 !important; left: 0 !important;' +
-        'right: 0 !important; bottom: 0 !important;' +
-        'width: auto !important; height: auto !important;' +
-        'margin: 0 !important; padding: 0 !important; border: 0 !important;' +
-        'pointer-events: none !important;' +
-        'z-index: 2147483000 !important;';
-    document.body.appendChild(host);
+    if (dockEl) {
+        /* DOCKED: the host fills the element it was given and takes part in its
+           layout (position: relative, so the panel's absolute fill is measured
+           against it). Still click-through at the host -- only the panel inside
+           takes clicks -- and the markers and highlight stay viewport-fixed, so
+           pointing at the page works exactly as when floating. */
+        host.style.cssText =
+            'all: initial !important;' +
+            'position: relative !important;' +
+            'display: block !important;' +
+            'width: 100% !important; height: 100% !important;' +
+            'margin: 0 !important; padding: 0 !important; border: 0 !important;' +
+            'pointer-events: none !important;' +
+            'z-index: 2147483000 !important;';
+        dockEl.appendChild(host);
+    } else {
+        host.style.cssText =
+            'all: initial !important;' +
+            'position: fixed !important;' +
+            'top: 0 !important; left: 0 !important;' +
+            'right: 0 !important; bottom: 0 !important;' +
+            'width: auto !important; height: auto !important;' +
+            'margin: 0 !important; padding: 0 !important; border: 0 !important;' +
+            'pointer-events: none !important;' +
+            'z-index: 2147483000 !important;';
+        document.body.appendChild(host);
+    }
     // And kept there: a router that swaps the body takes it along (85-pages).
     watchHost();
     root = host.attachShadow({ mode: 'open' });
@@ -78,6 +121,10 @@ const buildHost = () => {
 /** The interface. Built AFTER the labels: no fallback text to put in. */
 const buildUi = () => {
     const layer = create('div', 'ap-layer');
+    // DOCKED (container option): the panel fills the host and there is no
+    // floating button. One class carries both, so the floating stylesheet is
+    // untouched -- without `container`, this class is never added.
+    if (dockEl) layer.classList.add('ap-docked');
     root.appendChild(layer);
 
     /* -- the button -- */
@@ -187,6 +234,42 @@ const buildUi = () => {
     };
 
     applySide();
+    if (dockEl) publishController();
+};
+
+/* THE HOST PAGE'S HANDLE ON A DOCKED TOOL. With no floating button, the page is
+   what opens and closes annotation mode, so the tool hands it a small controller
+   ON THE CONTAINER ELEMENT and raises a `ready` event on it. The event may be
+   missed by a listener attached too late; the handle is a property as well, so
+   the page can either wait for the event or read `el.annotepage` when it likes.
+
+       const box = document.querySelector('#remarks');
+       const wire = () => myButton.onclick = () => box.annotepage.toggle();
+       box.annotepage ? wire() : box.addEventListener('annotepage:ready', wire);
+
+   Nothing here reaches into the page; the page reaches into nothing of ours. */
+const publishController = () => {
+    if (!dockEl) return;
+    const controller = {
+        open: () => { if (!mode) enterMode(); },
+        close: () => { if (mode) leaveMode(); },
+        toggle: () => toggleMode(),
+        get isOpen() { return mode; }
+    };
+    try {
+        dockEl.annotepage = controller;
+    } catch (e) {
+        // A frozen or exotic element we cannot write a property on: the event
+        // below still fires, and the page can keep its own reference from it.
+    }
+    try {
+        dockEl.dispatchEvent(new CustomEvent('annotepage:ready', {
+            detail: { annotepage: controller }
+        }));
+    } catch (e) {
+        // CustomEvent absent (it is everywhere the tool runs) or dispatch
+        // refused: the property above remains the way in.
+    }
 };
 
 /* -- What the whole project holds ----------------------------------------
@@ -855,7 +938,11 @@ const resolutionForm = (note, mark) => {
                 if (name) writeAuthor(name);
                 block.remove();
                 // As everywhere: we read the server back instead of assuming.
-                reload();
+                const done = reload();
+                // The host hears of it once the counts are the panel's again:
+                // "resolved" when a fix was marked, "reopened" when one was
+                // taken back. Nothing fires without a hook (notifyChange).
+                if (ON_CHANGE) done.then(() => notifyChange(mark ? 'resolved' : 'reopened', note));
             }, () => {
                 confirm.disabled = false;
                 cancel.disabled = false;
@@ -1363,6 +1450,43 @@ const modeBadge = () => {
     return block;
 };
 
+/* WHAT IS STILL IN FRONT OF THE READER, AND HOW MANY THERE HAVE BEEN, in one
+   place: the button's count, and the hook's. The same test the panel uses to
+   fold a note away -- resolved AND online has done its job, anything else is
+   still there. Orphans count with the rest: they are shown, so they are in
+   front of somebody. */
+const pageCounts = () => {
+    let open = 0;
+    for (let i = 0; i < notes.length; i += 1) {
+        const n = notes[i];
+        if (!(n.resolved_at && alreadyDeployed(n.resolved_version))) open += 1;
+    }
+    return { open: open, total: notes.length };
+};
+
+/* THE HOST'S HOOK (onChange, 00-preamble), called when a remark is ADDED,
+   RESOLVED or REOPENED -- and for nothing else. It is the host page's own code,
+   so it runs inside a try: a throw from it must not break a tool that has just
+   succeeded at what it was asked, and the action itself is already done. The
+   counts are the page's, read after the reload that every such action triggers,
+   so they are exactly what the panel shows. */
+const notifyChange = (type, note) => {
+    if (!ON_CHANGE) return;
+    const counts = pageCounts();
+    try {
+        ON_CHANGE({
+            type: type,
+            id: note && note.id !== undefined && note.id !== null ? note.id : null,
+            title: (note && (note.title || note.excerpt)) || '',
+            open: counts.open,
+            total: counts.total
+        });
+    } catch (e) {
+        /* The host's hook threw: its problem, not the tool's. Nothing else is
+           notified, by rule -- the tool tells the host, it does not react. */
+    }
+};
+
 const drawPanel = () => {
     /* HOW LONG A THREAD IS KEPT, refreshed with the rest: the value arrives
        with the first list and can change under a server that was reconfigured
@@ -1492,13 +1616,18 @@ const drawPanel = () => {
            takes the whole width; everything after it starts a line. */
         const who = create('div', 'ap-foot-who');
         who.appendChild(create('span', null, T('author.known', { name: author })));
-        const change = create('button', 'ap-link', T('author.change'));
-        change.type = 'button';
-        change.addEventListener('click', () => {
-            writeAuthor('');
-            drawPanel();
-        });
-        who.appendChild(change);
+        /* No way to change a DECLARED name: the host set it, and the field it
+           would reopen is the one the option hides. The name is still SHOWN --
+           you see what you sign with -- it just cannot be cleared from here. */
+        if (!AUTHOR_FIXED) {
+            const change = create('button', 'ap-link', T('author.change'));
+            change.type = 'button';
+            change.addEventListener('click', () => {
+                writeAuthor('');
+                drawPanel();
+            });
+            who.appendChild(change);
+        }
         ui.footer.appendChild(who);
     }
 
@@ -1560,21 +1689,11 @@ const drawPanel = () => {
         ui.footer.appendChild(forget);
     }
 
-    /* WHAT IS STILL IN FRONT OF THE READER, AND HOW MANY THERE HAVE BEEN.
-       The same test the panel uses to fold a note away, applied to the whole
-       list: resolved AND online has done its job, anything else is still
-       there. Orphans are counted with the rest -- they are shown, so they are
-       in front of somebody.
-
-       The single number is kept while nothing has been fixed yet: "3 notes"
+    /* The single number is kept while nothing has been fixed yet: "3 notes"
        says it better than "3 of 3", and that is the state a page spends its
-       first day in. */
-    const total = notes.length;
-    let open = 0;
-    for (let i = 0; i < notes.length; i += 1) {
-        const n = notes[i];
-        if (!(n.resolved_at && alreadyDeployed(n.resolved_version))) open += 1;
-    }
+       first day in. The counts themselves are pageCounts (above), shared with
+       the host's hook so the two never drift. */
+    const { open, total } = pageCounts();
     /* AND THE WINDOW FOLLOWS. Replying or resolving redraws this panel from
        what the server answered; a window still showing the card as it was
        would be the one place on screen telling the old story. The remark is
@@ -1751,16 +1870,20 @@ const openForm = (el, existingText) => {
            colleague who used the same machine. */
         const reminder = create('div', 'ap-form-signature');
         reminder.appendChild(create('span', null, T('author.known', { name: author })));
-        const change = create('button', 'ap-link', T('author.change'));
-        change.type = 'button';
-        change.addEventListener('click', () => {
-            // The remark in progress is CARRIED OVER into the rebuilt form:
-            // changing the name does not cost what has been written.
-            const pending = area.value;
-            writeAuthor('');
-            openForm(el, pending);
-        });
-        reminder.appendChild(change);
+        // A declared name is shown here too, so you see what you sign with, but
+        // it offers no way to change it (AUTHOR_FIXED): that is the host's call.
+        if (!AUTHOR_FIXED) {
+            const change = create('button', 'ap-link', T('author.change'));
+            change.type = 'button';
+            change.addEventListener('click', () => {
+                // The remark in progress is CARRIED OVER into the rebuilt form:
+                // changing the name does not cost what has been written.
+                const pending = area.value;
+                writeAuthor('');
+                openForm(el, pending);
+            });
+            reminder.appendChild(change);
+        }
         form.appendChild(reminder);
     }
 
@@ -1813,6 +1936,9 @@ const openForm = (el, existingText) => {
         /* The page path goes into the PAYLOAD, never into the query string:
            the server groups by blind index. In plain mode it still files it
            in its "page" column, as in format 1. */
+        // The ids present BEFORE the send, so the one the reload brings back can
+        // be told from the rest and named to the host's hook (onChange).
+        const before = notes.map((n) => n.id);
         noteBody({
             page: pagePath(),
             selector: cssPath(el),
@@ -1835,7 +1961,17 @@ const openForm = (el, existingText) => {
             }
             writeAuthor(writer);
             closeForm();
-            reload();
+            const done = reload();
+            // The host hears "added" once the new remark is on the list, named
+            // by the note the reload brought back that was not there before.
+            // Nothing fires without a hook (notifyChange).
+            if (ON_CHANGE) done.then(() => {
+                let added = null;
+                for (let i = 0; i < notes.length; i += 1) {
+                    if (before.indexOf(notes[i].id) === -1) { added = notes[i]; break; }
+                }
+                notifyChange('added', added || { id: null, title: excerpt });
+            });
         }, () => {
             send.disabled = false;
             cancel.disabled = false;

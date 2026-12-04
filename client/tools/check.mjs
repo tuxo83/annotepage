@@ -276,7 +276,10 @@ const main = async () => {
             + ' SETUP_REQUESTED: SETUP_REQUESTED, MODE: MODE, PATH_PREFIX: PATH_PREFIX,'
             + ' DOMAINS: DOMAINS.join("|"), FAILURE: CONFIG_FAILURE, IDENTITY: COPY_IDENTITY,'
             + ' ZONE_DECLARED: ZONE_DECLARED, ZONE_SELECTOR: ZONE_SELECTOR,'
-            + ' DECLARED_PAGE: DECLARED_PAGE };'
+            + ' DECLARED_PAGE: DECLARED_PAGE,'
+            + ' AUTHOR: DECLARED_AUTHOR, AUTHOR_FIXED: AUTHOR_FIXED,'
+            + ' CONTAINER: CONTAINER_SELECTOR, CONTAINER_EL: !!CONTAINER_EL,'
+            + ' FRAME_EL: !!FRAME_EL, ON_CHANGE: !!ON_CHANGE };'
         )(win, doc, { origin: SITE });
         return { got: got, warnings: warnings };
     };
@@ -375,6 +378,55 @@ const main = async () => {
         'tag.config_value:domains');
     check('an object that is not an object is refused',
         refusal(settingsOf({ global: 'https://api.example.com/api.php' })), 'tag.config_shape');
+
+    /* -- The embedding options ----------------------------------------
+       author and container are ORDINARY string settings: read from a tag or an
+       object, and carried in the identity. The object-only options (frame,
+       onChange) carry a live value a tag cannot hold, are read from the object
+       alone, and are kept OUT of the identity and out of the two-sources
+       agreement -- they are the page wiring itself to the tool, not a statement
+       about which project runs here. */
+    const EMB_TAG = SITE + '/js/annotepage.js';
+    const anElement = { nodeType: 1 };
+    const aFunction = function () {};
+    check('author and container are read from a tag',
+        (() => { const r = settingsOf({ src: EMB_TAG,
+            dataset: { server: API, key: VECTOR_SALT, author: 'Robin', container: '#remarks' } });
+            return r.got.AUTHOR + '|' + r.got.AUTHOR_FIXED + '|' + r.got.CONTAINER; })(),
+        'Robin|true|#remarks');
+    check('and the same two from an object',
+        (() => { const r = settingsOf({ global: { server: API, key: VECTOR_SALT,
+            author: 'Robin', container: '#remarks' } });
+            return r.got.AUTHOR + '|' + r.got.CONTAINER; })(), 'Robin|#remarks');
+    check('no author declared is not a fixed author',
+        settingsOf({ global: { server: API, key: VECTOR_SALT } }).got.AUTHOR_FIXED, false);
+    check('container as an element is a handle, not the selector setting',
+        (() => { const r = settingsOf({ global: { server: API, key: VECTOR_SALT, container: anElement } });
+            return refusal(r) + '|' + r.got.CONTAINER_EL + '|' + JSON.stringify(r.got.CONTAINER); })(),
+        'none|true|""');
+    check('frame takes an element and onChange a function, both handles',
+        (() => { const r = settingsOf({ global: { server: API, key: VECTOR_SALT,
+            frame: anElement, onChange: aFunction } });
+            return refusal(r) + '|' + r.got.FRAME_EL + '|' + r.got.ON_CHANGE; })(),
+        'none|true|true');
+    check('a frame that is not an element is refused, by name',
+        refusal(settingsOf({ global: { server: API, key: VECTOR_SALT, frame: '#f' } })),
+        'tag.config_element:frame');
+    check('an onChange that is not a function is refused, by name',
+        refusal(settingsOf({ global: { server: API, key: VECTOR_SALT, onChange: 'go' } })),
+        'tag.config_function:onChange');
+    check('an object-only option beside a configuring tag is not a disagreement',
+        refusal(settingsOf({ src: EMB_TAG, dataset: { server: API, key: VECTOR_SALT },
+            global: { onChange: aFunction, frame: anElement } })), 'none');
+    check('frame and onChange added to a config do not change its identity',
+        settingsOf({ global: { server: API, project: ID, onChange: aFunction, frame: anElement } }).got.IDENTITY
+            === settingsOf({ global: { server: API, project: ID } }).got.IDENTITY, true);
+    check('a container element does not change it either',
+        settingsOf({ global: { server: API, project: ID, container: anElement } }).got.IDENTITY
+            === settingsOf({ global: { server: API, project: ID } }).got.IDENTITY, true);
+    check('but a declared author is part of the identity',
+        settingsOf({ src: EMB_TAG, dataset: { server: API, project: ID, author: 'Robin' } }).got.IDENTITY
+            === settingsOf({ src: EMB_TAG, dataset: { server: API, project: ID } }).got.IDENTITY, false);
 
     /* -- And the case this whole thing exists for ---------------------- */
     const nothing = settingsOf({});
@@ -531,11 +583,25 @@ const main = async () => {
     const listed = quoted.map((q) => q.slice(1, -1));
     const readme = readFileSync(join(HERE, '..', 'README.md'), 'utf8');
     const documented = [...readme.matchAll(/^\|\s*`data-([a-z]+)`\s*\|/gm)].map((m) => m[1]);
-    check('the client reads twelve settings', listed.length, 12);
+    check('the client reads fourteen settings', listed.length, 14);
     check('and the readme documents those, and only those',
         listed.filter((s) => !documented.includes(s))
-            .concat(documented.filter((s) => !listed.includes(s))).join(', ') || 'the same twelve',
-        'the same twelve');
+            .concat(documented.filter((s) => !listed.includes(s))).join(', ') || 'the same fourteen',
+        'the same fourteen');
+
+    /* AND THE OBJECT-ONLY OPTIONS, documented too -- but NOT as data- attributes:
+       a function and an element cannot ride on a tag (00-preamble, OBJECT_OPTIONS).
+       They are named in the README's embedding section, in backticks. Same class
+       of drift as the settings above: one added here and not there is one nobody
+       can discover. The name may hold a capital (onChange), so the match is not
+       the lower-case-only one the settings use. */
+    const objectOnly = ((preamble.match(/const OBJECT_OPTIONS = \[([\s\S]*?)\];/) || [])[1] || '')
+        .match(/'([a-zA-Z]+)'/g) || [];
+    const optionNames = objectOnly.map((q) => q.slice(1, -1));
+    check('two object-only options', optionNames.length, 2);
+    check('and the readme names each of them',
+        optionNames.filter((o) => !readme.includes('`' + o + '`')).join(', ') || 'both',
+        'both');
 
     /* -- THE ZONE (data-zone) ----------------------------------------------
        Where a remark can be WRITTEN, never where one is read. What runs here
@@ -978,6 +1044,7 @@ const main = async () => {
             let PROJECT = '';
             let PUBLIC_KEY = false;
             const DECLARED_KEY = '', DECLARED_PROJECT = '', KEY_DECLARED = false, SETUP_REQUESTED = false;
+            const DECLARED_AUTHOR = '', AUTHOR_FIXED = false, MAX_AUTHOR = 80, ON_CHANGE = null;
             const DOMAINS = [];
             const PATH_PREFIX = h.prefix || '';
             const COPY_IDENTITY = 'harness';
