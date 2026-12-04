@@ -1,292 +1,3 @@
-/* -- 13. Building the interface -------------------------------------------
-   Everything below lives in the shadow root. The host site sees none of it,
-   and is seen by none of it. */
-
-/**
- * The host element and its shadow root, and NOTHING ELSE.
- *
- * It is created before the labels are loaded -- a shadow root is needed to
- * load them into -- but it shows nothing: the interface itself is only built
- * once the texts are available.
- */
-/* The first element matching a selector, or null -- and null, not a throw, for
-   a selector the browser cannot parse. The container option takes a selector
-   from the host page, and a mistake in it must not take the whole tool down. */
-const firstMatch = (selector) => {
-    try {
-        return document.querySelector(selector);
-    } catch (e) {
-        return null;
-    }
-};
-
-const buildHost = () => {
-    // IDEMPOTENT, and this is not a stylistic precaution: the key-pasting
-    // screen built the host BEFORE the normal startup asked for it in turn.
-    // Without this guard, the site received TWO elements, one of them empty
-    // and orphaned -- the promise "one single element added" fell over at the
-    // first pasted key.
-    if (host) return;
-    host = document.createElement('annotepage-notes');
-
-    /* WHERE THE TOOL IS DRAWN. By default it floats: the host is a full-screen,
-       click-through layer pinned to the viewport, exactly as it has always
-       been. With the `container` option it is DOCKED instead -- the host fills
-       the element the host page handed over, the panel fills the host, and
-       there is no floating button (the page opens and closes it, see buildUi).
-       A container asked for but not found on the page is said once and the tool
-       floats: a tool that draws nothing, silently, is the failure nobody finds. */
-    dockEl = CONTAINER_EL
-        || (CONTAINER_SELECTOR ? firstMatch(CONTAINER_SELECTOR) : null);
-    if (!dockEl && (CONTAINER_EL || CONTAINER_SELECTOR)) {
-        complain('the container "' + (CONTAINER_SELECTOR || '[element]') + '" was not '
-            + 'found on the page; the tool falls back to its floating button.');
-    }
-
-    // These properties are set INLINE and with !important, on our own
-    // element: a site rule aiming at "body > div" must not be able to move
-    // the layer. "all: initial" also cuts off any inheritance from the site
-    // into the tool.
-    if (dockEl) {
-        /* DOCKED: the host fills the element it was given and takes part in its
-           layout (position: relative, so the panel's absolute fill is measured
-           against it). Still click-through at the host -- only the panel inside
-           takes clicks -- and the markers and highlight stay viewport-fixed, so
-           pointing at the page works exactly as when floating. */
-        host.style.cssText =
-            'all: initial !important;' +
-            'position: relative !important;' +
-            'display: block !important;' +
-            'width: 100% !important; height: 100% !important;' +
-            'margin: 0 !important; padding: 0 !important; border: 0 !important;' +
-            'pointer-events: none !important;' +
-            'z-index: 2147483000 !important;';
-        dockEl.appendChild(host);
-    } else {
-        host.style.cssText =
-            'all: initial !important;' +
-            'position: fixed !important;' +
-            'top: 0 !important; left: 0 !important;' +
-            'right: 0 !important; bottom: 0 !important;' +
-            'width: auto !important; height: auto !important;' +
-            'margin: 0 !important; padding: 0 !important; border: 0 !important;' +
-            'pointer-events: none !important;' +
-            'z-index: 2147483000 !important;';
-        document.body.appendChild(host);
-    }
-    // And kept there: a router that swaps the body takes it along (85-pages).
-    watchHost();
-    root = host.attachShadow({ mode: 'open' });
-
-    /* The stylesheet is PUT HERE, in a <style>, and not loaded by a <link>
-       as in the original tool.
-
-       Reason: the client goes to a CDN under SRI. A second request to a
-       neighbouring file would mean a second digest to keep up to date, and
-       nobody keeps two digests in agreement for long. One file, one digest,
-       one thing to check.
-
-       Pleasant side effect: the sheet is there before the first pixel. The
-       hiding and then showing of the host element, which existed so as not
-       to show the tool unstyled for a fraction of a second, no longer has
-       any reason to be and is gone.
-
-       The price, to be stated: the sheet weighs in the served file, and the
-       styling can no longer be replaced by changing a neighbouring file -- it
-       has to be rebuilt. */
-    /* Two routes, and the first is not vanity: a strict content security
-       policy (style-src without 'unsafe-inline') BLOCKS a <style> element,
-       and the tool would show up unstyled -- which looks like a broken page.
-       A CONSTRUCTED sheet, on the other hand, is not an inline sheet in the
-       policy's sense, and goes through. We keep <style> for the browsers
-       that do not construct sheets. */
-    let placed = false;
-    try {
-        if (root.adoptedStyleSheets && typeof CSSStyleSheet === 'function') {
-            const sheet = new CSSStyleSheet();
-            sheet.replaceSync(STYLES);
-            root.adoptedStyleSheets = [sheet];
-            placed = true;
-        }
-    } catch (e) {
-        placed = false;
-    }
-    if (!placed) {
-        const style = document.createElement('style');
-        style.textContent = STYLES;
-        root.appendChild(style);
-    }
-};
-
-/** The interface. Built AFTER the labels: no fallback text to put in. */
-/* THE ONE LAYER, BUILT FOR THIS ROLE. In 'full' every branch is taken and the
-   layer holds everything, exactly as the tool always has -- same elements, same
-   order, so the floating stylesheet and the pixels are untouched. In 'head' the
-   page-overlay pieces are skipped: the highlight, the numbers and the zone
-   frames are drawn by the hands, in the iframe's own layer. In 'hands' it is the
-   other way round: no button, no panel, no form -- only the overlay. The append
-   ORDER is kept identical to the original for the full tool, so nothing about it
-   can move a pixel. */
-const buildUi = () => {
-    const layer = create('div', 'ap-layer');
-    // DOCKED (container option): the panel fills the host and there is no
-    // floating button. One class carries both, so the floating stylesheet is
-    // untouched -- without `container`, this class is never added.
-    if (dockEl) layer.classList.add('ap-docked');
-    root.appendChild(layer);
-
-    let button = null, buttonText = null, buttonCount = null;
-    let zones = null, zoneNotice = null, highlight = null, label = null, markers = null;
-    let panel = null, sideToggle = null, body = null, keeps = null, footer = null, form = null;
-
-    /* -- the button (head) -- */
-    if (ROLE !== 'hands') {
-        button = create('button', 'ap-button');
-        button.type = 'button';
-        button.setAttribute('aria-pressed', 'false');
-        button.title = T('button.help');
-        const dot = create('span', 'ap-button-dot');
-        buttonText = create('span', null, T('button.open'));
-        buttonCount = create('span', 'ap-button-count');
-        button.appendChild(dot);
-        button.appendChild(buttonText);
-        button.appendChild(buttonCount);
-        button.addEventListener('click', () => toggleMode());
-        layer.appendChild(button);
-    }
-
-    /* -- the page overlay (hands): zones, pointing highlight, markers --
-       The zones come before the highlight, so that the outline of the element
-       being pointed at is drawn over the frame of the zone that holds it. */
-    if (ROLE !== 'head') {
-        zones = create('div', 'ap-zones');
-        layer.appendChild(zones);
-        zoneNotice = create('div', 'ap-zone-notice');
-        zoneNotice.setAttribute('role', 'status');
-
-        highlight = create('div', 'ap-highlight');
-        label = create('div', 'ap-highlight-label');
-        layer.appendChild(highlight);
-        layer.appendChild(label);
-        layer.appendChild(zoneNotice);
-
-        markers = create('div', 'ap-markers');
-        layer.appendChild(markers);
-    }
-
-    /* -- the panel and the new-remark form (head) -- */
-    if (ROLE !== 'hands') {
-        panel = create('aside', 'ap-panel');
-        panel.setAttribute('role', 'complementary');
-        const header = create('div', 'ap-panel-header');
-        const title = create('span', 'ap-panel-title', T('panel.title'));
-        const close = create('button', 'ap-link', T('panel.close'));
-        close.type = 'button';
-        close.addEventListener('click', () => leaveMode());
-        /* A REAL BUTTON, in the header, beside Close -- not a draggable title
-           bar. A title bar reads as a title and not as a handle; without
-           snapping, a dragged panel ends up crooked; and under a finger the drag
-           fights the page's own scrolling. Being a button, it is reachable from
-           the keyboard for free, which is why there is no shortcut for this:
-           onKey is a capturing document listener and would fire while somebody
-           is typing their remark in the textarea. */
-        sideToggle = create('button', 'ap-link ap-side-toggle');
-        sideToggle.type = 'button';
-        sideToggle.addEventListener('click', () => moveSide());
-        header.appendChild(title);
-        header.appendChild(sideToggle);
-        header.appendChild(close);
-        const instructions = create('div', 'ap-panel-instructions');
-        /* With a zone, the sentence says where to click: frames on the page with
-           nothing explaining them read as the site's own decoration. And the zone
-           is judged HERE, once the tool exists on this page, so that a selector
-           that does not parse is said in the console at load -- not on the day a
-           reviewer first tries to click. */
-        instructions.appendChild(create('div', null,
-            T(judgeZone().declared ? 'panel.instructions_zone' : 'panel.instructions')));
-        instructions.appendChild(create('div', null, T('panel.escape')));
-        /* HOW LONG THIS SERVER KEEPS A THREAD, AND ONLY WHERE IT KEEPS ONE FOR A
-           WHILE. "Nothing is ever deleted" is what this tool promises and what it
-           does everywhere except on a server whose operator set an age -- and
-           somebody about to write a remark is entitled to know their remark has a
-           date on it. It goes here, at the top of the panel, read once when the
-           panel opens: under the form it would be repeated at every remark, and
-           behind a button it would be findable rather than said.
-
-           The element is created and left EMPTY when nothing expires, so the
-           panel's own layout is identical on the servers that keep everything --
-           which is all but one of them. */
-        keeps = create('div', 'ap-panel-keeps');
-        instructions.appendChild(keeps);
-        body = create('div', 'ap-panel-body');
-        footer = create('div', 'ap-panel-footer');
-        panel.appendChild(header);
-        panel.appendChild(instructions);
-        panel.appendChild(body);
-        panel.appendChild(footer);
-        layer.appendChild(panel);
-
-        form = create('div', 'ap-form');
-        layer.appendChild(form);
-    }
-
-    ui = {
-        layer: layer,
-        button: button,
-        buttonText: buttonText,
-        buttonCount: buttonCount,
-        highlight: highlight,
-        label: label,
-        markers: markers,
-        panel: panel,
-        sideToggle: sideToggle,
-        body: body,
-        keeps: keeps,
-        footer: footer,
-        form: form,
-        zones: zones,
-        zoneNotice: zoneNotice
-    };
-
-    if (ROLE !== 'hands') applySide();
-    if (dockEl) publishController();
-};
-
-/* THE HOST PAGE'S HANDLE ON A DOCKED TOOL. With no floating button, the page is
-   what opens and closes annotation mode, so the tool hands it a small controller
-   ON THE CONTAINER ELEMENT and raises a `ready` event on it. The event may be
-   missed by a listener attached too late; the handle is a property as well, so
-   the page can either wait for the event or read `el.annotepage` when it likes.
-
-       const box = document.querySelector('#remarks');
-       const wire = () => myButton.onclick = () => box.annotepage.toggle();
-       box.annotepage ? wire() : box.addEventListener('annotepage:ready', wire);
-
-   Nothing here reaches into the page; the page reaches into nothing of ours. */
-const publishController = () => {
-    if (!dockEl) return;
-    const controller = {
-        open: () => { if (!mode) enterMode(); },
-        close: () => { if (mode) leaveMode(); },
-        toggle: () => toggleMode(),
-        get isOpen() { return mode; }
-    };
-    try {
-        dockEl.annotepage = controller;
-    } catch (e) {
-        // A frozen or exotic element we cannot write a property on: the event
-        // below still fires, and the page can keep its own reference from it.
-    }
-    try {
-        dockEl.dispatchEvent(new CustomEvent('annotepage:ready', {
-            detail: { annotepage: controller }
-        }));
-    } catch (e) {
-        // CustomEvent absent (it is everywhere the tool runs) or dispatch
-        // refused: the property above remains the way in.
-    }
-};
-
 /* -- 14 ter. Entering and leaving the mode -------------------------------
    The mode is the HEAD's to open and close: the button and the panel are here,
    and so is the server (reload). The page work -- the listeners, the markers,
@@ -325,6 +36,87 @@ const leaveMode = () => {
 };
 
 const toggleMode = () => (mode ? leaveMode() : enterMode());
+
+/* -- 14 quater. The head's side of the bridge (frame mode) ----------------
+   Wired only in 'head' (startHeadBridge, from the boot). In 'full' and 'hands'
+   none of this runs, and in 'hands' these names are never reached. */
+
+/* The marker dataset the hands draw: the anchor of each note, and the state the
+   head computed for it -- the hands do not know the site version noteState
+   needs, so they never recompute it (FRAME-DESIGN, data model). */
+const markerItem = (note) => ({
+    id: note.id,
+    selector: note.selector,
+    fingerprint: note.fingerprint,
+    excerpt: note.excerpt,
+    state: noteState(note)
+});
+
+const sendMarkers = () => {
+    const items = [];
+    for (let i = 0; i < notes.length; i += 1) items.push(markerItem(notes[i]));
+    bridgeSend('markers', { items: items });
+};
+
+/* A pick came back from the hands. The head owns the decision the hands could
+   not make (hard problem 1): a click dismisses an open window; a half-written
+   form is kept; otherwise a new form opens on the sent anchor. */
+const headPicked = (data) => {
+    if (pop) { closePop(); return; }
+    if (ui.form.classList.contains('ap-open')) {
+        const written = ui.form.querySelector('.ap-area');
+        if (written && written.value.trim() !== '') return;
+    }
+    openForm(data || {});
+};
+
+/* A marker was tapped in the iframe: the window for those notes opens here. */
+const headTapped = (data) => {
+    const ids = (data && data.ids) || [];
+    const group = [];
+    for (let i = 0; i < notes.length; i += 1) {
+        if (ids.indexOf(notes[i].id) !== -1) group.push(notes[i]);
+    }
+    if (group.length) showNotes(group, false, group[0].excerpt || T('list.untitled'), null);
+};
+
+/* The hands re-anchored and say which notes they could not place: the panel's
+   orphan section is the head's to show, from the ids they sent. */
+const headAnchored = (data) => {
+    const ids = (data && data.orphanIds) || [];
+    const next = [];
+    for (let i = 0; i < notes.length; i += 1) {
+        if (ids.indexOf(notes[i].id) !== -1) next.push(notes[i]);
+    }
+    orphans = next;
+    drawPanel();
+};
+
+/* Escape pressed over the sealed page: the head runs its own cascade. */
+const headEscape = () => {
+    if (pop) { closePop(); return; }
+    if (ui.form.classList.contains('ap-open')) { closeForm(); return; }
+    leaveMode();
+};
+
+/* Wires the head to the iframe's window. Called once from the boot. */
+const startHeadBridge = (frameWindow) => {
+    bridgeConnect(frameWindow);
+    onBridge('ready', () => {
+        // The hands (re)appeared -- a reload of the iframe rebuilds them. If the
+        // reader is already in annotation mode, catch the new hands up: turn
+        // pointing on and hand over the current markers.
+        if (mode) {
+            bridgeSend('pick:on', pickPayload());
+            sendMarkers();
+        }
+    });
+    onBridge('picked', (d) => headPicked(d));
+    onBridge('tapped', (d) => headTapped(d));
+    onBridge('anchored', (d) => headAnchored(d));
+    onBridge('escape', () => headEscape());
+    bridgeStart(frameWindow);
+};
 
 /* -- What the whole project holds ----------------------------------------
    IN THE FOOTER, WHICH IS WHERE THE PANEL ALREADY KEEPS ITS STANDING FACTS:
@@ -1648,12 +1440,27 @@ const closeForm = () => {
  *   carrying it over would make it disappear under the fingers of whoever is
  *   writing: that is the same wrong as losing a note.
  */
-const openForm = (el, existingText) => {
+const openForm = (source, existingText) => {
+    /* The element when it is in THIS document (full mode), otherwise null: in
+       head/frame mode the element is in the sealed iframe and the hands have
+       already sent its anchor. */
+    const el = source && source.nodeType === 1 ? source : null;
+    /* THE ANCHOR, COMPUTED ONCE. From the element here, or taken from what the
+       hands sent -- the very three fields cssPath/fingerprintOf/excerptOf would
+       have produced over there. The save reads it, so both modes write the same
+       note. */
+    const anchor = el
+        ? { selector: cssPath(el), fingerprint: fingerprintOf(el), excerpt: excerptOf(el) }
+        : {
+            selector: (source && source.selector) || '',
+            fingerprint: (source && source.fingerprint) || '',
+            excerpt: (source && source.excerpt) || ''
+        };
     target = el;
     const form = ui.form;
     empty(form);
 
-    const excerpt = excerptOf(el);
+    const excerpt = anchor.excerpt;
     form.appendChild(create('div', 'ap-form-title', T('form.title')));
     form.appendChild(create('div', 'ap-form-target',
         excerpt ? T('form.about', { excerpt: excerpt }) : T('form.about_no_text')));
@@ -1679,7 +1486,7 @@ const openForm = (el, existingText) => {
                 // changing the name does not cost what has been written.
                 const pending = area.value;
                 writeAuthor('');
-                openForm(el, pending);
+                openForm(source, pending);
             });
             reminder.appendChild(change);
         }
@@ -1740,8 +1547,8 @@ const openForm = (el, existingText) => {
         const before = notes.map((n) => n.id);
         noteBody({
             page: pagePath(),
-            selector: cssPath(el),
-            fingerprint: fingerprintOf(el),
+            selector: anchor.selector,
+            fingerprint: anchor.fingerprint,
             excerpt: excerpt,
             author: writer,
             text: text,
@@ -1779,11 +1586,15 @@ const openForm = (el, existingText) => {
         });
     });
 
-    // On a narrow screen, writing and reading the list at the same time is
-    // impossible: the typing takes the whole space, the list comes back when
-    // the form is closed.
-    if (narrowScreen()) ui.panel.classList.remove('ap-open');
+    /* WHERE THE FORM SHOWS. With an element in this document it floats over it,
+       and on a narrow screen the panel steps aside so the typing has the room --
+       exactly as it always has. In head/frame mode there is no element here:
+       the form shows inside the panel (decision A), so the panel stays and
+       nothing is positioned over the page. The order is kept -- 'ap-open' is
+       added before positionForm measures the form -- so full mode is untouched. */
+    if (el && narrowScreen()) ui.panel.classList.remove('ap-open');
+    if (!el) form.classList.add('ap-form-in-panel');
     form.classList.add('ap-open');
-    positionForm(el);
+    if (el) positionForm(el);
     window.setTimeout(() => (name ? name.field : area).focus(), 0);
 };

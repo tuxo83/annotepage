@@ -55,6 +55,7 @@ const SECTIONS = [
     '40-api.js',
     '50-anchors.js',
     '55-bridge.js',
+    '57-shell.js',
     '58-hands.js',
     '60-ui.js',
     '70-setup.js',
@@ -93,31 +94,62 @@ const header = [
     ''
 ].join('\n');
 
-const body = SECTIONS
-    .map((name) => {
-        const raw = readFileSync(join(SRC, name), 'utf8').replace(/\s*$/, '');
-        return indent('/* ==== ' + name + ' ==== */\n\n' + raw);
-    })
-    .join('\n\n');
+/* --frame: THE COMPANION FILE, annotepage-frame.js. It is built from the SAME
+   sources -- no mechanism is doubled -- but a DIFFERENT subset of them: the
+   page-touching half and the few it leans on, booted as the 'hands' (ROLE,
+   05-hands-preamble). It is loaded inside the sealed iframe the host wants
+   annotated, speaks to the head over postMessage (55-bridge), and never asks a
+   server or reads a key -- it cannot. The full tool (annotepage.js) is
+   unchanged by its existence; this flag just selects the other list. */
+const FRAME = process.argv.indexOf('--frame') !== -1;
 
-const file = [
-    header,
-    '(function () {',
-    '    \'use strict\';',
-    '',
-    '    /* Injected by the build: they come from package.json and from',
-    '       src/styles.css, so that no value is written in two places and can',
-    '       therefore diverge. */',
-    '    const TOOL_VERSION = ' + JSON.stringify(VERSION) + ';',
-    '    const FORMAT = ' + FORMAT + ';',
-    '    const STYLES = ' + JSON.stringify(styles) + ';',
-    '',
-    body,
-    '}());',
-    ''
-].join('\n');
+/* The order is the table of contents of the generated file. It is not
+   alphabetical by accident: the numbers ARE the order. The frame list is a
+   strict subset of the same files -- no 00-preamble (no config), no crypto, no
+   api, no 60-ui head, no setup/upgrade/pages/boot -- plus the two it owns: the
+   hands' preamble and the hands' boot. */
+const FRAME_SECTIONS = [
+    '05-hands-preamble.js',
+    '10-utils.js',
+    '15-labels.js',
+    '30-state.js',
+    '50-anchors.js',
+    '55-bridge.js',
+    '57-shell.js',
+    '58-hands.js',
+    '59-hands-boot.js'
+];
 
-const target = OUT ? resolve(OUT) : join(DIST, 'annotepage.js');
+const assemble = (sections) => {
+    const body = sections
+        .map((name) => {
+            const raw = readFileSync(join(SRC, name), 'utf8').replace(/\s*$/, '');
+            return indent('/* ==== ' + name + ' ==== */\n\n' + raw);
+        })
+        .join('\n\n');
+
+    return [
+        header,
+        '(function () {',
+        '    \'use strict\';',
+        '',
+        '    /* Injected by the build: they come from package.json and from',
+        '       src/styles.css, so that no value is written in two places and can',
+        '       therefore diverge. */',
+        '    const TOOL_VERSION = ' + JSON.stringify(VERSION) + ';',
+        '    const FORMAT = ' + FORMAT + ';',
+        '    const STYLES = ' + JSON.stringify(styles) + ';',
+        '',
+        body,
+        '}());',
+        ''
+    ].join('\n');
+};
+
+const file = assemble(FRAME ? FRAME_SECTIONS : SECTIONS);
+
+const defaultName = FRAME ? 'annotepage-frame.js' : 'annotepage.js';
+const target = OUT ? resolve(OUT) : join(DIST, defaultName);
 if (!existsSync(dirname(target))) mkdirSync(dirname(target), { recursive: true });
 writeFileSync(target, file, 'utf8');
 
@@ -135,7 +167,7 @@ const tag = [
     '        defer></' + 'script>'
 ].join('\n');
 
-if (!OUT) {
+if (!OUT && !FRAME) {
     /* THE FRENCH SET, AS A FILE THE TAG CAN LOAD -- see labels-script.mjs. */
     const frJson = readFileSync(join(ROOT, 'labels', 'fr.json'), 'utf8');
     writeFileSync(join(ROOT, 'labels', 'fr.js'), labelsScript(frJson, 'fr'), 'utf8');
@@ -149,9 +181,9 @@ if (!OUT) {
 }
 
 process.stdout.write(
-    'annotepage-client ' + VERSION + ' -- format ' + FORMAT + '\n'
+    (FRAME ? 'annotepage-frame ' : 'annotepage-client ') + VERSION + ' -- format ' + FORMAT + '\n'
     + '  ' + target + '\n'
     + '  ' + bytes.length + ' bytes\n'
     + '  ' + digest + '\n\n'
-    + tag + '\n'
+    + (FRAME ? '' : tag + '\n')
 );

@@ -1045,6 +1045,7 @@ const main = async () => {
             let PUBLIC_KEY = false;
             const DECLARED_KEY = '', DECLARED_PROJECT = '', KEY_DECLARED = false, SETUP_REQUESTED = false;
             const DECLARED_AUTHOR = '', AUTHOR_FIXED = false, MAX_AUTHOR = 80, ON_CHANGE = null;
+            const ROLE = 'full';
             const DOMAINS = [];
             const PATH_PREFIX = h.prefix || '';
             const COPY_IDENTITY = 'harness';

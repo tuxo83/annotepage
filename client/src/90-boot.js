@@ -2,6 +2,15 @@
 
 const redraw = () => {
     if (!ui) return;
+    /* In head/frame mode the anchoring and the markers belong to the hands, in
+       the iframe: the head sends them the dataset and draws only its panel. The
+       hands' `anchored` reply then fills the orphan section (headAnchored). In
+       'full' the head is also the hands, and does all three right here. */
+    if (ROLE === 'head') {
+        sendMarkers();
+        drawPanel();
+        return;
+    }
     anchor();
     drawPanel();
     drawMarkers();
@@ -262,6 +271,11 @@ function proceed(first, run, index) {
         if (staleBoot(run, index)) return null;
         clearLayer();
         buildUi();
+        /* In head/frame mode the hands live in the sealed iframe: open the one
+           bridge to them now that the panel exists. The hands announce
+           themselves (`ready`) when they boot, and the head catches them up
+           then (startHeadBridge). Nothing here touches the iframe's DOM. */
+        if (ROLE === 'head' && FRAME_EL) startHeadBridge(FRAME_EL.contentWindow);
         if (first.ok) {
             totals = readTotals(first.data);
             retention = readRetention(first.data);

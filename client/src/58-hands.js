@@ -13,6 +13,47 @@
    55-bridge.js, and nothing else.
    ============================================================================ */
 
+/* -- Hands-side plumbing (used only when the hands run apart, ROLE 'hands') --
+   In 'full' and 'head' these are inert: handsZone is never read (judgeZone takes
+   the preamble's zone), and the helpers below take their non-hands branch, which
+   calls the head's own local functions exactly as before. */
+
+let handsZone = null;   // the zone the head sent with pick:on: { declared, selector }
+
+/* The state of a group's badge. In 'hands' the group's notes are the ITEMS the
+   head sent, each already carrying the state the head computed (noteState needs
+   the site version, which is the head's); in 'full' they are the real notes and
+   the head's groupState decides. */
+const markerGroupState = (list) => {
+    if (ROLE !== 'hands') return groupState(list);
+    let seen = 'done';
+    for (let i = 0; i < list.length; i += 1) {
+        const one = list[i].state || 'open';
+        if (one === 'open') return 'open';
+        if (one === 'pending') seen = 'pending';
+    }
+    return seen;
+};
+
+/* A marker was tapped. In 'full' the head is right here and opens the window; in
+   'hands' the window is in the host page, so the ids go over the bridge and the
+   head opens it there. */
+const tapGroup = (group) => {
+    if (ROLE !== 'hands') return showGroup(group);
+    const ids = [];
+    for (let i = 0; i < group.notes.length; i += 1) ids.push(group.notes[i].id);
+    bridgeSend('tapped', { ids: ids });
+};
+
+/* WHICH NOTES ARE ORPHANED, reported to the head so its panel can show them in
+   the "not found on this page" section. Only the ids cross -- the head already
+   holds the notes themselves (see FRAME-DESIGN, data model). */
+const reportAnchored = () => {
+    const ids = [];
+    for (let i = 0; i < orphans.length; i += 1) ids.push(orphans[i].id);
+    bridgeSend('anchored', { orphanIds: ids });
+};
+
 /* -- The pointing highlight ---------------------------------------------- */
 
 const place = (el, rect, margin) => {
@@ -71,7 +112,7 @@ const drawMarkers = () => {
         if (r.width === 0 && r.height === 0) continue;
         if (r.bottom < 0 || r.top > window.innerHeight) continue;
         const n = group.notes.length;
-        const state = groupState(group.notes);
+        const state = markerGroupState(group.notes);
         const badge = create('button', 'ap-marker ap-marker-' + state, String(n));
         badge.type = 'button';
         const what = n === 1 ? T('marker.one') : T('marker.n', { n: n });
@@ -82,7 +123,7 @@ const drawMarkers = () => {
             + ' \u2014 ' + how);
         badge.style.left = Math.max(2, Math.min(r.left - 8, window.innerWidth - 30)) + 'px';
         badge.style.top = Math.max(2, Math.min(r.top - 8, window.innerHeight - 30)) + 'px';
-        badge.addEventListener('click', ((g) => () => showGroup(g))(group));
+        badge.addEventListener('click', ((g) => () => tapGroup(g))(group));
         ui.markers.appendChild(badge);
     }
 };
@@ -108,8 +149,12 @@ const reanchor = () => {
     anchor();
     /* A note can also come BACK from the orphan list here: the page had not
        finished rendering when we first looked, and now it has. That is a real
-       change, and it is worth the redraw. */
-    if (anchorSignature() !== before) drawPanel();
+       change, and it is worth the redraw. In 'hands' the panel is in the host
+       page, so the change is reported and the head redraws it. */
+    if (anchorSignature() !== before) {
+        if (ROLE === 'hands') reportAnchored();
+        else drawPanel();
+    }
 };
 
 const refreshPositions = () => {
@@ -128,7 +173,9 @@ const refreshPositions = () => {
             if (pickable(hovered)) showHighlight(hovered);
             else hideHighlight();
         }
-        if (target && document.contains(target)) positionForm(target);
+        // The new-remark form floats over its element only when it is in this
+        // same document (full mode). In 'hands' the form is in the host panel.
+        if (ROLE !== 'hands' && target && document.contains(target)) positionForm(target);
     });
 };
 
@@ -152,8 +199,11 @@ const selectorCompiles = (selector) => {
     }
 };
 
-/* Which setting to name in the console: the reader has one or the other. */
-const zoneSource = () => (script ? 'data-zone' : 'zone in window.annotepageConfig');
+/* Which setting to name in the console: the reader has one or the other. In
+   'hands' the zone was set on the host page and sent over, so the console line
+   (shown in the host page's console, where the head runs) names it as such. */
+const zoneSource = () => (ROLE === 'hands' ? 'the host page\'s zone'
+    : (script ? 'data-zone' : 'zone in window.annotepageConfig'));
 
 let zoneJudged = null;
 let zoneMissingSaid = false;
@@ -163,7 +213,12 @@ let zoneNoticeTimer = null;
    line that says so is said once for the copy. */
 const judgeZone = () => {
     if (zoneJudged) return zoneJudged;
-    zoneJudged = zoneFrom(ZONE_DECLARED, ZONE_SELECTOR, selectorCompiles);
+    // In 'hands' the zone is whatever the head sent with pick:on; in 'full'/'head'
+    // it is this page's own data-zone (00-preamble). The ternary keeps the
+    // preamble names out of the hands build, where they do not exist.
+    const declared = ROLE === 'hands' ? !!(handsZone && handsZone.declared) : ZONE_DECLARED;
+    const selector = ROLE === 'hands' ? (handsZone ? handsZone.selector : '') : ZONE_SELECTOR;
+    zoneJudged = zoneFrom(declared, selector, selectorCompiles);
     if (zoneJudged.declared && !zoneJudged.valid) {
         complain('the zone ' + JSON.stringify(zoneJudged.selector) + ' (' + zoneSource()
             + ') is not a valid CSS selector list: ' + JSON.stringify(zoneJudged.broken)
@@ -287,14 +342,21 @@ const showElement = (note) => {
    on whatever happens to be under a pointer that has not moved. */
 
 const onHover = (event) => {
-    if (pop) return;
+    /* The aim is frozen while a window is open -- a head decision. In 'hands'
+       the window is the head's, in another document, and this page does not
+       know it is open; it keeps its aim (a documented divergence, FRAME-DESIGN
+       hard problem 1). The guard applies only where the pop is this scope's. */
+    if (ROLE !== 'hands' && pop) return;
     /* AND NOT WHILE A REMARK IS BEING WRITTEN, for the same reason and on the
        same report: the outline and its label kept moving from paragraph to
        paragraph behind the form, so the tool was proposing the next thing to
        annotate to somebody in the middle of annotating this one. The element
        being written about stays outlined until the form closes -- which is
-       what a reader looking away from their own sentence needs to find. */
-    if (ui.form.classList.contains('ap-open')) return;
+       what a reader looking away from their own sentence needs to find.
+
+       In 'hands' there is no form in this document (it is in the host panel):
+       ui.form is absent, and the guard simply does not apply here. */
+    if (ui.form && ui.form.classList.contains('ap-open')) return;
     const el = event.target;
     if (!el || el.nodeType !== 1 || inTool(el)) return;
     if (el === document.body || el === document.documentElement) return;
@@ -320,32 +382,40 @@ const onClick = (event) => {
     event.preventDefault();
     event.stopPropagation();
     if (event.type !== 'click') return;
-    /* AND A CLICK OUTSIDE THE WINDOW CLOSES IT, rather than opening a form on
-       whatever was clicked. Same reason as the frozen aim, and the same rule
-       Escape follows: the window is the thing on top, so a click that is not
-       in it dismisses it -- one gesture, and the page is not annotated by the
-       gesture that puts the remark away. The next click aims and opens a form
-       as usual: nothing is trapped. */
-    if (pop) {
-        /* The click says where the pointer is, which is the one thing the
-           frozen aim does not know: taking it here means the outline comes
-           back UNDER THE HAND rather than on the element it was left on three
-           scrolls ago. */
-        if (el && el.nodeType === 1 && el !== document.body
-            && el !== document.documentElement) hovered = pickable(el) ? el : null;
-        closePop();
-        return;
-    }
-    /* AND A CLICK ELSEWHERE DOES NOT THROW A REMARK AWAY. openForm() rebuilds
-       the form from nothing, so aiming at another element while something was
-       written DISCARDED it -- silently, with no confirmation, on a click the
-       reader may not have meant. Nothing typed: aiming again costs nothing and
-       still works, which is what one does when the first click missed by one
-       block. Something typed: the form stays where it is. Escape and Cancel
-       are the two ways out, and both are on screen. */
-    if (ui.form.classList.contains('ap-open')) {
-        const written = ui.form.querySelector('.ap-area');
-        if (written && written.value.trim() !== '') return;
+
+    /* THE POP/FORM DECISION IS THE HEAD'S. In 'full' the head is this same
+       scope, so the two rules below run right here. In 'hands' the window and
+       the form are in the host panel, which this sealed document cannot see; so
+       the hands do not decide -- they report the pick, and the head closes an
+       open window, keeps a half-written form, or opens a new one (FRAME-DESIGN,
+       hard problem 1). */
+    if (ROLE !== 'hands') {
+        /* A CLICK OUTSIDE THE WINDOW CLOSES IT, rather than opening a form on
+           whatever was clicked. Same reason as the frozen aim, and the same
+           rule Escape follows: the window is the thing on top, so a click not
+           in it dismisses it -- one gesture, and the page is not annotated by
+           the gesture that puts the remark away. The next click aims and opens
+           a form as usual: nothing is trapped. */
+        if (pop) {
+            /* The click says where the pointer is, which the frozen aim does
+               not know: taking it here means the outline comes back UNDER THE
+               HAND rather than on the element it was left on three scrolls
+               ago. */
+            if (el && el.nodeType === 1 && el !== document.body
+                && el !== document.documentElement) hovered = pickable(el) ? el : null;
+            closePop();
+            return;
+        }
+        /* AND A CLICK ELSEWHERE DOES NOT THROW A REMARK AWAY. openForm()
+           rebuilds the form from nothing, so aiming at another element while
+           something was written DISCARDED it -- silently, on a click the reader
+           may not have meant. Nothing typed: aiming again costs nothing.
+           Something typed: the form stays. Escape and Cancel are the two ways
+           out, and both are on screen. */
+        if (ui.form.classList.contains('ap-open')) {
+            const written = ui.form.querySelector('.ap-area');
+            if (written && written.value.trim() !== '') return;
+        }
     }
     if (!el || el.nodeType !== 1) return;
     if (el === document.body || el === document.documentElement) return;
@@ -358,11 +428,33 @@ const onClick = (event) => {
         return;
     }
     hideZoneNotice();
+    if (ROLE === 'hands') {
+        /* The element lives in this sealed document; the head cannot reach it,
+           so the hands send its anchor -- the very fields openForm would have
+           computed on save (cssPath/fingerprintOf/excerptOf). The hands also
+           keep the local aim on it, for the context the reader needs while the
+           form is in the other document. */
+        hovered = el;
+        showHighlight(el);
+        bridgeSend('picked', {
+            selector: cssPath(el),
+            fingerprint: fingerprintOf(el),
+            excerpt: excerptOf(el)
+        });
+        return;
+    }
     openForm(el);
 };
 
 const onKey = (event) => {
     if (event.key !== 'Escape') return;
+    /* In 'hands' the window, the form and the mode are all the head's: Escape
+       pressed over the sealed page is relayed, and the head runs exactly the
+       cascade below in its own scope. */
+    if (ROLE === 'hands') {
+        bridgeSend('escape');
+        return;
+    }
     /* The window first: it is the thing on top, and Escape closes what is on
        top. Leaving annotation mode from under an open window would take the
        page away and leave the window floating over it. */
