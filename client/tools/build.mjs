@@ -54,6 +54,8 @@ const SECTIONS = [
     '30-state.js',
     '40-api.js',
     '50-anchors.js',
+    '55-bridge.js',
+    '58-hands.js',
     '60-ui.js',
     '70-setup.js',
     '80-upgrade.js',

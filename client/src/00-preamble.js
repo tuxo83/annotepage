@@ -706,6 +706,14 @@ const CONTAINER_SELECTOR = read('container');
 const FRAME_EL = (!CONFIG_FAILURE && pageHandles.frame) || null;
 const ON_CHANGE = (!CONFIG_FAILURE && pageHandles.onChange) || null;
 
+/* THE ROLE this copy plays (see the bridge, 55-bridge). 'full' is the ordinary
+   tool, where the hands and the head are this one scope and the bridge is never
+   used. 'head' is the host side of frame mode: a panel that drives the page
+   inside the iframe given as `frame`. 'hands' is set by the companion
+   annotepage-frame.js running INSIDE that iframe, never here. A `let` because
+   the hands boot overwrites it, and nothing reads it before boot. */
+let ROLE = FRAME_EL ? 'head' : 'full';
+
 /* Note-taking context, DECLARED by the host site, never guessed. A
    standalone tool cannot know how the site names its version; the site
    does. Without these the fields stay empty: an invented version would send
