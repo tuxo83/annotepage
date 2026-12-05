@@ -71,6 +71,7 @@ the site.
 | `data-labels` | a label file belonging to the site, resolved against the document |
 | `data-author` | the reviewer's name: the tool signs with it and never asks for one. Without it, the name is asked for once and remembered. The object's `author` is the same |
 | `data-container` | a CSS selector for an element to draw the panel **inside**, instead of floating it over the page; the host then opens and closes annotation mode itself. The object may pass the element itself. See **Embedding it in an application** |
+| `data-publicnotice` | `off` silences the "this project is public" warning the panel shows when the key is in the page (`data-key`). Off hides only that one badge — the `plain` and `secure` badges are untouched — for a host that gates the page behind its own login, where "the key is in the page" is not the alarm it is on an open page. Any other value, or no attribute, shows it exactly as before |
 
 `data-version` earns its place: when a note is resolved, the tool compares the
 version of the fix with this one to tell "resolved and online" — which folds

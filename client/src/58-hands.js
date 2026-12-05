@@ -101,6 +101,53 @@ const hideHighlight = () => {
     in the panel, which answers "where is it in the list" -- a question nobody
     asks while pointing at the element itself. What they want is the remark,
     and the window is where a remark is read. */
+/* WHERE A BADGE SITS, given the element's rectangle and the viewport size. The
+   value returned is the badge's TOP-LEFT corner, in viewport pixels.
+
+   NORMALLY 8px up and to the left of the element's own top-left corner, kept on
+   screen -- the exact position the tool has always drawn, so every page that
+   already has badges keeps them to the pixel. It leans a little over the
+   corner, in the element's margin, which reads as "this element".
+
+   THE EDGES ARE WHERE THAT BROKE. An element flush to the LEFT edge has r.left
+   near 0, so r.left - 8 is negative; the old Math.max(2, ...) then drove the
+   badge to x=2, flat onto the element's first glyphs -- "1exte". The TOP edge
+   had the same fault downward. So when a margin has no room, the badge is
+   lifted CLEAR of the text into the margin that does: hard against the left, it
+   sits just ABOVE the element (its bottom meeting the element's top); hard
+   against the top, just to its LEFT. The common, non-edge case is untouched.
+
+   A badge is about 28px (min-width/height 22px plus its 2px halo, .ap-marker),
+   and 28 is already the reach the on-screen clamp below assumes (vw/vh - 30,
+   two px shy of the edge). Lifting by it clears a 26px badge with room over --
+   WHERE THERE IS ROOM. Against one edge and within ~28px of the other (a corner,
+   in effect), there is nowhere that clears the text; the badge then lifts as far
+   as the near edge allows, which is never lower than the old clamp and so never
+   over more of the glyphs than before. Only the floating, open-margin case is
+   promised to clear entirely -- which is the case the fix was reported for. */
+const badgePosition = (r, vw, vh) => {
+    const BADGE = 28;
+    const left = Math.min(r.left - 8, vw - 30);
+    const top = Math.min(r.top - 8, vh - 30);
+    const leftTight = left < 2;   // the left margin has no room: would clamp on
+    const topTight = top < 2;     // the top margin has no room: would clamp on
+    if (leftTight && !topTight) {
+        // Lift into the margin above: the badge's bottom meets the element's
+        // top when there is room, and as near it as the top edge allows when
+        // the element is also close to the top -- never below the old position.
+        return { left: 2, top: Math.max(2, Math.min(r.top - BADGE, vh - 30)) };
+    }
+    if (topTight && !leftTight) {
+        // The same, into the margin to the left: its right meets the element's
+        // left where there is room, and as near as the left edge allows.
+        return { left: Math.max(2, Math.min(r.left - BADGE, vw - 30)), top: 2 };
+    }
+    /* Non-edge -- the overwhelming case -- is byte-for-byte the old result; and
+       the degenerate top-left corner, where no margin has room at all, falls
+       back on it too, there being nowhere clear to lift to. */
+    return { left: Math.max(2, left), top: Math.max(2, top) };
+};
+
 const drawMarkers = () => {
     // The zones move with the page exactly when the badges do.
     drawZones();
@@ -121,8 +168,9 @@ const drawMarkers = () => {
         badge.title = what + ' \u2014 ' + how;
         badge.setAttribute('aria-label', T('marker.open') + ' \u2014 ' + what
             + ' \u2014 ' + how);
-        badge.style.left = Math.max(2, Math.min(r.left - 8, window.innerWidth - 30)) + 'px';
-        badge.style.top = Math.max(2, Math.min(r.top - 8, window.innerHeight - 30)) + 'px';
+        const at = badgePosition(r, window.innerWidth, window.innerHeight);
+        badge.style.left = at.left + 'px';
+        badge.style.top = at.top + 'px';
         badge.addEventListener('click', ((g) => () => tapGroup(g))(group));
         ui.markers.appendChild(badge);
     }
