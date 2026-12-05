@@ -13,6 +13,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
+import { artifactAt } from './sri-context.mjs';
 
 const BUNDLE = 'client/dist/annotepage.js';
 
@@ -55,6 +56,40 @@ if (stamped[1] !== pkgVersion) {
 const expected = 'sha384-' + createHash('sha384')
     .update(readFileSync(BUNDLE)).digest('base64');
 
+/* THE COMPANION, annotepage-frame.js, carries a DIFFERENT digest -- it is a
+   different subset of the same sources (the hands, loaded inside the sealed
+   iframe). So "every digest must equal the bundle's" stops being true the day
+   the companion ships: a frame tag's digest describes the frame file, not this
+   one. Each digest below is therefore matched against the file it NAMES, told
+   apart by the artifact token nearest to it. The companion is held to the same
+   version guard as the bundle: a stale frame build hashes to a file nobody will
+   serve, the same silent refusal. */
+const FRAME_BUNDLE = 'client/dist/annotepage-frame.js';
+let expectedFrame = null;
+if (existsSync(FRAME_BUNDLE)) {
+    const frameText = readFileSync(FRAME_BUNDLE, 'utf8');
+    const frameStamped = frameText.match(/Package version\s*:\s*([0-9A-Za-z.+-]+)/);
+    if (!frameStamped) {
+        console.error(`${FRAME_BUNDLE} carries no "Package version" line.`);
+        console.error('The build writes one; a bundle without it was not built by it.');
+        process.exit(1);
+    }
+    if (frameStamped[1] !== pkgVersion) {
+        console.error(`${FRAME_BUNDLE} was built at ${frameStamped[1]}, `
+            + `client/package.json says ${pkgVersion}.`);
+        console.error('Run "npm run build" in client/ and copy its digests again.');
+        process.exit(1);
+    }
+    expectedFrame = 'sha384-' + createHash('sha384')
+        .update(readFileSync(FRAME_BUNDLE)).digest('base64');
+}
+
+/* Which digest a line wants -- the companion's when the text around it names
+   the companion, the bundle's otherwise (artifactAt, tools/sri-context.mjs).
+   With no companion built there is nothing to tell apart. */
+const expectedAround = (text, index) =>
+    (expectedFrame && artifactAt(text, index) === 'frame') ? expectedFrame : expected;
+
 /* Files are listed by git rather than walked, so an ignored build artefact or
    a stray copy never enters the comparison. --others is not optional: without
    it a file that is written but not yet committed is skipped, which is exactly
@@ -75,6 +110,20 @@ if (existsSync(HISTORY)) {
         console.error('Its first line must describe the bundle as it is now. Rebuild.');
         process.exit(1);
     }
+    /* And the companion's line for this version, written right after the
+       bundle's by the build. Its digest must describe the frame file as it is
+       now, for the same reason the first line must describe the bundle. */
+    if (expectedFrame) {
+        const lines = readFileSync(HISTORY, 'utf8').split('\n');
+        const frameLine = lines.find((l) => l.startsWith(pkgVersion + '  frame  '));
+        const frameWritten = frameLine && frameLine.match(/sha384-[A-Za-z0-9+/=]+/)?.[0];
+        if (frameWritten !== expectedFrame) {
+            console.error(`${HISTORY}  the "${pkgVersion}  frame" line `
+                + `${frameWritten ? 'says ' + frameWritten.slice(0, 24) + '...' : 'is missing'}`);
+            console.error('It must describe the companion as it is now. Rebuild.');
+            process.exit(1);
+        }
+    }
 }
 
 let wrong = 0, found = 0;
@@ -84,9 +133,11 @@ for (const file of files) {
     try { text = readFileSync(file, 'utf8'); } catch { continue; }
     for (const m of text.matchAll(/sha384-[A-Za-z0-9+/=]+/g)) {
         found++;
-        if (m[0] !== expected) {
+        const want = expectedAround(text, m.index);
+        if (m[0] !== want) {
             const line = text.slice(0, m.index).split('\n').length;
-            console.error(`${file}:${line}  stale digest ${m[0].slice(0, 24)}...`);
+            const which = want === expectedFrame ? ' (companion)' : '';
+            console.error(`${file}:${line}  stale digest${which} ${m[0].slice(0, 24)}...`);
             wrong++;
         }
     }
@@ -119,6 +170,33 @@ if (!existsSync(wanted)) {
 } else if (!readFileSync(wanted).equals(readFileSync(BUNDLE))) {
     console.error(`${wanted} differs from ${BUNDLE}.`);
     wrong++;
+}
+
+/* THE COMPANION'S SERVED COPY, held to the same rule: the site serves
+   annotepage-frame.js too, under a versioned name, and a page loading it inside
+   its iframe checks it against a digest. If the served bytes drift from the
+   frame bundle, that digest agrees with the bundle and disagrees with the file
+   -- the companion is refused inside the iframe and the panel waits on a hand
+   that never reports. Only when a companion is built: before it ships there is
+   no served copy to want. */
+if (expectedFrame) {
+    const frameServed = files.filter(f => /^docs\/annotepage-client-frame-[\d.]+\.js$/.test(f));
+    for (const copy of frameServed) {
+        if (!existsSync(copy)) continue;
+        if (!readFileSync(copy).equals(readFileSync(FRAME_BUNDLE))) {
+            console.error(`${copy} differs from ${FRAME_BUNDLE}.`);
+            console.error('It is the companion the site actually serves. Copy the built one over it.');
+            wrong++;
+        }
+    }
+    const wantedFrame = `docs/annotepage-client-frame-${declared}.js`;
+    if (!existsSync(wantedFrame)) {
+        console.error(`${wantedFrame} is missing -- the site links to the DECLARED companion.`);
+        wrong++;
+    } else if (!readFileSync(wantedFrame).equals(readFileSync(FRAME_BUNDLE))) {
+        console.error(`${wantedFrame} differs from ${FRAME_BUNDLE}.`);
+        wrong++;
+    }
 }
 
 if (!served.filter(existsSync).length) {
@@ -194,4 +272,5 @@ if (wrong) {
     process.exit(1);
 }
 console.log(`sri: ${found} digest(s), each pinned to ${pkgVersion}, and `
-    + `${served.filter(existsSync).length} served copy, all matching ${BUNDLE}`);
+    + `${served.filter(existsSync).length} served copy, all matching ${BUNDLE}`
+    + (expectedFrame ? ` (companion annotepage-frame.js checked too)` : ''));

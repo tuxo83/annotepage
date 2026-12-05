@@ -21,9 +21,9 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
    the copy a release had just renamed away and called it missing -- a check
    failing on a file nobody has any more, one minute after the release that
    removed it. */
-const files = ['client/dist/annotepage.js'].concat(
+const files = ['client/dist/annotepage.js', 'client/dist/annotepage-frame.js'].concat(
     readdirSync('docs')
-        .filter((f) => /^annotepage-client-[\d.]+\.js$/.test(f))
+        .filter((f) => /^annotepage-client(-frame)?-[\d.]+\.js$/.test(f))
         .map((f) => 'docs/' + f));
 
 let bad = 0;

@@ -14,6 +14,7 @@
 import { readFileSync, writeFileSync, copyFileSync, rmSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { artifactAt } from './sri-context.mjs';
 
 const [pkg, version] = process.argv.slice(2);
 
@@ -71,11 +72,26 @@ if (pkg === 'client') {
         : null;
 
     /* The bundle carries the version, so it must be rebuilt BEFORE anything
-       computes a digest from it. */
+       computes a digest from it. One build emits BOTH served files -- the full
+       client and its companion annotepage-frame.js -- from the same sources. */
     run('node', ['client/tools/build.mjs']);
     const bundle = readFileSync('client/dist/annotepage.js');
     const digest = 'sha384-' + createHash('sha384').update(bundle).digest('base64');
     console.log(`  rebuilt  ${bundle.length} bytes  ${digest.slice(0, 22)}...`);
+
+    /* THE COMPANION carries its own version and so its own digest -- a different
+       subset of the same sources. It is pinned and served exactly like the
+       bundle, so it is bumped exactly like it: one more digest to write, one
+       more served copy to rename. */
+    const frameBundle = readFileSync('client/dist/annotepage-frame.js');
+    const frameDigest = 'sha384-' + createHash('sha384').update(frameBundle).digest('base64');
+    console.log(`  rebuilt  companion ${frameBundle.length} bytes  ${frameDigest.slice(0, 22)}...`);
+
+    /* Which digest a line wants, from the artifact token nearest to it -- the
+       same reading check-sri does (artifactAt, tools/sri-context.mjs), so the
+       rewrite and the check agree on what each digest describes. */
+    const digestAround = (text, index) =>
+        artifactAt(text, index) === 'frame' ? frameDigest : digest;
 
     /* THE BROWSER PROOF, ON THE BUNDLE THAT IS ABOUT TO BE COPIED AND DIGESTED
        -- before anything else is written, so a refusal leaves only the version
@@ -117,16 +133,38 @@ if (pkg === 'client') {
         console.log(`  removed  ${older}`);
     }
 
+    /* The companion, served the same way, under a name carrying the version. */
+    const olderFrame = `docs/annotepage-client-frame-${previous}.js`;
+    const newerFrame = `docs/annotepage-client-frame-${version}.js`;
+    copyFileSync('client/dist/annotepage-frame.js', newerFrame);
+    console.log(`  ${newerFrame}`);
+    if (existsSync(olderFrame)) {
+        rmSync(olderFrame);
+        console.log(`  removed  ${olderFrame}`);
+    }
+
     /* Every written digest, and every URL naming the version. Prose included:
        these are the lines people copy. */
     let touched = 0;
-    for (const file of [...files, newer]) {
+    for (const file of [...files, newer, newerFrame]) {
         if (!/\.(md|html|txt|json|mjs|js)$/.test(file)) continue;
-        if (file.startsWith('client/dist/') || file === newer) continue;
+        /* Never rewrite a built file: client/dist/* and the served copies are
+           bundles, not prose, and a digest or a version inside one is the file's
+           own content, not a pin to update. */
+        if (file.startsWith('client/dist/')
+            || /^docs\/annotepage-client(-frame)?-[\d.]+\.js$/.test(file)) continue;
         let text;
         try { text = readFileSync(file, 'utf8'); } catch { continue; }
         const before = text;
-        text = text.replace(/sha384-[A-Za-z0-9+/=]+/g, digest);
+        /* Each digest becomes the one for the file it names -- bundle or
+           companion -- read the same way check-sri reads it. A blind global
+           replace would stamp the bundle's digest onto a companion tag and
+           break it in silence. Digests are the same length, so rewriting one
+           does not shift the offsets the next is read at. */
+        text = text.replace(/sha384-[A-Za-z0-9+/=]+/g,
+            (_m, off) => digestAround(text, off));
+        text = text.split(`annotepage-client-frame-${previous}.js`)
+                   .join(`annotepage-client-frame-${version}.js`);
         text = text.split(`annotepage-client-${previous}.js`)
                    .join(`annotepage-client-${version}.js`);
         text = text.split(`annotepage-client@${previous}`)
