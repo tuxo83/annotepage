@@ -302,7 +302,7 @@ code {
             </article>
 
                         <!-- WHAT "ENCRYPTED" MEANS HERE, ASKED FOR AND KEPT SHORT. The
-                 page says the server cannot read a remark and never says what
+                 page says the server cannot read a note and never says what
                  does the reading, which leaves the claim to be taken on trust.
                  Four facts, no more: what is encrypted, with what, where the
                  key is, and what the server therefore holds. The long version
@@ -310,7 +310,7 @@ code {
             <article class="qa" data-tags="Key|Privacy">
                 <h3 class="qa-q">What exactly is encrypted, and by what?</h3>
                 <p class="qa-tags"><span class="qa-tag">Key</span><span class="qa-tag">Privacy</span></p>
-                <p class="qa-a">The remark, its author, the element it points at
+                <p class="qa-a">The note, its author, the element it points at
                 and the page it is on &mdash; everything a reader wrote. Your
                 browser encrypts it with <b>AES-256-GCM</b>, using a key derived
                 from yours by HKDF-SHA-256, and sends the result. The key stays
@@ -368,7 +368,7 @@ code {
                 <h3 class="qa-q">Is there an account, a moderator, a way to delete a note?</h3>
                 <p class="qa-tags"><span class="qa-tag">Who can do what</span><span class="qa-tag">Privacy</span></p>
                 <p class="qa-a">None of them, and no notification either. A project is a key and
-            the notes under it. Nobody can point at a remark and make it go
+            the notes under it. Nobody can point at a note and make it go
             &mdash; age can, and only age: see the next answer.</p>
             </article>
 
@@ -384,7 +384,7 @@ code {
                 <p class="qa-a">For as long as the server that holds them says. The installer
             writes <b>ninety days</b> into every configuration it creates,
             counted from a thread&rsquo;s last message: the whole thread goes at
-            once, so a reply is never cut off its remark, and a discussion that
+            once, so a reply is never cut off its note, and a discussion that
             is still live is never cut short. Nobody chooses which &mdash; age,
             and nothing else, which is what keeps &ldquo;no moderation&rdquo;
             true. The panel on your pages says the number the server really
@@ -410,7 +410,7 @@ code {
             answer is a 429 saying when to come back. A request body over
             <b>64&nbsp;KB</b> gets a 413. And a project may be capped at a
             number of rows, which a public relay sets to 6000 &mdash; about
-            2000 remarks, since a discussed thread is three rows &mdash; and a
+            2000 notes, since a discussed thread is three rows &mdash; and a
             server carrying one team&rsquo;s own notes leaves off.</p>
                 <p class="qa-a">You do not have to find them afterwards: <b>the installer
             has a field for every one</b>, folded under &ldquo;change anything
@@ -678,7 +678,7 @@ claude mcp add annotepage -- annotepage-mcp</pre>
                 <p class="qa-a">The names are the attributes without <code>data-</code>, and
             <code>server</code> is <b>required</b> there: a tag served by your own site falls
             back on <code>../api.php</code> beside its own file, and with no tag there is no
-            file to count from &mdash; an address guessed wrong would send the remarks
+            file to count from &mdash; an address guessed wrong would send the notes
             nowhere at all, so it is refused instead. A page may carry both a tag and the
             object, and they must then say the same thing: anything else is refused, naming
             the setting they disagree about. The tag stays the standard way, and the
@@ -723,7 +723,7 @@ claude mcp add annotepage -- annotepage-mcp</pre>
             reload is what hands the page from one to the other.</p>
             </article>
             <!-- A PARTICULAR USE, SO A CARD AND NOT A LINE ON THE INSTALL PAGE.
-                 Most sites want the whole page open to remarks; the few that do
+                 Most sites want the whole page open to notes; the few that do
                  not look for it here. The attribute is client/README.md's
                  data-zone row; this says what a reviewer sees. -->
             <article class="qa" data-tags="The tag on your page">
@@ -756,7 +756,7 @@ data-zone=<b>".post-content, .comments"</b></pre>
             never asks for a name (<code>author</code>), draw the panel inside an
             element of yours with no floating button (<code>container</code>),
             annotate a page shown in a sealed <code>&lt;iframe&gt;</code>
-            (<code>frame</code>), or be called on every remark added, resolved or
+            (<code>frame</code>), or be called on every note added, resolved or
             reopened (<code>onChange</code>).</p>
                 <p class="qa-a">The two that carry a live value &mdash; an element, a
             function &mdash; live in <a href="#config"><code>window.annotepageConfig</code></a>,

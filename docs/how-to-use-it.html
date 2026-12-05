@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A detailed usage example &mdash; annotepage</title>
-<meta name="description" content="The whole loop, shown: a reviewer picks an element and writes a remark, an assistant reads the notes and fixes, and the answer arrives in the thread -- resolved at once, online at the next deploy.">
+<meta name="description" content="The whole loop, shown: a reviewer picks an element and writes a note, an assistant reads the notes and fixes, and the answer arrives in the thread -- resolved at once, online at the next deploy.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
@@ -23,7 +23,7 @@
 
    WHAT IS NOT IN THIS FILE, and it is most of what you see. The frames, the
    fake page behind them, the tool's floating button, the rectangle round the
-   pointed element, the note form, the panel of remarks and the crop of a
+   pointed element, the note form, the panel of notes and the crop of a
    command line are all in base.css, drawn once for the whole site. This page
    sets them to `.ui-large` and lays them out; it does not redraw them. Two
    pages showing the same interface slightly differently is a site lying about
@@ -304,7 +304,7 @@ body:has(#d-wait:checked) .use-steps > li.between + li {
 .pg-h {
     margin: 0 0 .7rem; font-size: .95rem; font-weight: 650; letter-spacing: -.01em;
 }
-/* The footnote the third remark was about. It is drawn at the grey it was
+/* The footnote the third note was about. It is drawn at the grey it was
    measured at, because that grey is the defect; the pane is aria-hidden, so
    it is never the only place a fact appears. */
 /* NO FOOTNOTE ON THE PAGE UNDER REVIEW. "Values recorded at the bench, plain
@@ -314,7 +314,7 @@ body:has(#d-wait:checked) .use-steps > li.between + li {
    bar now, like the rest of that page's text. */
 
 /* THE TWO GREYS OF THE FOOTNOTE, BEFORE AND AFTER, and one of them fails on
-   purpose. The failing colour is the defect the third remark was about -- the
+   purpose. The failing colour is the defect the third note was about -- the
    same reason a bug report shows the broken screenshot -- and the frame is
    aria-hidden, so it is never the only place a fact appears.
 
@@ -438,7 +438,7 @@ body:has(#d-wait:checked) .use-steps > li.between + li {
 .g1[data-play] .g-note,
 .g1[data-play] .pin { display: none; }
 /* AND THE PANEL IS EMPTY UNTIL THERE IS A NOTE IN IT. It said "On this page"
-   over Camille's remark from the first frame, which is the figure showing the
+   over Camille's note from the first frame, which is the figure showing the
    answer before the question. `panel.empty` is what the client puts there. */
 .g1[data-play][data-st="sent"] .g-note  { display: block; }
 .g1[data-play][data-st="sent"] .g-empty { display: none; }
@@ -632,7 +632,7 @@ body:has(#d-wait:checked)   .if-live   { display: none; }
 
      ONE STORY, AND IT IS THE ONE THAT HAPPENED. The session in part 02 was
      captured on 1 September 2026 and every line of it is what a command
-     actually printed; the page under review, the reviewer's remark, the two
+     actually printed; the page under review, the reviewer's note, the two
      measurements and the version the fix shipped in are that run's, not an
      illustration built to match. Dropping is the only edit allowed. A dropped
      RESULT leaves the interface's own collapse line carrying the exact number
@@ -795,8 +795,8 @@ body:has(#d-wait:checked)   .if-live   { display: none; }
                      `marker.one`, and in secure mode `key.title`, `key.help`,
                      `key.label` and `key.confirm`.
 
-                     What is in the field is Camille's remark, whole, as she
-                     wrote it on 1 September 2026 -- the same remark the
+                     What is in the field is Camille's note, whole, as she
+                     wrote it on 1 September 2026 -- the same note the
                      assistant answers in part 02. -->
                 <div class="frame ui-large crop g1" id="g1" aria-hidden="true">
                     <div class="pg">
@@ -826,7 +826,7 @@ body:has(#d-wait:checked)   .if-live   { display: none; }
                         <!-- The panel, in annotation mode. -->
                         <div class="nt-panel g-panel">
                             <div class="nt-bar">Review notes</div>
-                            <p class="nt-instr">Click an element of the page to write a remark about it.<br>Press Escape to stop.</p>
+                            <p class="nt-instr">Click an element of the page to write a note about it.<br>Press Escape to stop.</p>
                             <!-- IN BOTH MODES, AND AT EVERY DRAW. The client
                                  draws this badge in the panel every time it
                                  draws it, not once at startup: which mode a
@@ -858,7 +858,7 @@ body:has(#d-wait:checked)   .if-live   { display: none; }
                              list at the same time is impossible there -- which
                              is why this crop shows one or the other. -->
                         <div class="nt-panel nt-form g-form">
-                            <p class="fm-title">Your remark</p>
+                            <p class="fm-title">Your note</p>
                             <p class="fm-about">About: Download the calibration table</p>
                             <p class="fm-sign">You are writing as Camille. Change</p>
                             <p class="fm-area" id="g1-area">On my phone this button label breaks onto two lines.<span class="caret"></span></p>
@@ -1064,7 +1064,7 @@ body:has(#d-wait:checked)   .if-live   { display: none; }
 <code class="rp-out" data-step="o9" data-at="8440"><span class="ok">data-version="1.4.13"</span></code>
 
 <!-- The terminal saying the answer went back to the person who wrote the
-     remark. Part 03 is that answer arriving on her page. -->
+     note. Part 03 is that answer arriving on her page. -->
 <p class="rp-say" data-step="s7" data-at="9640">Replied in each thread with what I measured, and resolved all three in <span class="id">1.4.13</span>.</p>
 
                     </div>
@@ -1117,9 +1117,9 @@ body:has(#d-wait:checked)   .if-live   { display: none; }
              left rule of the card is the same amber the tool draws. -->
         <li class="if-wait">
             <div>
-                <p class="cap"><span class="n"></span> The remark waits for your deploy</p>
+                <p class="cap"><span class="n"></span> The note waits for your deploy</p>
                 <p class="say">Marked resolved, and stamped with the version the fix ships in.</p>
-                <p class="say">The page they open is still the old one, so the remark stays in front of them.</p>
+                <p class="say">The page they open is still the old one, so the note stays in front of them.</p>
             </div>
 
             <figure class="fig">
@@ -1182,7 +1182,7 @@ body:has(#d-wait:checked)   .if-live   { display: none; }
                      not a device, it is the truth: waiting for a release IS one
                      more stage of the loop. By the time the reader reaches this
                      figure the deploy has happened in both branches, so the
-                     page is at 1.4.13, the labels hold, and the remark has
+                     page is at 1.4.13, the labels hold, and the note has
                      folded into the history.
 
                      Every string is the client's: the stamp is `note.resolved`,
@@ -1215,7 +1215,7 @@ body:has(#d-wait:checked)   .if-live   { display: none; }
                         <div class="nt-panel">
                             <div class="nt-bar">Review notes</div>
                             <div class="nt-body">
-                                <!-- The fix is online, so the three remarks
+                                <!-- The fix is online, so the three notes
                                      have folded into the history, and this is
                                      the toggle that brings them back, opened.
                                      `history.hide` -- the count is in
@@ -1315,7 +1315,7 @@ body:has(#d-wait:checked)   .if-live   { display: none; }
    as an abandoned page within months.
 
    The markup keeps a written date, so a reader with no JavaScript sees one
-   rather than a gap. Two minutes apart, because that is what the remark and
+   rather than a gap. Two minutes apart, because that is what the note and
    its answer are. */
 (function () {
     var now = new Date();
@@ -1374,7 +1374,7 @@ body:has(#d-wait:checked)   .if-live   { display: none; }
 
     var MAX = 4000;
 
-    /* The remark, cell by cell. The finished text is laid out at full width
+    /* The note, cell by cell. The finished text is laid out at full width
        from the start and the cells are merely made visible: no reflow per
        keystroke, and the wrap point is decided once. */
     var caret = area.querySelector('.caret');
@@ -1417,7 +1417,7 @@ body:has(#d-wait:checked)   .if-live   { display: none; }
            is where a hand that has been reading tends to be. */
         idle: null,           // the middle of the frame; see moveTo
         rest: '.pill',        // the control that opens the tool
-        elem: '.target',      // the button the remark will be about
+        elem: '.target',      // the button the note will be about
         area: '.fm-area',     // the field, which is entered by clicking in it
         send: '.fm-send'      // the Send it is reaching for when the figure holds
     };
@@ -1451,7 +1451,7 @@ body:has(#d-wait:checked)   .if-live   { display: none; }
     /* ------------------------------------------------------------------
        THE GESTURE, AND ITS TIMES ARE ALL DELIBERATE. A figure whose point is
        that the tool is simple must not go past faster than it can be read:
-       the remark takes four seconds to type, the finished note is held for
+       the note takes four seconds to type, the finished note is held for
        five, and the reset is held for one and a half so that a reader
        arriving late knows it is the same gesture again.
 
@@ -1496,7 +1496,7 @@ body:has(#d-wait:checked)   .if-live   { display: none; }
         list.push([o + 4490, function () { g.removeAttribute('data-press'); }]);
         /* THE FIELD IS ENTERED, IT IS NOT ARRIVED IN. The pointer used to
            vanish the instant the form opened and reappear five seconds later
-           beside Send, with the remark already typed -- so nothing said how
+           beside Send, with the note already typed -- so nothing said how
            the writing began, and the figure skipped the one gesture everybody
            does: you click in the box. It moves there, presses, and only then
            does the first character appear. */
