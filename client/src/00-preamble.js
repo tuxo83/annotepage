@@ -57,7 +57,7 @@
    and re-activates its scripts -- Turbo, htmx's hx-boost, Livewire's
    wire:navigate, Astro's ClientRouter -- and a template can carry the tag
    twice. Each execution used to build a tool of its own: two pills, two sets
-   of listeners on one page, one remark sent twice.
+   of listeners on one page, one note sent twice.
 
    So the copy that boots first takes a slot ON THE DOCUMENT (85-pages), and
    keeps it for the life of the document. Any later copy finds it (below, once
@@ -496,8 +496,8 @@ if (script) {
        "../api.php" deduction is relative to THE FILE, and the tag's src is
        what made it possible; the document's own address says nothing, since
        this file may have been concatenated into a bundle that lives anywhere
-       on the site. A remark that leaves for an address nobody chose is worse
-       than a remark that was never written: the reviewer watched it go. */
+       on the site. A note that leaves for an address nobody chose is worse
+       than a note that was never written: the reviewer watched it go. */
     if (!fromPage.server) {
         refuse('tag.config_no_server', null,
             'window.annotepageConfig declares no "server", and without a tag there '
@@ -524,7 +524,7 @@ if (script) {
    document that is not served has no address worth the name: a file sent by
    mail is opened from wherever each person saved it, so two people holding
    the same file under the same key are on two pages, and neither sees the
-   other's remarks. Nothing fails and nothing is said -- each of them simply
+   other's notes. Nothing fails and nothing is said -- each of them simply
    gets an empty page.
 
    So such a document can SAY which page it is: a path, written the way an
@@ -654,7 +654,7 @@ let PUBLIC_KEY = false;
 
 /* The write mode for the notes TO COME. Encrypted by default: it is the only
    default that does not ask the installer to understand the threat model
-   before writing a first remark.
+   before writing a first note.
 
    The server stays the authority: on a relay it REFUSES "plain" with a 400,
    and its message is what gets shown. We do not duplicate here a rule we
@@ -683,7 +683,7 @@ const DECLARED_PAGE = read('page');
    read it. */
 const DOMAINS = read('domains').split(',').map((d) => d.trim()).filter(Boolean);
 
-/* The zone: which PARTS of a page a remark can be written on, as a CSS
+/* The zone: which PARTS of a page a note can be written on, as a CSS
    selector list. The scope above says which pages; this says where on them.
 
    Only READ here, the way the key is: whether the selector is one, and what it
@@ -730,7 +730,7 @@ const PUBLIC_NOTICE = read('publicnotice').toLowerCase() !== 'off';
    (CONTAINER_EL), or a selector resolved against the document when the UI is
    built (CONTAINER_SELECTOR). With neither, the panel floats as always.
    FRAME -- the <iframe> whose page is annotated. ON_CHANGE -- the host's hook,
-   called when a remark is added, resolved or reopened. All three are page
+   called when a note is added, resolved or reopened. All three are page
    wiring: read from the object alone, and only when the configuration is sound
    (a refused one draws nothing, so its handles would never be used). */
 const CONTAINER_EL = (!CONFIG_FAILURE && pageHandles.container) || null;
@@ -752,7 +752,7 @@ let ROLE = FRAME_EL ? 'head' : 'full';
    someone hunting for a defect in a build that never existed.
 
    The viewport size is read AT SEND TIME and not here: the person may have
-   resized, or flipped their phone, between the page load and the remark.
+   resized, or flipped their phone, between the page load and the note.
    What counts is the size they had in front of them. */
 const SITE_VERSION = read('version');
 const ENVIRONMENT = read('environment');

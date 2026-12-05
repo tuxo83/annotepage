@@ -44,7 +44,7 @@
     --ap-alert-bg: #fdeceb;
     --ap-alert-border: #e3a9a4;
     --ap-alert-text: #8a1f16;
-    /* THE TWO STATES A REMARK CAN BE IN ONCE IT IS ANSWERED, as tokens rather
+    /* THE TWO STATES A NOTE CAN BE IN ONCE IT IS ANSWERED, as tokens rather
        than as literals. They were literals, written once inside the card's
        state mark -- which meant the dark theme drew them at the LIGHT theme's
        ink: measured, 2.42:1 for "resolved" and 2.02:1 against the veil they
@@ -222,7 +222,7 @@
 }
 
 /* ----------------------------------------------------------------------------
-   The zones a remark can be written in (data-zone), while annotation mode is on.
+   The zones a note can be written in (data-zone), while annotation mode is on.
 
    DISCREET ON PURPOSE: a dashed line and no fill. The page under review is
    what the reviewer is reading, and a veil over every open area would tint
@@ -428,12 +428,12 @@
     display: flex; align-items: baseline; gap: 8px;
 }
 
-/* -- the list of remarks -------------------------------------------------
+/* -- the list of notes -------------------------------------------------
    A ROW, AND EVERY ROW IS A BUTTON. Not a card with a link in it: the whole
    line is the target, which is what a list of things to open should be, and it
    is reachable with a keyboard for free.
 
-   THE EXCERPT TAKES THE ROOM AND FOLDS TO ONE LINE. What a remark is about can
+   THE EXCERPT TAKES THE ROOM AND FOLDS TO ONE LINE. What a note is about can
    be a paragraph; what a list can show is a line. The author keeps a fixed
    place at the end so the eye can run down it. */
 .ap-row {
@@ -504,7 +504,7 @@
 .ap-pop-title { flex: 1; font-size: 13px; font-weight: 650; }
 /* `min-height: 0` is what makes the scroll happen INSIDE the window rather
    than the window growing past its own height: a flex item does not shrink
-   below its content without it, and the end of a long remark would be behind
+   below its content without it, and the end of a long note would be behind
    the bottom edge with nothing to scroll. */
 .ap-pop-body { flex: 1 1 auto; min-height: 0; padding: 12px; overflow: auto; }
 /* The one line that says why the page stayed where it was. Drawn as the panel
@@ -851,7 +851,7 @@
     display: flex;
 }
 
-/* THE NEW-REMARK FORM, SHOWN IN THE PANEL. Only in frame mode: the clicked
+/* THE NEW-NOTE FORM, SHOWN IN THE PANEL. Only in frame mode: the clicked
    element is in another document, so the form cannot float over it (decision
    A, FRAME-DESIGN). It is then a child of the panel and fills it, over the
    list, with the panel's own surface -- the panel is a positioning context
@@ -994,7 +994,7 @@
 
    They are RED, at the top of the block concerned, and carry the message the
    server returned as it stands: that is how a non-technical team learns that
-   its remark is not saved, instead of believing it is.
+   its note is not saved, instead of believing it is.
    ---------------------------------------------------------------------------- */
 
 .ap-error {
@@ -1119,7 +1119,7 @@
     color: var(--ap-pending-ink); background: var(--ap-pending-veil);
 }
 /* The "it is fixed" / "reopen" block, opened under the card. Same shape as
-   the reply block: it is the same gesture, one answers a remark. */
+   the reply block: it is the same gesture, one answers a note. */
 .ap-resolve,
 .ap-reply-form {
     margin-top: .6rem;

@@ -213,8 +213,8 @@ const forgetPage = () => {
  * wants the list of where they landed, not to have the tool closed on them.
  *
  * WHAT DOES NOT SURVIVE is whatever was aimed at the page that left: the
- * window of a remark, the form half written, the outline. The element they
- * point at is gone, and a remark sent from that form now would be filed under
+ * window of a note, the form half written, the outline. The element they
+ * point at is gone, and a note sent from that form now would be filed under
  * the NEW page's index -- a note on the wrong page, which is worse than a
  * note not written.
  *

@@ -270,7 +270,7 @@ const moveSide = () => {
 
 /* -- 14. Markers --------------------------------------------------------- */
 
-/* WHAT STATE A REMARK IS IN, IN ONE PLACE. The same three lines were written
+/* WHAT STATE A NOTE IS IN, IN ONE PLACE. The same three lines were written
    in the row, in the card and, the day the markers gained a colour, they would
    have been written a third time. The middle state is the one that must not be
    folded into the others: resolved but not deployed is a defect still on the
@@ -281,7 +281,7 @@ const noteState = (note) => {
 };
 
 /* AND WHAT STATE A GROUP OF THEM IS IN: the most urgent one present. A badge
-   that averaged its remarks would go quiet on an element still carrying an
+   that averaged its notes would go quiet on an element still carrying an
    open one. */
 const groupState = (notes) => {
     let seen = 'done';
@@ -311,15 +311,15 @@ const failureBlock = (failure, onClose) => {
     return block;
 };
 
-/* -- A REMARK, AS ONE LINE IN A LIST -------------------------------------
+/* -- A NOTE, AS ONE LINE IN A LIST -------------------------------------
  *
  * WHAT THE COLUMN IS FOR. Full cards down a 350px band meant three of them
  * filled it and the fourth was below the fold, so the panel answered "what
  * does this one say" for the first three and "what is here at all" for none.
  * The list answers the second question, which is the one somebody has when
- * they open the panel; the window answers the first, one remark at a time.
+ * they open the panel; the window answers the first, one note at a time.
  *
- * IT SAYS WHAT THE REMARK IS ABOUT, not who wrote it or when. That is how
+ * IT SAYS WHAT THE NOTE IS ABOUT, not who wrote it or when. That is how
  * somebody finds the one they mean: they remember the button, the heading, the
  * sentence it was about -- never the timestamp.
  *
@@ -341,15 +341,15 @@ const noteRow = (note, orphan) => {
     row.appendChild(dot);
 
     /* WHAT THE ROW SAYS IT IS, AND IN WHICH ORDER. The title first: it is the
-       one line that says what is WRONG, written by whoever answered the remark.
+       one line that says what is WRONG, written by whoever answered the note.
        The excerpt second: it is the text of the element, so it says where the
-       remark sits -- useful, and useless for telling two remarks apart on the
+       note sits -- useful, and useless for telling two notes apart on the
        same block. Measured on this site's own install page before the title
        existed: eleven of twelve rows were headed by the excerpt of an element
        the page no longer has.
 
        No third shape for "titled": a row is a row. The title simply takes the
-       place the excerpt had, and a remark nobody has titled reads exactly as it
+       place the excerpt had, and a note nobody has titled reads exactly as it
        did before. */
     const about = note.title || note.excerpt
         || (orphan ? T('note.element_lost') : T('list.untitled'));
@@ -358,7 +358,7 @@ const noteRow = (note, orphan) => {
     row.appendChild(create('span', 'ap-row-who', note.author));
 
     /* The state is a colour, and a colour is not a fact for everybody: it is
-       spelled out in the accessible name, with what the remark is about. */
+       spelled out in the accessible name, with what the note is about. */
     row.setAttribute('aria-label', T('list.open') + ' -- ' + about + ' -- '
         + T(state === 'open' ? 'list.state_open'
             : (state === 'pending' ? 'list.state_pending' : 'list.state_done')));
@@ -368,7 +368,7 @@ const noteRow = (note, orphan) => {
     return row;
 };
 
-/* THE WINDOW REMEMBERS WHICH REMARKS IT HOLDS. Replying or resolving redraws
+/* THE WINDOW REMEMBERS WHICH NOTES IT HOLDS. Replying or resolving redraws
    the panel from the server's answer, and a window left showing the cards as
    they were would be the one place on screen still telling the old story.
 
@@ -397,7 +397,7 @@ const showNotes = (notes, orphan, title, why) => {
    DECRYPTS a note. Two functions with one name in one bundle is a bug waiting
    for whoever reads the second one first.
 
-   AND IT TAKES THE READER TO THE ELEMENT. Opening a remark from the list left
+   AND IT TAKES THE READER TO THE ELEMENT. Opening a note from the list left
    them reading about a button they could not see: the list is sorted by the
    page's own order, not by what is on screen, so the thing being discussed is
    usually somewhere else entirely. The window says what was written; the page
@@ -418,7 +418,7 @@ const showNote = (note, orphan) => {
 };
 
 /* THE BADGE'S OWN WINDOW. Its title is what the ELEMENT says, not what the
-   first remark says: the window holds all of them, and naming it after one
+   first note says: the window holds all of them, and naming it after one
    would be wrong as soon as there are two. */
 const showGroup = (group) => {
     /* No line about scrolling here: a badge is only drawn for an element
@@ -872,12 +872,12 @@ const openPop = (title, fill) => {
        height of an empty box -- about forty pixels -- and a window opened a
        third of the way down the viewport then grew a card underneath itself
        and ran off the bottom of the screen. What is written at the end of a
-       remark could only be reached by dragging the window up first.
+       note could only be reached by dragging the window up first.
 
        So nothing is placed until there is something to measure. */
     fill(body);
 
-    /* AND IT OPENS AT A SHAPE, NOT AT ITS FULL LENGTH. A long remark filled
+    /* AND IT OPENS AT A SHAPE, NOT AT ITS FULL LENGTH. A long note filled
        the window to the ceiling -- a column the height of the screen, which is
        the shape the panel already has and the one this window exists not to
        be. It opens at the smaller of what its content needs and 62% of the
@@ -1063,7 +1063,7 @@ const modeBadge = () => {
        a note written in plain mode sat readable in the server's `text` column
        while the panel above it said the server never sees the words.
        Plain is the stronger fact, so it wins over the key: whoever is about to
-       write a remark is being told who can read it, and nothing else here
+       write a note is being told who can read it, and nothing else here
        matters more than that. */
     const isPlain = (MODE === 'plain');
     const isPublic = PUBLIC_KEY;
@@ -1111,7 +1111,7 @@ const pageCounts = () => {
     return { open: open, total: notes.length };
 };
 
-/* THE HOST'S HOOK (onChange, 00-preamble), called when a remark is ADDED,
+/* THE HOST'S HOOK (onChange, 00-preamble), called when a note is ADDED,
    RESOLVED or REOPENED -- and for nothing else. It is the host page's own code,
    so it runs inside a try: a throw from it must not break a tool that has just
    succeeded at what it was asked, and the action itself is already done. The
@@ -1195,14 +1195,14 @@ const drawPanel = () => {
     }
 
     /* What we could not read is SAID, with its count. A note skipped in
-       silence is a remark that disappears, and the person who wrote it will
+       silence is a note that disappears, and the person who wrote it will
        think nobody read it. */
     const partial = readFailure();
     if (partial) ui.body.appendChild(failureBlock(partial));
 
     /* A note that is resolved AND whose fix is online leaves the main view:
        it has done its job. It is not deleted -- a correction believed done
-       can turn out to be incomplete, and the remark must be able to come
+       can turn out to be incomplete, and the note must be able to come
        back with its thread of replies.
 
        A resolved note whose fix is NOT deployed yet stays visible: the
@@ -1346,7 +1346,7 @@ const drawPanel = () => {
     const { open, total } = pageCounts();
     /* AND THE WINDOW FOLLOWS. Replying or resolving redraws this panel from
        what the server answered; a window still showing the card as it was
-       would be the one place on screen telling the old story. The remark is
+       would be the one place on screen telling the old story. The note is
        looked up again by id -- it may have gained a reply, changed state, or
        gone. */
     if (popNotes) {
@@ -1396,7 +1396,7 @@ const drawPanel = () => {
  * AND IT SAYS WHICH OF THE THREE THINGS HAPPENED, because two of them look
  * identical from the reader's chair: the page does not move. Reported as "it
  * shows me the note but does not scroll to it", and on the page where it was
- * reported every visible remark was in the third case -- the element it was
+ * reported every visible note was in the third case -- the element it was
  * written on no longer exists. A feature that silently does nothing is
  * indistinguishable from one that is broken.
  *
@@ -1476,7 +1476,7 @@ const closeForm = () => {
 };
 
 /**
- * @param existingText remark already typed, when the form is REBUILT without
+ * @param existingText note already typed, when the form is REBUILT without
  *   having been closed (name change). Rebuilding a piece of typing without
  *   carrying it over would make it disappear under the fingers of whoever is
  *   writing: that is the same wrong as losing a note.
@@ -1513,7 +1513,7 @@ const openForm = (source, existingText) => {
         /* The name is already known: we RECALL it here, with a way to change
            it, instead of leaving it at the foot of the panel where nobody
            sees it while writing. Showing what one is signing at the moment
-           one signs it keeps a remark from going out under the name of a
+           one signs it keeps a note from going out under the name of a
            colleague who used the same machine. */
         const reminder = create('div', 'ap-form-signature');
         reminder.appendChild(create('span', null, T('author.known', { name: author })));
@@ -1523,7 +1523,7 @@ const openForm = (source, existingText) => {
             const change = create('button', 'ap-link', T('author.change'));
             change.type = 'button';
             change.addEventListener('click', () => {
-                // The remark in progress is CARRIED OVER into the rebuilt form:
+                // The note in progress is CARRIED OVER into the rebuilt form:
                 // changing the name does not cost what has been written.
                 const pending = area.value;
                 writeAuthor('');
@@ -1601,7 +1601,7 @@ const openForm = (source, existingText) => {
             cancel.disabled = false;
             send.textContent = T('form.send');
             if (!r.ok) {
-                // The remark stays on screen. Nothing is lost, and the
+                // The note stays on screen. Nothing is lost, and the
                 // person knows nothing is saved.
                 say(failureFrom(r, 'error.title'));
                 return;
@@ -1609,7 +1609,7 @@ const openForm = (source, existingText) => {
             writeAuthor(writer);
             closeForm();
             const done = reload();
-            // The host hears "added" once the new remark is on the list, named
+            // The host hears "added" once the new note is on the list, named
             // by the note the reload brought back that was not there before.
             // Nothing fires without a hook (notifyChange).
             if (ON_CHANGE) done.then(() => {

@@ -47,7 +47,7 @@ let observer = null;
 let domDirty = false;
 
 /* What we did NOT manage to read at the last load. We count it so we can say
-   it: a note skipped in silence is a remark that disappears. */
+   it: a note skipped in silence is a note that disappears. */
 let skipped = { newer: 0, unreadable: 0, unknown: 0 };
 
 /* The key of this project, and everything derived from it. "keys" stays
@@ -195,9 +195,9 @@ const inScope = () => {
 };
 
 /* -- The zone ------------------------------------------------------------
-   Where on the page a remark can be WRITTEN (data-zone). Reading is never
+   Where on the page a note can be WRITTEN (data-zone). Reading is never
    restricted: a note anchored outside the zone is still listed and badged,
-   because a remark written before the zone was declared is still a remark.
+   because a note written before the zone was declared is still a note.
 
    Everything below takes what it judges as parameters -- the element, the
    selector, the browser's own verdict on a selector -- so that

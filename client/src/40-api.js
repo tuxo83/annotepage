@@ -26,7 +26,7 @@
    WHAT A DISAGREEMENT COSTS, AND WHY IT IS SILENT: the server accepts the
    write, stores an envelope it does not know how to read back, and the only
    symptom is a reader that quietly skips rows. Nothing fails, nothing is
-   logged, and the remark is gone by the time anybody goes looking.
+   logged, and the note is gone by the time anybody goes looking.
 
    THE TWO DIRECTIONS ARE NOT SYMMETRICAL, and that asymmetry IS the decision:
 
@@ -247,7 +247,7 @@ const resolutionBody = (note, mark, name) => {
     }
     // A second envelope, its own nonce, its own role: it is written by
     // another person, at another moment, often from another machine. Melting
-    // it into the note's envelope would mean re-encrypting a remark we have
+    // it into the note's envelope would mean re-encrypting a note we have
     // no right to rewrite.
     return seal(keys.encryptionKey, PROJECT, PAGE_INDEX, 'resolution',
                 { by: name, version: SITE_VERSION })
@@ -298,8 +298,8 @@ const openNote = (note) => {
             }
         )
         /* THE TITLE, IN ITS OWN ENVELOPE. Forgiven like the resolution below
-           it: a title that will not open costs a title, never the remark. The
-           remark is the thing; the title is a label on it, written later by
+           it: a title that will not open costs a title, never the note. The
+           note is the thing; the title is a label on it, written later by
            whoever answered it. */
         .then((read) => {
             if (!read || !read.title_payload) return read;
