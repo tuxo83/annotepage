@@ -740,6 +740,29 @@ data-zone=<b>".post-content, .comments"</b></pre>
                 <p class="qa-a">It guides reviewers; it is not a security boundary. The
             restriction lives in the browser, where anyone determined can lift it.</p>
             </article>
+            <!-- EMBEDDING IT IN AN APPLICATION, AS A CARD THAT POINTS AT A PAGE.
+                 The four options are too much for one answer -- a signature, a
+                 container with a controller, a sealed iframe, a change hook --
+                 so this card says what they are for and links to the developer
+                 page that covers them, the way node.html is the fuller page for
+                 running it in Node. The options themselves are
+                 client/README.md's "Embedding it in an application" section. -->
+            <article class="qa" data-tags="Setting it up|Your site">
+                <h3 class="qa-q" id="embed">Can I put the tool inside my own app instead of floating it over the page?</h3>
+                <p class="qa-tags"><span class="qa-tag">Setting it up</span><span class="qa-tag">Your site</span></p>
+                <p class="qa-a">Yes. Four options let it sit inside a component you
+            already have, each <b>off by default</b>: fix the signature so the tool
+            never asks for a name (<code>author</code>), draw the panel inside an
+            element of yours with no floating button (<code>container</code>),
+            annotate a page shown in a sealed <code>&lt;iframe&gt;</code>
+            (<code>frame</code>), or be called on every remark added, resolved or
+            reopened (<code>onChange</code>).</p>
+                <p class="qa-a">The two that carry a live value &mdash; an element, a
+            function &mdash; live in <a href="#config"><code>window.annotepageConfig</code></a>,
+            never on a tag. The full setup, with the iframe&rsquo;s sandbox and the
+            companion script it loads, is on
+            <a href="embed.html">Embed annotepage in your app</a>.</p>
+            </article>
             <!-- THE ONE CASE WHERE THE ADDRESS IS NOT THE PAGE. A page is its
                  path, and a file sent by mail has a different one on every
                  machine: each reader was alone on a page of their own, with
