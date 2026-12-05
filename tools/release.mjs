@@ -102,7 +102,17 @@ if (pkg === 'client') {
        to `npm run check`, which has no document that navigates. A warning would
        scroll past between the lines below, and the push that follows publishes
        to every page that loads `@2`. "Could not run" refuses too: no browser
-       is not evidence that nothing broke. */
+       is not evidence that nothing broke.
+
+       THE ONE EXCEPTION, opt-in and loud: a machine that physically cannot run
+       the proof -- no php, or a php without the relay's extensions -- and whose
+       operator has set ANNOTEPAGE_RELEASE_SKIP_BROWSER_PROOF. There the release
+       is PREPARED but the proof is left to .github/workflows/browser.yml, which
+       runs the very same check on every push to main and next ("the copy nobody
+       can skip") on a runner that has php. This tolerates only "could not run"
+       (status 2): a proof that RAN AND FAILED (status 1) still stops the release
+       here, override or no, because that is a regression and not a missing tool. */
+    const skipProof = !!process.env.ANNOTEPAGE_RELEASE_SKIP_BROWSER_PROOF;
     console.log('  browser proof on the rebuilt bundle...');
     const proof = spawnSync(process.execPath,
         ['tools/check-navigation-browser.mjs', 'client/dist/annotepage.js', `client ${version}`],
@@ -110,13 +120,22 @@ if (pkg === 'client') {
     if (proof.status !== 0) {
         process.stdout.write(proof.stdout || '');
         process.stderr.write(proof.stderr || (proof.error ? String(proof.error) + '\n' : ''));
-        console.error(proof.status === 2
-            ? '\nthe browser proof could not run, so this release stops here.'
-            : '\nthe browser proof failed on the rebuilt bundle, so this release stops here.');
-        console.error('The tree was clean when this started: `git checkout .` undoes the version bump.');
-        process.exit(1);
+        if (proof.status === 2 && skipProof) {
+            console.error('\n  !! the browser proof COULD NOT RUN on this machine, and');
+            console.error('  !! ANNOTEPAGE_RELEASE_SKIP_BROWSER_PROOF is set, so the release');
+            console.error('  !! continues WITHOUT it. It is NOT skipped where it counts:');
+            console.error('  !! .github/workflows/browser.yml runs it on the push to main/next.');
+            console.error('  !! Do not set this on a machine that CAN run the proof.\n');
+        } else {
+            console.error(proof.status === 2
+                ? '\nthe browser proof could not run, so this release stops here.'
+                : '\nthe browser proof failed on the rebuilt bundle, so this release stops here.');
+            console.error('The tree was clean when this started: `git checkout .` undoes the version bump.');
+            process.exit(1);
+        }
+    } else {
+        console.log(`  ${proof.stdout.trim().split('\n').pop()}`);
     }
-    console.log(`  ${proof.stdout.trim().split('\n').pop()}`);
 
     /* The website serves the client itself, under a name carrying the version.
        The name has to change: the old URL is cached for ten minutes and may sit
