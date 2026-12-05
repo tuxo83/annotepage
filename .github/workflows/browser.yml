@@ -80,3 +80,12 @@ jobs:
       # temporary file.
       - name: Navigation proof
         run: npm run check:browser
+
+      # The `frame` option end to end: the head in the parent page, the hands
+      # inside a real sealed iframe (sandbox allow-scripts, null origin), talking
+      # over postMessage. It builds both bundles from the checked-out sources
+      # itself and needs no php -- the hands ask no server, and the head's is a
+      # Node stub. Same branches, same reason: a version that reaches @2 or @next
+      # has had its sealed-iframe path proven in a real browser.
+      - name: Frame proof
+        run: npm run check:framebrowser
