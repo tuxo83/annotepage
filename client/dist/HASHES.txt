@@ -1,3 +1,5 @@
+2.37.0  sha384-4/Ndpqg14u4u0nJmRk2zGpBbdOrxAfdCokl+s65bOlPHmHwEngdvrLZ7Ec2thG+9  383227 bytes
+2.37.0  frame  sha384-xEC7ecHPocCnNFJMoa5mUT66mV3VduMhHbQ4sLchYEe22rtYEYkoHInb7nVA90ns  160139 bytes
 2.36.0  sha384-774Ptt/bcYVacOkfWK0MYSAXqym4/3IbVG+OrwgT6G4EEzEEh33EAdYLiT7UXtGU  383445 bytes
 2.36.0  frame  sha384-aXoSMgx4EJIBX+q7RW818S/L+AP8kug8S1Ma1IW3KjRzoh386ifGKl6z//FPQd9L  160277 bytes
 2.35.0  sha384-wy8iDnejyuiCgH30c9j97/2SPbw470lQgniknRSmlxFerhYYjpZx6ylWcpWM1+O/  376865 bytes

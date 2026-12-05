@@ -1,7 +1,7 @@
 /* ============================================================================
    annotepage -- the annotation layer, browser side.
 
-   Package version : 2.36.0
+   Package version : 2.37.0
    Format version  : 2   (see FORMAT.md)
    Licence : MIT
 
@@ -16,9 +16,9 @@
     /* Injected by the build: they come from package.json and from
        src/styles.css, so that no value is written in two places and can
        therefore diverge. */
-    const TOOL_VERSION = "2.36.0";
+    const TOOL_VERSION = "2.37.0";
     const FORMAT = 2;
-    const STYLES = "/* ============================================================================\n   styles.css -- THE STYLES OF THE TOOL, AND OF NO OTHER ELEMENT.\n\n   This sheet is INLINED into the served file by the build, then put into the\n   tool's shadow root -- as a constructed sheet when the browser can do it, in\n   a <style> otherwise. It was loaded by a <link> in the original tool; the\n   move to a CDN under SRI brought it inside the file, so that there is only\n   one digest to keep up to date. The containment itself has not changed, and\n   is still twofold:\n\n     - from the tool towards the site: no rule from here can reach an element\n       of the host site, the browser sees to that. That is what makes the\n       claim \"the layer touches nothing\" checkable rather than promised;\n     - from the site towards the tool: no rule of the site can reach an\n       element here. A redesign of the site's stylesheet therefore cannot\n       distort the tool, nor the other way round.\n\n   The \"ap-\" prefix on every class is the third safeguard: the day somebody\n   loads these styles WITHOUT a shadow root -- by mistake, or to debug --\n   nothing would answer a selector of the site.\n\n   NO RULE TARGETS html, body, * OR ANY SELECTOR OF THE SITE. That is the one\n   absolute prohibition of this file.\n\n   COLOURS: the tool has its OWN palette, defined on the shadow root. It\n   reads neither the site's variables nor its theme attribute: it has no\n   reason to know how the site names its colours, and it must stay readable\n   on a light site as on a dark one. The switch follows the system\n   preference, the only information the tool has without asking anyone.\n   ============================================================================ */\n\n\n:host {\n    --ap-bg: #ffffff;\n    --ap-bg-soft: #f4f6f8;\n    --ap-bg-raised: #e9edf2;\n    --ap-text: #1a1d21;\n    --ap-text-soft: #5b6570;\n    --ap-border: #d5dbe2;\n    --ap-accent: #2f6fed;\n    --ap-accent-dark: #1d55c8;\n    --ap-accent-text: #ffffff;\n    --ap-accent-veil: rgba(47, 111, 237, 0.14);\n    --ap-alert-bg: #fdeceb;\n    --ap-alert-border: #e3a9a4;\n    --ap-alert-text: #8a1f16;\n    /* THE TWO STATES A REMARK CAN BE IN ONCE IT IS ANSWERED, as tokens rather\n       than as literals. They were literals, written once inside the card's\n       state mark -- which meant the dark theme drew them at the LIGHT theme's\n       ink: measured, 2.42:1 for \"resolved\" and 2.02:1 against the veil they\n       sit on, where WCAG 1.4.3 asks 4.5. Below they are 4.68 and 5.23 in the\n       light theme, 6.43 and 6.64 in the dark one, on the same composite.\n\n       `pending` is the state that must never be mistaken for done: resolved,\n       but not deployed -- the defect is still on the reader's screen. `fill`\n       is the same colour asked to carry --ap-accent-text on top of it, for the\n       badge on the page: 5.93:1 in light, 10.14:1 in dark. */\n    --ap-done-ink: #0f7a52;\n    --ap-done-veil: rgba(16, 185, 129, 0.14);\n    --ap-pending-ink: #8a5a00;\n    --ap-pending-veil: rgba(245, 158, 11, 0.16);\n    --ap-pending-fill: #8a5a00;\n    --ap-shadow: 0 6px 24px rgba(16, 24, 40, 0.18);\n    --ap-radius: 10px;\n    --ap-font: system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\",\n                  Arial, sans-serif;\n}\n\n@media (prefers-color-scheme: dark) {\n    :host {\n        --ap-bg: #1d2126;\n        --ap-bg-soft: #262b32;\n        --ap-bg-raised: #323942;\n        --ap-text: #e9ecf0;\n        --ap-text-soft: #a4adb8;\n        --ap-border: #3a424c;\n        --ap-accent: #6d9bff;\n        --ap-accent-dark: #8fb4ff;\n        --ap-accent-text: #10151c;\n        --ap-accent-veil: rgba(109, 155, 255, 0.18);\n        --ap-alert-bg: #3a1f1c;\n        --ap-alert-border: #7c3a33;\n        --ap-alert-text: #ffb9b1;\n        --ap-done-ink: #56d3a0;\n        --ap-done-veil: rgba(16, 185, 129, 0.18);\n        --ap-pending-ink: #f0b757;\n        --ap-pending-veil: rgba(245, 158, 11, 0.16);\n        --ap-pending-fill: #f0b757;\n        --ap-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);\n    }\n}\n\n/* ----------------------------------------------------------------------------\n   The layer.\n\n   It covers the viewport and receives NO click: that is what lets the page\n   behave exactly as usual as long as the tool is not in annotation mode.\n   Each widget re-enables clicks for itself alone.\n   ---------------------------------------------------------------------------- */\n\n.ap-layer {\n    position: absolute;\n    inset: 0;\n    pointer-events: none;\n    font-family: var(--ap-font);\n    font-size: 14px;\n    line-height: 1.45;\n    color: var(--ap-text);\n    text-align: left;\n    -webkit-font-smoothing: antialiased;\n}\n\n.ap-layer button,\n.ap-layer input,\n.ap-layer textarea {\n    font-family: inherit;\n    font-size: inherit;\n    line-height: inherit;\n    color: inherit;\n    margin: 0;\n    box-sizing: border-box;\n}\n\n/* ----------------------------------------------------------------------------\n   The button: the only thing visible when the tool is at rest.\n   ---------------------------------------------------------------------------- */\n\n.ap-button {\n    position: fixed;\n    right: 16px;\n    bottom: 16px;\n    display: inline-flex;\n    align-items: center;\n    gap: 8px;\n    padding: 9px 14px;\n    border: 1px solid var(--ap-border);\n    border-radius: 999px;\n    background: var(--ap-bg);\n    color: var(--ap-text);\n    box-shadow: var(--ap-shadow);\n    cursor: pointer;\n    pointer-events: auto;\n    opacity: 0.92;\n    transition: opacity 0.15s ease, transform 0.15s ease;\n}\n\n.ap-button:hover,\n.ap-button:focus-visible {\n    opacity: 1;\n    transform: translateY(-1px);\n}\n\n.ap-button:focus-visible {\n    outline: 2px solid var(--ap-accent);\n    outline-offset: 2px;\n}\n\n.ap-button[aria-pressed=\"true\"] {\n    background: var(--ap-accent);\n    border-color: var(--ap-accent);\n    color: var(--ap-accent-text);\n    opacity: 1;\n}\n\n.ap-button-dot {\n    display: inline-block;\n    width: 8px;\n    height: 8px;\n    border-radius: 50%;\n    background: var(--ap-accent);\n    flex: none;\n}\n\n.ap-button[aria-pressed=\"true\"] .ap-button-dot {\n    background: var(--ap-accent-text);\n}\n\n.ap-button-count {\n    padding: 1px 7px;\n    border-radius: 999px;\n    background: var(--ap-bg-raised);\n    color: var(--ap-text-soft);\n    font-size: 12px;\n}\n\n.ap-button[aria-pressed=\"true\"] .ap-button-count {\n    background: rgba(255, 255, 255, 0.22);\n    color: var(--ap-accent-text);\n}\n\n/* ----------------------------------------------------------------------------\n   The pointing highlight.\n\n   It is DRAWN HERE, from the coordinates of the element being pointed at.\n   Nothing is put on the element itself: no class, no attribute, no style. So\n   the site cannot move by a single pixel because of the pointing.\n   ---------------------------------------------------------------------------- */\n\n.ap-highlight {\n    position: fixed;\n    border: 2px solid var(--ap-accent);\n    border-radius: 3px;\n    background: var(--ap-accent-veil);\n    pointer-events: none;\n    display: none;\n}\n\n.ap-highlight-label {\n    position: fixed;\n    max-width: 320px;\n    padding: 4px 8px;\n    border-radius: 6px;\n    background: var(--ap-accent);\n    color: var(--ap-accent-text);\n    font-size: 12px;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    pointer-events: none;\n    display: none;\n    box-shadow: var(--ap-shadow);\n}\n\n/* ----------------------------------------------------------------------------\n   The zones a remark can be written in (data-zone), while annotation mode is on.\n\n   DISCREET ON PURPOSE: a dashed line and no fill. The page under review is\n   what the reviewer is reading, and a veil over every open area would tint\n   the very colours they may be writing about. Drawn from coordinates, like\n   the highlight: nothing is put on the site's element.\n   ---------------------------------------------------------------------------- */\n\n.ap-zone {\n    position: fixed;\n    border: 1px dashed var(--ap-accent);\n    border-radius: 4px;\n    opacity: 0.6;\n    pointer-events: none;\n    box-sizing: border-box;\n}\n\n.ap-zone-notice {\n    position: fixed;\n    max-width: 280px;\n    padding: 6px 10px;\n    border: 1px solid var(--ap-border);\n    border-radius: 6px;\n    background: var(--ap-bg);\n    color: var(--ap-text);\n    font-size: 13px;\n    box-shadow: var(--ap-shadow);\n    pointer-events: none;\n    display: none;\n}\n\n/* ----------------------------------------------------------------------------\n   The markers: \"there are already notes here\".\n   ---------------------------------------------------------------------------- */\n\n.ap-marker {\n    position: fixed;\n    min-width: 22px;\n    height: 22px;\n    padding: 0 6px;\n    border: 2px solid var(--ap-bg);\n    border-radius: 999px;\n    background: var(--ap-accent);\n    color: var(--ap-accent-text);\n    font-size: 12px;\n    font-weight: 700;\n    line-height: 18px;\n    text-align: center;\n    cursor: pointer;\n    pointer-events: auto;\n    box-shadow: var(--ap-shadow);\n}\n\n/* THE STATE, IN THE BADGE ITSELF. The rule above is the OPEN state -- work to\n   do -- and it stays the tool's accent, because that is what a badge on a page\n   has always meant here. The other two are read against it:\n\n     pending  filled amber. Resolved, not deployed: the defect is still on the\n              screen the reader is looking at, and it is the one state worth\n              catching an eye that was not looking for it.\n     done     hollow, in the soft ink. History: there, countable, and not\n              asking for anything.\n\n   THE COLOUR IS NEVER ALONE. The count is written in the badge and the state\n   is spelled out in its accessible name -- a badge that said \"still to fix\"\n   by hue only would say nothing at all to a good part of its readers. */\n.ap-marker-pending {\n    background: var(--ap-pending-fill);\n}\n.ap-marker-done {\n    background: var(--ap-bg-soft);\n    color: var(--ap-text-soft);\n    font-weight: 600;\n    /* The 2px border is the halo against the page and cannot be spent on the\n       outline, so the outline is drawn inside. */\n    box-shadow: var(--ap-shadow), inset 0 0 0 1px var(--ap-border);\n}\n\n.ap-marker:focus-visible {\n    outline: 2px solid var(--ap-accent-dark);\n    outline-offset: 2px;\n}\n\n/* ----------------------------------------------------------------------------\n   The panel.\n   ---------------------------------------------------------------------------- */\n\n.ap-panel {\n    position: fixed;\n    top: 12px;\n    right: 12px;\n    bottom: 72px;\n    width: 360px;\n    max-width: calc(100vw - 24px);\n    display: none;\n    flex-direction: column;\n    border: 1px solid var(--ap-border);\n    border-radius: var(--ap-radius);\n    background: var(--ap-bg);\n    box-shadow: var(--ap-shadow);\n    pointer-events: auto;\n    overflow: hidden;\n}\n\n.ap-panel.ap-open {\n    display: flex;\n}\n\n/* The other side. Two positions, right and left, and no third one: in\n   annotation mode the layer takes every click, so every pixel of panel is a\n   pixel of page that can no longer be pointed at. A floating panel would\n   only move that loss around.\n\n   \"bottom\" IS NOT REDECLARED, on purpose: the panel keeps the same 72 px of\n   clearance above the floating button either way, and that clearance is the\n   same on both sides because the button moves WITH it.\n\n   AND THE BUTTON MOVES WITH IT, which was decided the other way first. The\n   argument for leaving it was that it is the tool's only visible trace at\n   rest, so an anchor that moved would stop being one. The owner's answer,\n   and it is the better one: \"move left\" is asked of the TOOL, not of half of\n   it. A panel on one edge and the control that opens it on the other makes\n   the eye cross the whole window for one gesture, and somebody who set the\n   side set it for the tool.\n\n   TWO THINGS THIS RULE DEPENDS ON, both fragile:\n     - it is written with ONE class, so it weighs exactly what \".ap-panel\"\n       weighs;\n     - it is written BEFORE the narrow block below.\n   Reverse either and it wins under 560 px, where the panel is a bottom band\n   spanning the width -- and a panel pinned to the left there is the full-\n   height panel whose defect at 375 px is described in that block. */\n.ap-left {\n    right: auto;\n    left: 12px;\n}\n/* The button follows, and it is put on the LAYER and not on the panel: the\n   button is not inside the panel, so the side has to be readable from a\n   common ancestor. Same offset mirrored, same bottom -- only the edge\n   changes. */\n.ap-layer.ap-left-side .ap-button {\n    right: auto;\n    left: 16px;\n}\n\n/* ----------------------------------------------------------------------------\n   DOCKED (the `container` option): the panel FILLS the element the host page\n   handed over, and there is no floating button -- the page opens and closes the\n   tool. One class, added only when `container` is set (buildUi), so none of the\n   floating layout above is touched without it.\n\n   Two classes of specificity, so it wins over the edge-card rules and over the\n   narrow-screen bottom band below: inside a container, the container's own box\n   is what decides the size, not the viewport. The markers, the highlight and\n   the pointing stay viewport-fixed and are untouched here -- only the panel\n   moves from a floating card to a fill.\n   ---------------------------------------------------------------------------- */\n.ap-docked .ap-button { display: none; }\n.ap-docked .ap-side-toggle { display: none; }\n.ap-docked .ap-panel {\n    position: absolute;\n    inset: 0;\n    width: auto;\n    max-width: none;\n    border: 0;\n    border-radius: 0;\n    box-shadow: none;\n}\n\n.ap-panel-header {\n    display: flex;\n    align-items: baseline;\n    gap: 8px;\n    padding: 12px 14px;\n    border-bottom: 1px solid var(--ap-border);\n    background: var(--ap-bg-soft);\n}\n\n.ap-panel-title {\n    font-size: 15px;\n    font-weight: 600;\n    flex: 1 1 auto;\n}\n\n/* -- what the whole project holds ---------------------------------------\n   THE FIRST LINE OF THE FOOTER, on its own row. The footer is a flex row of\n   short things -- a name, two buttons -- so this takes the whole width and the\n   rest wraps under it. No ground and no border of its own: it is IN the footer,\n   not beside it. */\n/* The retention line, when there is one. `:empty` rather than a class the\n   script has to add and remove: the element is always there, and CSS decides\n   whether it takes any room -- so a server that deletes nothing costs the\n   panel exactly nothing. */\n.ap-panel-keeps { margin-top: 6px; color: var(--ap-text-soft); }\n.ap-panel-keeps:empty { display: none; }\n\n.ap-panel-footer { flex-wrap: wrap; }\n\n/* WHO YOU ARE SIGNING AS, ON A LINE OF ITS OWN. `flex-basis: 100%` is the same\n   device the block above uses, and for the same reason: the footer is one\n   wrapping row and everything in it was being strung end to end. */\n.ap-foot-who {\n    flex-basis: 100%;\n    display: flex; align-items: baseline; gap: 8px;\n}\n\n/* -- the list of remarks -------------------------------------------------\n   A ROW, AND EVERY ROW IS A BUTTON. Not a card with a link in it: the whole\n   line is the target, which is what a list of things to open should be, and it\n   is reachable with a keyboard for free.\n\n   THE EXCERPT TAKES THE ROOM AND FOLDS TO ONE LINE. What a remark is about can\n   be a paragraph; what a list can show is a line. The author keeps a fixed\n   place at the end so the eye can run down it. */\n.ap-row {\n    display: flex; align-items: baseline; gap: 8px;\n    width: 100%; margin: 0 0 4px; padding: 8px 10px;\n    border: 1px solid var(--ap-border); border-radius: 8px;\n    background: var(--ap-bg); color: var(--ap-text);\n    font: inherit; text-align: left; cursor: pointer;\n    transition: border-color .15s ease, background-color .15s ease;\n}\n.ap-row:hover { background: var(--ap-bg-soft); border-color: var(--ap-accent); }\n.ap-row:focus-visible { outline: 2px solid var(--ap-accent); outline-offset: 2px; }\n.ap-row-about {\n    flex: 1; min-width: 0;\n    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\n}\n.ap-row-who { flex: none; font-size: 12px; color: var(--ap-text-soft); }\n/* THE STATE, AS A DOT. Three of them, and the middle one is the one that must\n   not read as done: resolved but not deployed is a defect still on screen. The\n   accessible name spells all three out -- a colour is not a fact for\n   everybody. */\n.ap-row-dot {\n    flex: none; width: 8px; height: 8px; border-radius: 999px;\n    background: var(--ap-accent); align-self: center;\n}\n.ap-row-pending .ap-row-dot { background: var(--ap-text-soft); }\n.ap-row-done .ap-row-dot { background: transparent; border: 1px solid var(--ap-border); }\n.ap-row-done .ap-row-about { color: var(--ap-text-soft); }\n@media (prefers-reduced-motion: reduce) { .ap-row { transition: none; } }\n\n/* -- a window that is not the panel --------------------------------------\n   IT FLOATS OVER THE PAGE, and that is the point: the panel is a band down one\n   edge, and what goes in here is not about the page beside it. Fixed rather\n   than absolute -- the reader scrolls the page under it, and a window that\n   scrolled away with the article would have to be chased.\n\n   ABOVE THE PANEL AND BELOW NOTHING. It is opened from the panel's footer, so\n   it must cover it; the tool's own layer already sits above the site.\n\n   WIDTH: it is read, not filled in. 26rem is a paragraph, and min() keeps it\n   inside a phone without a media query. */\n.ap-pop {\n    position: fixed; z-index: 3;\n    /* THE LAYER IS `pointer-events: none` so the site underneath keeps working,\n       and every piece that must be reachable turns it back on. Without this\n       line the window is a picture: no click on its buttons, and no drag on its\n       bar -- which is exactly how it behaved when first measured. */\n    pointer-events: auto;\n    width: min(26rem, calc(100vw - 24px));\n    max-height: calc(100vh - 24px);\n    display: flex; flex-direction: column;\n    border: 1px solid var(--ap-border); border-radius: 12px;\n    background: var(--ap-bg); color: var(--ap-text);\n    box-shadow: 0 18px 48px rgba(0, 0, 0, .22);\n    overflow: hidden;\n}\n/* THE HANDLE. `touch-action: none` is what makes a finger drag the window\n   instead of scrolling the page under it -- without it the browser claims the\n   gesture before the first pointermove arrives. */\n.ap-pop-bar {\n    display: flex; align-items: center; gap: 8px;\n    padding: 8px 12px;\n    border-bottom: 1px solid var(--ap-border);\n    background: var(--ap-bg-soft);\n    cursor: grab; touch-action: none; user-select: none;\n}\n.ap-pop-moving .ap-pop-bar { cursor: grabbing; }\n.ap-pop-title { flex: 1; font-size: 13px; font-weight: 650; }\n/* `min-height: 0` is what makes the scroll happen INSIDE the window rather\n   than the window growing past its own height: a flex item does not shrink\n   below its content without it, and the end of a long remark would be behind\n   the bottom edge with nothing to scroll. */\n.ap-pop-body { flex: 1 1 auto; min-height: 0; padding: 12px; overflow: auto; }\n/* The one line that says why the page stayed where it was. Drawn as the panel\n   draws its own help text, not as an alert: nothing has gone wrong. */\n.ap-why {\n    margin: 0 0 10px; padding: 8px 10px;\n    border-radius: 8px; background: var(--ap-bg-soft);\n    color: var(--ap-text-soft); font-size: 12.5px;\n}\n/* THE CORNER, AND IT IS DRAWN RATHER THAN LEFT TO THE BROWSER. `resize: both`\n   would have done this in one line and does nothing under a finger on iOS; the\n   window is moved with pointer events for exactly that reason, and it is\n   resized with them too. Two hairlines, the shape everybody already reads as a\n   grip, in the same ink as the borders around it. */\n.ap-pop-grip {\n    position: absolute; right: 0; bottom: 0;\n    width: 18px; height: 18px;\n    cursor: nwse-resize; touch-action: none;\n    background:\n        linear-gradient(135deg, transparent 42%, var(--ap-border) 42%,\n                        var(--ap-border) 54%, transparent 54%),\n        linear-gradient(135deg, transparent 66%, var(--ap-border) 66%,\n                        var(--ap-border) 78%, transparent 78%);\n}\n.ap-pop-sizing { user-select: none; }\n.ap-pop-sizing .ap-pop-grip { cursor: nwse-resize; }\n/* Inside a window, the block is the window: no second frame around it. */\n.ap-pop-body .ap-config { margin: 0; padding: 0; border: 0; background: none; }\n.ap-pop-body .ap-forget { margin: 0; }\n.ap-pop-body .ap-panel-stats { margin: 0; }\n.ap-pop-body .ap-stats { margin: 0; }\n/* A WINDOW HAS ROOM, SO THE FILE GETS IT. In the panel this field was two or\n   four lines because the column had nothing to spare; here it can show the\n   whole thing without being scrolled. */\n.ap-pop-body .ap-code { min-height: 9.5em; }\n\n/* -- the file the assistant needs ---------------------------------------\n   Drawn like the other block the panel opens in its body -- a title, a\n   sentence, the thing itself, two buttons -- so nothing here is a new shape to\n   learn. The last line is the warning, and it is a line and not a dialog: the\n   reviewer asked for this file. */\n.ap-config {\n    margin: 10px 0 0; padding: 12px;\n    border: 1px solid var(--ap-border); border-radius: 10px;\n    background: var(--ap-bg-soft);\n}\n/* The warning is a line at the tool's own soft ink, not in an alert colour:\n   the reviewer asked for this file, they are not being warned off it. There is\n   no --ap-warn token and this does not invent one. */\n.ap-config .ap-warn { margin-top: 10px; }\n.ap-panel-stats {\n    flex-basis: 100%;\n    display: flex; flex-wrap: wrap; gap: 4px 18px;\n    margin-bottom: 4px;\n}\n.ap-stat { display: inline-flex; align-items: baseline; gap: 5px; }\n/* The row says what it counts, once, and the three figures follow it. Without\n   it, \"3 / 2 / 1\" beside a panel about one page reads as being about that\n   page. */\n.ap-stat-label {\n    flex-basis: 100%; margin-bottom: 2px;\n    font-size: 11px; font-weight: 650; letter-spacing: .02em;\n    text-transform: uppercase; color: var(--ap-text-soft);\n}\n.ap-stat-n { font-size: 15px; font-weight: 650; color: var(--ap-text); }\n.ap-stat-w { font-size: 12px; color: var(--ap-text-soft); }\n/* UP TO THREE BLOCKS: this site, the server, every server. Each is a label and\n   the figures it holds, and the figures are the same size in all three. */\n.ap-stats { display: flex; flex-direction: column; gap: 14px; }\n.ap-stats-block { display: flex; flex-direction: column; gap: 4px; }\n.ap-stats .ap-panel-stats { margin-bottom: 0; }\n/* What follows a label on its line -- \"updated daily\" -- is about the label,\n   not part of it: lower case, lighter, after a dot. */\n.ap-stat-aside { font-weight: 400; letter-spacing: 0; text-transform: none; }\n.ap-stat-aside::before { content: \"\\00b7\"; margin: 0 6px; }\n/* THE LAST BLOCK IS NOT THIS SERVER'S. A soft ground sets it apart from the\n   two above it, which are; nothing about it is larger. */\n.ap-stats-world {\n    margin: 0 -8px; padding: 8px;\n    background: var(--ap-bg-soft); border-radius: 8px;\n}\n.ap-panel-instructions {\n    padding: 10px 14px;\n    border-bottom: 1px solid var(--ap-border);\n    color: var(--ap-text-soft);\n    font-size: 13px;\n}\n\n.ap-panel-body {\n    flex: 1 1 auto;\n    overflow-y: auto;\n    overscroll-behavior: contain;\n    padding: 4px 14px 14px;\n}\n\n.ap-panel-footer {\n    padding: 8px 14px;\n    border-top: 1px solid var(--ap-border);\n    background: var(--ap-bg-soft);\n    color: var(--ap-text-soft);\n    font-size: 12px;\n    display: flex;\n    align-items: center;\n    gap: 8px;\n}\n\n.ap-section-title {\n    margin: 14px 0 6px;\n    color: var(--ap-text-soft);\n    font-size: 12px;\n    font-weight: 600;\n    text-transform: uppercase;\n    letter-spacing: 0.04em;\n}\n\n.ap-section-help {\n    margin: 0 0 8px;\n    color: var(--ap-text-soft);\n    font-size: 12px;\n}\n\n.ap-empty {\n    margin: 16px 0;\n    color: var(--ap-text-soft);\n}\n\n/* ----------------------------------------------------------------------------\n   THE MODE BADGE: one word, drawn in both modes, at the top of every draw.\n\n   It replaced a paragraph that only the public mode ever drew. Two things\n   were wrong with that: secure mode said nothing, so the panel never told a\n   reviewer which of the two they were in; and a paragraph pinned to the top\n   for ever is skipped after the second reading, while a single word is not.\n\n   IT IS NOT A BUTTON AND MUST NOT LOOK LIKE ONE. No shadow, no pressed\n   state, cursor stays default: there is nothing to press. What it does have\n   is a focus ring, because it takes focus -- the description below has to be\n   reachable without a pointer, and that is the only reason it is focusable.\n   ---------------------------------------------------------------------------- */\n\n.ap-mode {\n    /* The frame the description is positioned against. It spans the width of\n       the panel body, so a description pinned to its two edges cannot spill\n       sideways out of a body that scrolls -- and a scrolling body clips both\n       axes, not just the one it scrolls. */\n    position: relative;\n    margin: 4px 0 10px;\n}\n\n.ap-mode-chip {\n    display: inline-block;\n    padding: 2px 9px 3px;\n    border: 1px solid var(--ap-border);\n    border-radius: 999px;\n    background: var(--ap-bg-soft);\n    color: var(--ap-text-soft);\n    font-size: 11px;\n    font-weight: 600;\n    letter-spacing: 0.05em;\n    text-transform: uppercase;\n    cursor: default;\n}\n\n/* The public badge is the one that carries a consequence, so it is the one\n   that is coloured -- in the tool's own accent, not in the alert colours: a\n   public key is a choice somebody made on purpose, not an incident. Secure\n   keeps the quiet frame: it is the case where nothing is being said. */\n/* The same ring as every other focusable thing in the panel. It is the only\n   visual proof, for somebody arriving by Tab, that this word is where their\n   focus went. */\n.ap-mode-chip:focus-visible {\n    outline: 2px solid var(--ap-accent);\n    outline-offset: 2px;\n}\n\n/* Plain wears the same coat as public, and for the same reason: both are a\n   choice somebody made on purpose, and both carry a consequence for whoever\n   is about to write. Neither is an incident, so neither takes an alert\n   colour. They cannot both be true at once. */\n.ap-mode-public .ap-mode-chip,\n.ap-mode-plain .ap-mode-chip {\n    border-color: var(--ap-accent);\n    background: var(--ap-accent-veil);\n    color: var(--ap-accent-dark);\n}\n\n/* The description. Hidden by DEFAULT and shown on demand, and hidden in a way\n   that leaves it readable to a screen reader: it is the badge's\n   aria-describedby target, and an accessible description is computed from the\n   referenced element whether or not it is painted. It is taken out of the\n   layout entirely (absolute) so that showing it moves not one pixel of the\n   list underneath -- a tooltip that pushes the notes down is a tooltip that\n   makes people lose their place. */\n.ap-mode-tip {\n    position: absolute;\n    z-index: 2;\n    top: calc(100% + 6px);\n    left: 0;\n    right: 0;\n    padding: 8px 10px;\n    border: 1px solid var(--ap-border);\n    border-radius: var(--ap-radius);\n    background: var(--ap-bg-raised);\n    color: var(--ap-text);\n    box-shadow: var(--ap-shadow);\n    font-size: 12px;\n    font-weight: 400;\n    letter-spacing: normal;\n    text-transform: none;\n    line-height: 1.45;\n    opacity: 0;\n    visibility: hidden;\n    transform: translateY(-3px);\n    transition: opacity 0.12s ease, transform 0.12s ease, visibility 0s linear 0.12s;\n    pointer-events: none;\n}\n\n/* BOTH, and the keyboard one is not the afterthought: :focus-visible is what\n   makes the sentence reachable by somebody who never touches a pointer. */\n.ap-mode-chip:hover ~ .ap-mode-tip,\n.ap-mode-chip:focus-visible ~ .ap-mode-tip {\n    opacity: 1;\n    visibility: visible;\n    transform: none;\n    transition: opacity 0.12s ease, transform 0.12s ease, visibility 0s;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .ap-mode-tip {\n        transform: none;\n        transition: none;\n    }\n    .ap-mode-chip:hover ~ .ap-mode-tip,\n    .ap-mode-chip:focus-visible ~ .ap-mode-tip {\n        transition: none;\n    }\n}\n\n/* The \"a newer client exists\" line and the \"this server speaks another\n   format\" line are the same object on screen: a standing statement about what\n   one is looking at, above the notes and above the failures. One rule, so\n   they cannot drift apart -- and the second one joins it rather than\n   inventing a colour, precisely because a protocol disagreement is a fact\n   about the project, not an incident.\n\n   Deliberately NOT the alert colours: neither is a failure, and an alarm that\n   never goes away stops being read. */\n.ap-upgrade,\n.ap-format {\n    margin: 0 0 10px;\n    padding: 8px 10px;\n    border: 1px solid var(--ap-border);\n    border-radius: var(--ap-radius);\n    background: var(--ap-bg-soft);\n    color: var(--ap-text-soft);\n    font-size: 12px;\n    line-height: 1.45;\n}\n\n/* ----------------------------------------------------------------------------\n   A note, and its replies.\n   ---------------------------------------------------------------------------- */\n\n.ap-note {\n    margin: 8px 0;\n    padding: 10px 12px;\n    border: 1px solid var(--ap-border);\n    border-radius: var(--ap-radius);\n    background: var(--ap-bg);\n}\n\n.ap-note.ap-orphan {\n    background: var(--ap-bg-soft);\n}\n\n\n.ap-note-header {\n    display: flex;\n    align-items: baseline;\n    gap: 8px;\n    flex-wrap: wrap;\n}\n\n.ap-note-author {\n    font-weight: 600;\n}\n\n.ap-note-date {\n    color: var(--ap-text-soft);\n    font-size: 12px;\n}\n\n.ap-note-target {\n    margin: 4px 0 0;\n    color: var(--ap-text-soft);\n    font-size: 12px;\n    font-style: italic;\n    overflow-wrap: anywhere;\n}\n\n.ap-note-text {\n    margin: 6px 0 0;\n    white-space: pre-wrap;\n    overflow-wrap: anywhere;\n}\n\n.ap-note-actions {\n    margin-top: 8px;\n    display: flex;\n    gap: 8px;\n    flex-wrap: wrap;\n}\n\n.ap-replies {\n    margin: 8px 0 0;\n    padding-left: 10px;\n    border-left: 2px solid var(--ap-border);\n}\n\n.ap-reply {\n    margin: 8px 0 0;\n}\n\n/* ----------------------------------------------------------------------------\n   The form, anchored near the element pointed at.\n   ---------------------------------------------------------------------------- */\n\n.ap-form {\n    position: fixed;\n    width: 340px;\n    max-width: calc(100vw - 24px);\n    display: none;\n    flex-direction: column;\n    gap: 8px;\n    padding: 14px;\n    border: 1px solid var(--ap-border);\n    border-radius: var(--ap-radius);\n    background: var(--ap-bg);\n    box-shadow: var(--ap-shadow);\n    pointer-events: auto;\n}\n\n.ap-form.ap-open {\n    display: flex;\n}\n\n/* THE NEW-REMARK FORM, SHOWN IN THE PANEL. Only in frame mode: the clicked\n   element is in another document, so the form cannot float over it (decision\n   A, FRAME-DESIGN). It is then a child of the panel and fills it, over the\n   list, with the panel's own surface -- the panel is a positioning context\n   (fixed when floating, absolute when docked), so inset:0 means \"fill it\".\n   This class is never added in the ordinary tool, so none of the floating\n   rules above move. */\n.ap-form-in-panel {\n    position: absolute;\n    inset: 0;\n    width: auto;\n    max-width: none;\n    border: 0;\n    border-radius: 0;\n    box-shadow: none;\n    overflow: auto;\n    z-index: 2;\n}\n\n.ap-form-title {\n    font-size: 15px;\n    font-weight: 600;\n}\n\n.ap-form-target {\n    color: var(--ap-text-soft);\n    font-size: 12px;\n    font-style: italic;\n    overflow-wrap: anywhere;\n}\n\n.ap-label {\n    display: block;\n    margin-bottom: 3px;\n    font-size: 12px;\n    font-weight: 600;\n    color: var(--ap-text-soft);\n}\n\n.ap-help {\n    margin: 3px 0 0;\n    font-size: 12px;\n    color: var(--ap-text-soft);\n}\n\n.ap-field,\n.ap-area {\n    width: 100%;\n    padding: 8px 10px;\n    border: 1px solid var(--ap-border);\n    border-radius: 8px;\n    background: var(--ap-bg-soft);\n    color: var(--ap-text);\n}\n\n.ap-field:focus,\n.ap-area:focus {\n    outline: 2px solid var(--ap-accent);\n    outline-offset: 1px;\n}\n\n.ap-area {\n    min-height: 92px;\n    resize: vertical;\n}\n\n.ap-actions {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    flex-wrap: wrap;\n}\n\n.ap-counter {\n    margin-left: auto;\n    font-size: 12px;\n    color: var(--ap-text-soft);\n}\n\n/* ----------------------------------------------------------------------------\n   Buttons.\n   ---------------------------------------------------------------------------- */\n\n.ap-primary,\n.ap-secondary,\n.ap-link {\n    border-radius: 8px;\n    cursor: pointer;\n    pointer-events: auto;\n}\n\n.ap-primary {\n    padding: 8px 14px;\n    border: 1px solid var(--ap-accent);\n    background: var(--ap-accent);\n    color: var(--ap-accent-text);\n    font-weight: 600;\n}\n\n.ap-primary:hover {\n    background: var(--ap-accent-dark);\n    border-color: var(--ap-accent-dark);\n}\n\n.ap-secondary {\n    padding: 8px 14px;\n    border: 1px solid var(--ap-border);\n    background: var(--ap-bg);\n    color: var(--ap-text);\n}\n\n.ap-secondary:hover {\n    background: var(--ap-bg-raised);\n}\n\n.ap-link {\n    padding: 2px 4px;\n    border: 0;\n    background: none;\n    color: var(--ap-accent);\n    text-decoration: underline;\n    font-size: 13px;\n}\n\n.ap-primary:disabled,\n.ap-secondary:disabled,\n.ap-link:disabled {\n    opacity: 0.6;\n    cursor: default;\n}\n\n.ap-primary:focus-visible,\n.ap-secondary:focus-visible,\n.ap-link:focus-visible {\n    outline: 2px solid var(--ap-accent);\n    outline-offset: 2px;\n}\n\n/* ----------------------------------------------------------------------------\n   The failures.\n\n   They are RED, at the top of the block concerned, and carry the message the\n   server returned as it stands: that is how a non-technical team learns that\n   its remark is not saved, instead of believing it is.\n   ---------------------------------------------------------------------------- */\n\n.ap-error {\n    margin: 8px 0;\n    padding: 10px 12px;\n    border: 1px solid var(--ap-alert-border);\n    border-radius: var(--ap-radius);\n    background: var(--ap-alert-bg);\n    color: var(--ap-alert-text);\n}\n\n.ap-error-title {\n    font-weight: 700;\n    margin-bottom: 4px;\n}\n\n.ap-error-detail {\n    margin: 6px 0 0;\n    white-space: pre-wrap;\n    overflow-wrap: anywhere;\n    font-size: 13px;\n}\n\n.ap-error .ap-link {\n    color: var(--ap-alert-text);\n}\n\n/* ----------------------------------------------------------------------------\n   Narrow: the panel takes the full width, and so does the form.\n   ---------------------------------------------------------------------------- */\n\n/* ----------------------------------------------------------------------------\n   Narrow.\n\n   DEFECT OBSERVED at 375 px wide: a panel taking the full height covers the\n   whole page, and no element can be pointed at any more -- every click lands\n   on the panel. So it becomes a bottom band, which leaves the top half of\n   the viewport free; one scrolls the page there to bring the wanted element\n   into view. The form, for its part, hides the panel while typing (see\n   notes.js): on a screen that size, writing and reading the list at the same\n   time does not hold.\n   ---------------------------------------------------------------------------- */\n\n/* On a narrow screen the panel becomes a bottom band and the form takes the\n   full width.\n\n   THE WIDTH CEILING IS KEPT, and it comes from a measured defect: \"left: 8;\n   right: 8\" sizes the element against its CONTAINING BLOCK, which the host\n   site's horizontal overflow can make wider than the visible window.\n   Measured, in mobile emulation at 390 px: the site overflows to 407 px\n   (with the tool and without it), and the panel came out 391 px wide\n   starting at 8, that is 9 px off screen. \"100vw\" is the window, not the\n   containing block: the ceiling therefore does nothing when the site does\n   not overflow, and pulls the width back when it does. */\n@media (max-width: 560px) {\n    .ap-panel {\n        top: auto;\n        right: 8px;\n        left: 8px;\n        bottom: 66px;\n        height: 52vh;\n        width: auto;\n        max-width: calc(100vw - 16px);\n    }\n\n    /* A band spanning the width has no side, so the choice is inert here and\n       the button says so by not being there. Offering a control that visibly\n       does nothing is worse than offering none. The stored side is untouched:\n       it is waiting for the wide screen it was chosen on. */\n    .ap-side-toggle {\n        display: none;\n    }\n\n    .ap-form {\n        left: 8px;\n        right: 8px;\n        width: auto;\n        max-width: calc(100vw - 16px);\n    }\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .ap-button {\n        transition: none;\n    }\n}\n\n/* The failure shows without opening the panel: the button's dot changes\n   colour. A team that does not click must be able to see that something is\n   wrong. */\n.ap-button.ap-failed .ap-button-dot {\n    background: var(--ap-alert-text);\n}\n\n.ap-button.ap-failed {\n    border-color: var(--ap-alert-border);\n}\n\n/* Signature reminder, in the note form.\n   The name was shown at the foot of the panel only: invisible at the moment\n   one writes. A user reported not knowing which name they were writing\n   under. */\n.ap-form-signature {\n    display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;\n    margin: 0 0 .6rem; font-size: .85rem; opacity: .8;\n}\n\n/* Resolution state, said on the card.\n   Two cases NOT to be confused: resolved and online, resolved but not\n   deployed yet. The second keeps the defect on the reviewer's screen; hiding\n   it or announcing it as fixed would cost them their trust in the tool. */\n.ap-state-mark {\n    display: inline-block; margin: 0 0 .5rem;\n    padding: .15rem .55rem; border-radius: 4px;\n    font-size: .75rem; font-weight: 600; letter-spacing: .02em;\n}\n.ap-note.ap-resolved { opacity: .72; }\n.ap-note.ap-resolved .ap-state-mark {\n    color: var(--ap-done-ink); background: var(--ap-done-veil);\n}\n.ap-note.ap-resolved-pending .ap-state-mark {\n    color: var(--ap-pending-ink); background: var(--ap-pending-veil);\n}\n/* The \"it is fixed\" / \"reopen\" block, opened under the card. Same shape as\n   the reply block: it is the same gesture, one answers a remark. */\n.ap-resolve,\n.ap-reply-form {\n    margin-top: .6rem;\n    padding-top: .6rem;\n    border-top: 1px solid var(--ap-border);\n}\n\n/* The question asked before the key is dropped, at the foot of the list.\n   Framed like the resolution block -- it is the same shape of gesture, one\n   answers before something changes -- and set apart from the notes above it,\n   because it is not about a note. */\n.ap-forget {\n    margin-top: 1rem;\n    padding-top: .6rem;\n    border-top: 1px solid var(--ap-border);\n}\n\n.ap-forget .ap-actions {\n    margin-top: .5rem;\n}\n\n.ap-history-toggle {\n    display: block; width: 100%; margin: 1rem 0 .25rem;\n    padding: .5rem .75rem; border: 1px dashed currentColor; border-radius: 6px;\n    background: none; color: inherit; font: inherit; opacity: .7; cursor: pointer;\n}\n.ap-history-toggle:hover { opacity: 1; }\n\n\n/* ----------------------------------------------------------------------------\n   Setup and pasting the salt.\n\n   These are the only screens where something is copied by hand. Everything\n   there is SELECTABLE and monospaced: a 43-character salt copied wrong\n   cannot be recovered, and nothing helps less than a font that confuses I, l\n   and 1.\n   ---------------------------------------------------------------------------- */\n\n.ap-panel-wide {\n    width: 560px;\n}\n\n.ap-copy {\n    display: flex;\n    align-items: flex-start;\n    gap: 8px;\n    margin: 0 0 12px;\n}\n\n.ap-code {\n    flex: 1 1 auto;\n    width: 100%;\n    padding: 8px 10px;\n    border: 1px solid var(--ap-border);\n    border-radius: 8px;\n    background: var(--ap-bg-soft);\n    color: var(--ap-text);\n    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, \"Liberation Mono\",\n                 monospace;\n    font-size: 12.5px;\n    line-height: 1.5;\n    resize: vertical;\n    white-space: pre;\n    overflow-x: auto;\n}\n\n.ap-code:focus-visible {\n    outline: 2px solid var(--ap-accent);\n    outline-offset: 1px;\n}\n\n@media (max-width: 560px) {\n    .ap-panel-wide {\n        width: auto;\n    }\n\n    .ap-copy {\n        flex-direction: column;\n    }\n}\n";
+    const STYLES = "/* ============================================================================\n   styles.css -- THE STYLES OF THE TOOL, AND OF NO OTHER ELEMENT.\n\n   This sheet is INLINED into the served file by the build, then put into the\n   tool's shadow root -- as a constructed sheet when the browser can do it, in\n   a <style> otherwise. It was loaded by a <link> in the original tool; the\n   move to a CDN under SRI brought it inside the file, so that there is only\n   one digest to keep up to date. The containment itself has not changed, and\n   is still twofold:\n\n     - from the tool towards the site: no rule from here can reach an element\n       of the host site, the browser sees to that. That is what makes the\n       claim \"the layer touches nothing\" checkable rather than promised;\n     - from the site towards the tool: no rule of the site can reach an\n       element here. A redesign of the site's stylesheet therefore cannot\n       distort the tool, nor the other way round.\n\n   The \"ap-\" prefix on every class is the third safeguard: the day somebody\n   loads these styles WITHOUT a shadow root -- by mistake, or to debug --\n   nothing would answer a selector of the site.\n\n   NO RULE TARGETS html, body, * OR ANY SELECTOR OF THE SITE. That is the one\n   absolute prohibition of this file.\n\n   COLOURS: the tool has its OWN palette, defined on the shadow root. It\n   reads neither the site's variables nor its theme attribute: it has no\n   reason to know how the site names its colours, and it must stay readable\n   on a light site as on a dark one. The switch follows the system\n   preference, the only information the tool has without asking anyone.\n   ============================================================================ */\n\n\n:host {\n    --ap-bg: #ffffff;\n    --ap-bg-soft: #f4f6f8;\n    --ap-bg-raised: #e9edf2;\n    --ap-text: #1a1d21;\n    --ap-text-soft: #5b6570;\n    --ap-border: #d5dbe2;\n    --ap-accent: #2f6fed;\n    --ap-accent-dark: #1d55c8;\n    --ap-accent-text: #ffffff;\n    --ap-accent-veil: rgba(47, 111, 237, 0.14);\n    --ap-alert-bg: #fdeceb;\n    --ap-alert-border: #e3a9a4;\n    --ap-alert-text: #8a1f16;\n    /* THE TWO STATES A NOTE CAN BE IN ONCE IT IS ANSWERED, as tokens rather\n       than as literals. They were literals, written once inside the card's\n       state mark -- which meant the dark theme drew them at the LIGHT theme's\n       ink: measured, 2.42:1 for \"resolved\" and 2.02:1 against the veil they\n       sit on, where WCAG 1.4.3 asks 4.5. Below they are 4.68 and 5.23 in the\n       light theme, 6.43 and 6.64 in the dark one, on the same composite.\n\n       `pending` is the state that must never be mistaken for done: resolved,\n       but not deployed -- the defect is still on the reader's screen. `fill`\n       is the same colour asked to carry --ap-accent-text on top of it, for the\n       badge on the page: 5.93:1 in light, 10.14:1 in dark. */\n    --ap-done-ink: #0f7a52;\n    --ap-done-veil: rgba(16, 185, 129, 0.14);\n    --ap-pending-ink: #8a5a00;\n    --ap-pending-veil: rgba(245, 158, 11, 0.16);\n    --ap-pending-fill: #8a5a00;\n    --ap-shadow: 0 6px 24px rgba(16, 24, 40, 0.18);\n    --ap-radius: 10px;\n    --ap-font: system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\",\n                  Arial, sans-serif;\n}\n\n@media (prefers-color-scheme: dark) {\n    :host {\n        --ap-bg: #1d2126;\n        --ap-bg-soft: #262b32;\n        --ap-bg-raised: #323942;\n        --ap-text: #e9ecf0;\n        --ap-text-soft: #a4adb8;\n        --ap-border: #3a424c;\n        --ap-accent: #6d9bff;\n        --ap-accent-dark: #8fb4ff;\n        --ap-accent-text: #10151c;\n        --ap-accent-veil: rgba(109, 155, 255, 0.18);\n        --ap-alert-bg: #3a1f1c;\n        --ap-alert-border: #7c3a33;\n        --ap-alert-text: #ffb9b1;\n        --ap-done-ink: #56d3a0;\n        --ap-done-veil: rgba(16, 185, 129, 0.18);\n        --ap-pending-ink: #f0b757;\n        --ap-pending-veil: rgba(245, 158, 11, 0.16);\n        --ap-pending-fill: #f0b757;\n        --ap-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);\n    }\n}\n\n/* ----------------------------------------------------------------------------\n   The layer.\n\n   It covers the viewport and receives NO click: that is what lets the page\n   behave exactly as usual as long as the tool is not in annotation mode.\n   Each widget re-enables clicks for itself alone.\n   ---------------------------------------------------------------------------- */\n\n.ap-layer {\n    position: absolute;\n    inset: 0;\n    pointer-events: none;\n    font-family: var(--ap-font);\n    font-size: 14px;\n    line-height: 1.45;\n    color: var(--ap-text);\n    text-align: left;\n    -webkit-font-smoothing: antialiased;\n}\n\n.ap-layer button,\n.ap-layer input,\n.ap-layer textarea {\n    font-family: inherit;\n    font-size: inherit;\n    line-height: inherit;\n    color: inherit;\n    margin: 0;\n    box-sizing: border-box;\n}\n\n/* ----------------------------------------------------------------------------\n   The button: the only thing visible when the tool is at rest.\n   ---------------------------------------------------------------------------- */\n\n.ap-button {\n    position: fixed;\n    right: 16px;\n    bottom: 16px;\n    display: inline-flex;\n    align-items: center;\n    gap: 8px;\n    padding: 9px 14px;\n    border: 1px solid var(--ap-border);\n    border-radius: 999px;\n    background: var(--ap-bg);\n    color: var(--ap-text);\n    box-shadow: var(--ap-shadow);\n    cursor: pointer;\n    pointer-events: auto;\n    opacity: 0.92;\n    transition: opacity 0.15s ease, transform 0.15s ease;\n}\n\n.ap-button:hover,\n.ap-button:focus-visible {\n    opacity: 1;\n    transform: translateY(-1px);\n}\n\n.ap-button:focus-visible {\n    outline: 2px solid var(--ap-accent);\n    outline-offset: 2px;\n}\n\n.ap-button[aria-pressed=\"true\"] {\n    background: var(--ap-accent);\n    border-color: var(--ap-accent);\n    color: var(--ap-accent-text);\n    opacity: 1;\n}\n\n.ap-button-dot {\n    display: inline-block;\n    width: 8px;\n    height: 8px;\n    border-radius: 50%;\n    background: var(--ap-accent);\n    flex: none;\n}\n\n.ap-button[aria-pressed=\"true\"] .ap-button-dot {\n    background: var(--ap-accent-text);\n}\n\n.ap-button-count {\n    padding: 1px 7px;\n    border-radius: 999px;\n    background: var(--ap-bg-raised);\n    color: var(--ap-text-soft);\n    font-size: 12px;\n}\n\n.ap-button[aria-pressed=\"true\"] .ap-button-count {\n    background: rgba(255, 255, 255, 0.22);\n    color: var(--ap-accent-text);\n}\n\n/* ----------------------------------------------------------------------------\n   The pointing highlight.\n\n   It is DRAWN HERE, from the coordinates of the element being pointed at.\n   Nothing is put on the element itself: no class, no attribute, no style. So\n   the site cannot move by a single pixel because of the pointing.\n   ---------------------------------------------------------------------------- */\n\n.ap-highlight {\n    position: fixed;\n    border: 2px solid var(--ap-accent);\n    border-radius: 3px;\n    background: var(--ap-accent-veil);\n    pointer-events: none;\n    display: none;\n}\n\n.ap-highlight-label {\n    position: fixed;\n    max-width: 320px;\n    padding: 4px 8px;\n    border-radius: 6px;\n    background: var(--ap-accent);\n    color: var(--ap-accent-text);\n    font-size: 12px;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    pointer-events: none;\n    display: none;\n    box-shadow: var(--ap-shadow);\n}\n\n/* ----------------------------------------------------------------------------\n   The zones a note can be written in (data-zone), while annotation mode is on.\n\n   DISCREET ON PURPOSE: a dashed line and no fill. The page under review is\n   what the reviewer is reading, and a veil over every open area would tint\n   the very colours they may be writing about. Drawn from coordinates, like\n   the highlight: nothing is put on the site's element.\n   ---------------------------------------------------------------------------- */\n\n.ap-zone {\n    position: fixed;\n    border: 1px dashed var(--ap-accent);\n    border-radius: 4px;\n    opacity: 0.6;\n    pointer-events: none;\n    box-sizing: border-box;\n}\n\n.ap-zone-notice {\n    position: fixed;\n    max-width: 280px;\n    padding: 6px 10px;\n    border: 1px solid var(--ap-border);\n    border-radius: 6px;\n    background: var(--ap-bg);\n    color: var(--ap-text);\n    font-size: 13px;\n    box-shadow: var(--ap-shadow);\n    pointer-events: none;\n    display: none;\n}\n\n/* ----------------------------------------------------------------------------\n   The markers: \"there are already notes here\".\n   ---------------------------------------------------------------------------- */\n\n.ap-marker {\n    position: fixed;\n    min-width: 22px;\n    height: 22px;\n    padding: 0 6px;\n    border: 2px solid var(--ap-bg);\n    border-radius: 999px;\n    background: var(--ap-accent);\n    color: var(--ap-accent-text);\n    font-size: 12px;\n    font-weight: 700;\n    line-height: 18px;\n    text-align: center;\n    cursor: pointer;\n    pointer-events: auto;\n    box-shadow: var(--ap-shadow);\n}\n\n/* THE STATE, IN THE BADGE ITSELF. The rule above is the OPEN state -- work to\n   do -- and it stays the tool's accent, because that is what a badge on a page\n   has always meant here. The other two are read against it:\n\n     pending  filled amber. Resolved, not deployed: the defect is still on the\n              screen the reader is looking at, and it is the one state worth\n              catching an eye that was not looking for it.\n     done     hollow, in the soft ink. History: there, countable, and not\n              asking for anything.\n\n   THE COLOUR IS NEVER ALONE. The count is written in the badge and the state\n   is spelled out in its accessible name -- a badge that said \"still to fix\"\n   by hue only would say nothing at all to a good part of its readers. */\n.ap-marker-pending {\n    background: var(--ap-pending-fill);\n}\n.ap-marker-done {\n    background: var(--ap-bg-soft);\n    color: var(--ap-text-soft);\n    font-weight: 600;\n    /* The 2px border is the halo against the page and cannot be spent on the\n       outline, so the outline is drawn inside. */\n    box-shadow: var(--ap-shadow), inset 0 0 0 1px var(--ap-border);\n}\n\n.ap-marker:focus-visible {\n    outline: 2px solid var(--ap-accent-dark);\n    outline-offset: 2px;\n}\n\n/* ----------------------------------------------------------------------------\n   The panel.\n   ---------------------------------------------------------------------------- */\n\n.ap-panel {\n    position: fixed;\n    top: 12px;\n    right: 12px;\n    bottom: 72px;\n    width: 360px;\n    max-width: calc(100vw - 24px);\n    display: none;\n    flex-direction: column;\n    border: 1px solid var(--ap-border);\n    border-radius: var(--ap-radius);\n    background: var(--ap-bg);\n    box-shadow: var(--ap-shadow);\n    pointer-events: auto;\n    overflow: hidden;\n}\n\n.ap-panel.ap-open {\n    display: flex;\n}\n\n/* The other side. Two positions, right and left, and no third one: in\n   annotation mode the layer takes every click, so every pixel of panel is a\n   pixel of page that can no longer be pointed at. A floating panel would\n   only move that loss around.\n\n   \"bottom\" IS NOT REDECLARED, on purpose: the panel keeps the same 72 px of\n   clearance above the floating button either way, and that clearance is the\n   same on both sides because the button moves WITH it.\n\n   AND THE BUTTON MOVES WITH IT, which was decided the other way first. The\n   argument for leaving it was that it is the tool's only visible trace at\n   rest, so an anchor that moved would stop being one. The owner's answer,\n   and it is the better one: \"move left\" is asked of the TOOL, not of half of\n   it. A panel on one edge and the control that opens it on the other makes\n   the eye cross the whole window for one gesture, and somebody who set the\n   side set it for the tool.\n\n   TWO THINGS THIS RULE DEPENDS ON, both fragile:\n     - it is written with ONE class, so it weighs exactly what \".ap-panel\"\n       weighs;\n     - it is written BEFORE the narrow block below.\n   Reverse either and it wins under 560 px, where the panel is a bottom band\n   spanning the width -- and a panel pinned to the left there is the full-\n   height panel whose defect at 375 px is described in that block. */\n.ap-left {\n    right: auto;\n    left: 12px;\n}\n/* The button follows, and it is put on the LAYER and not on the panel: the\n   button is not inside the panel, so the side has to be readable from a\n   common ancestor. Same offset mirrored, same bottom -- only the edge\n   changes. */\n.ap-layer.ap-left-side .ap-button {\n    right: auto;\n    left: 16px;\n}\n\n/* ----------------------------------------------------------------------------\n   DOCKED (the `container` option): the panel FILLS the element the host page\n   handed over, and there is no floating button -- the page opens and closes the\n   tool. One class, added only when `container` is set (buildUi), so none of the\n   floating layout above is touched without it.\n\n   Two classes of specificity, so it wins over the edge-card rules and over the\n   narrow-screen bottom band below: inside a container, the container's own box\n   is what decides the size, not the viewport. The markers, the highlight and\n   the pointing stay viewport-fixed and are untouched here -- only the panel\n   moves from a floating card to a fill.\n   ---------------------------------------------------------------------------- */\n.ap-docked .ap-button { display: none; }\n.ap-docked .ap-side-toggle { display: none; }\n.ap-docked .ap-panel {\n    position: absolute;\n    inset: 0;\n    width: auto;\n    max-width: none;\n    border: 0;\n    border-radius: 0;\n    box-shadow: none;\n}\n\n.ap-panel-header {\n    display: flex;\n    align-items: baseline;\n    gap: 8px;\n    padding: 12px 14px;\n    border-bottom: 1px solid var(--ap-border);\n    background: var(--ap-bg-soft);\n}\n\n.ap-panel-title {\n    font-size: 15px;\n    font-weight: 600;\n    flex: 1 1 auto;\n}\n\n/* -- what the whole project holds ---------------------------------------\n   THE FIRST LINE OF THE FOOTER, on its own row. The footer is a flex row of\n   short things -- a name, two buttons -- so this takes the whole width and the\n   rest wraps under it. No ground and no border of its own: it is IN the footer,\n   not beside it. */\n/* The retention line, when there is one. `:empty` rather than a class the\n   script has to add and remove: the element is always there, and CSS decides\n   whether it takes any room -- so a server that deletes nothing costs the\n   panel exactly nothing. */\n.ap-panel-keeps { margin-top: 6px; color: var(--ap-text-soft); }\n.ap-panel-keeps:empty { display: none; }\n\n.ap-panel-footer { flex-wrap: wrap; }\n\n/* WHO YOU ARE SIGNING AS, ON A LINE OF ITS OWN. `flex-basis: 100%` is the same\n   device the block above uses, and for the same reason: the footer is one\n   wrapping row and everything in it was being strung end to end. */\n.ap-foot-who {\n    flex-basis: 100%;\n    display: flex; align-items: baseline; gap: 8px;\n}\n\n/* -- the list of notes -------------------------------------------------\n   A ROW, AND EVERY ROW IS A BUTTON. Not a card with a link in it: the whole\n   line is the target, which is what a list of things to open should be, and it\n   is reachable with a keyboard for free.\n\n   THE EXCERPT TAKES THE ROOM AND FOLDS TO ONE LINE. What a note is about can\n   be a paragraph; what a list can show is a line. The author keeps a fixed\n   place at the end so the eye can run down it. */\n.ap-row {\n    display: flex; align-items: baseline; gap: 8px;\n    width: 100%; margin: 0 0 4px; padding: 8px 10px;\n    border: 1px solid var(--ap-border); border-radius: 8px;\n    background: var(--ap-bg); color: var(--ap-text);\n    font: inherit; text-align: left; cursor: pointer;\n    transition: border-color .15s ease, background-color .15s ease;\n}\n.ap-row:hover { background: var(--ap-bg-soft); border-color: var(--ap-accent); }\n.ap-row:focus-visible { outline: 2px solid var(--ap-accent); outline-offset: 2px; }\n.ap-row-about {\n    flex: 1; min-width: 0;\n    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\n}\n.ap-row-who { flex: none; font-size: 12px; color: var(--ap-text-soft); }\n/* THE STATE, AS A DOT. Three of them, and the middle one is the one that must\n   not read as done: resolved but not deployed is a defect still on screen. The\n   accessible name spells all three out -- a colour is not a fact for\n   everybody. */\n.ap-row-dot {\n    flex: none; width: 8px; height: 8px; border-radius: 999px;\n    background: var(--ap-accent); align-self: center;\n}\n.ap-row-pending .ap-row-dot { background: var(--ap-text-soft); }\n.ap-row-done .ap-row-dot { background: transparent; border: 1px solid var(--ap-border); }\n.ap-row-done .ap-row-about { color: var(--ap-text-soft); }\n@media (prefers-reduced-motion: reduce) { .ap-row { transition: none; } }\n\n/* -- a window that is not the panel --------------------------------------\n   IT FLOATS OVER THE PAGE, and that is the point: the panel is a band down one\n   edge, and what goes in here is not about the page beside it. Fixed rather\n   than absolute -- the reader scrolls the page under it, and a window that\n   scrolled away with the article would have to be chased.\n\n   ABOVE THE PANEL AND BELOW NOTHING. It is opened from the panel's footer, so\n   it must cover it; the tool's own layer already sits above the site.\n\n   WIDTH: it is read, not filled in. 26rem is a paragraph, and min() keeps it\n   inside a phone without a media query. */\n.ap-pop {\n    position: fixed; z-index: 3;\n    /* THE LAYER IS `pointer-events: none` so the site underneath keeps working,\n       and every piece that must be reachable turns it back on. Without this\n       line the window is a picture: no click on its buttons, and no drag on its\n       bar -- which is exactly how it behaved when first measured. */\n    pointer-events: auto;\n    width: min(26rem, calc(100vw - 24px));\n    max-height: calc(100vh - 24px);\n    display: flex; flex-direction: column;\n    border: 1px solid var(--ap-border); border-radius: 12px;\n    background: var(--ap-bg); color: var(--ap-text);\n    box-shadow: 0 18px 48px rgba(0, 0, 0, .22);\n    overflow: hidden;\n}\n/* THE HANDLE. `touch-action: none` is what makes a finger drag the window\n   instead of scrolling the page under it -- without it the browser claims the\n   gesture before the first pointermove arrives. */\n.ap-pop-bar {\n    display: flex; align-items: center; gap: 8px;\n    padding: 8px 12px;\n    border-bottom: 1px solid var(--ap-border);\n    background: var(--ap-bg-soft);\n    cursor: grab; touch-action: none; user-select: none;\n}\n.ap-pop-moving .ap-pop-bar { cursor: grabbing; }\n.ap-pop-title { flex: 1; font-size: 13px; font-weight: 650; }\n/* `min-height: 0` is what makes the scroll happen INSIDE the window rather\n   than the window growing past its own height: a flex item does not shrink\n   below its content without it, and the end of a long note would be behind\n   the bottom edge with nothing to scroll. */\n.ap-pop-body { flex: 1 1 auto; min-height: 0; padding: 12px; overflow: auto; }\n/* The one line that says why the page stayed where it was. Drawn as the panel\n   draws its own help text, not as an alert: nothing has gone wrong. */\n.ap-why {\n    margin: 0 0 10px; padding: 8px 10px;\n    border-radius: 8px; background: var(--ap-bg-soft);\n    color: var(--ap-text-soft); font-size: 12.5px;\n}\n/* THE CORNER, AND IT IS DRAWN RATHER THAN LEFT TO THE BROWSER. `resize: both`\n   would have done this in one line and does nothing under a finger on iOS; the\n   window is moved with pointer events for exactly that reason, and it is\n   resized with them too. Two hairlines, the shape everybody already reads as a\n   grip, in the same ink as the borders around it. */\n.ap-pop-grip {\n    position: absolute; right: 0; bottom: 0;\n    width: 18px; height: 18px;\n    cursor: nwse-resize; touch-action: none;\n    background:\n        linear-gradient(135deg, transparent 42%, var(--ap-border) 42%,\n                        var(--ap-border) 54%, transparent 54%),\n        linear-gradient(135deg, transparent 66%, var(--ap-border) 66%,\n                        var(--ap-border) 78%, transparent 78%);\n}\n.ap-pop-sizing { user-select: none; }\n.ap-pop-sizing .ap-pop-grip { cursor: nwse-resize; }\n/* Inside a window, the block is the window: no second frame around it. */\n.ap-pop-body .ap-config { margin: 0; padding: 0; border: 0; background: none; }\n.ap-pop-body .ap-forget { margin: 0; }\n.ap-pop-body .ap-panel-stats { margin: 0; }\n.ap-pop-body .ap-stats { margin: 0; }\n/* A WINDOW HAS ROOM, SO THE FILE GETS IT. In the panel this field was two or\n   four lines because the column had nothing to spare; here it can show the\n   whole thing without being scrolled. */\n.ap-pop-body .ap-code { min-height: 9.5em; }\n\n/* -- the file the assistant needs ---------------------------------------\n   Drawn like the other block the panel opens in its body -- a title, a\n   sentence, the thing itself, two buttons -- so nothing here is a new shape to\n   learn. The last line is the warning, and it is a line and not a dialog: the\n   reviewer asked for this file. */\n.ap-config {\n    margin: 10px 0 0; padding: 12px;\n    border: 1px solid var(--ap-border); border-radius: 10px;\n    background: var(--ap-bg-soft);\n}\n/* The warning is a line at the tool's own soft ink, not in an alert colour:\n   the reviewer asked for this file, they are not being warned off it. There is\n   no --ap-warn token and this does not invent one. */\n.ap-config .ap-warn { margin-top: 10px; }\n.ap-panel-stats {\n    flex-basis: 100%;\n    display: flex; flex-wrap: wrap; gap: 4px 18px;\n    margin-bottom: 4px;\n}\n.ap-stat { display: inline-flex; align-items: baseline; gap: 5px; }\n/* The row says what it counts, once, and the three figures follow it. Without\n   it, \"3 / 2 / 1\" beside a panel about one page reads as being about that\n   page. */\n.ap-stat-label {\n    flex-basis: 100%; margin-bottom: 2px;\n    font-size: 11px; font-weight: 650; letter-spacing: .02em;\n    text-transform: uppercase; color: var(--ap-text-soft);\n}\n.ap-stat-n { font-size: 15px; font-weight: 650; color: var(--ap-text); }\n.ap-stat-w { font-size: 12px; color: var(--ap-text-soft); }\n/* UP TO THREE BLOCKS: this site, the server, every server. Each is a label and\n   the figures it holds, and the figures are the same size in all three. */\n.ap-stats { display: flex; flex-direction: column; gap: 14px; }\n.ap-stats-block { display: flex; flex-direction: column; gap: 4px; }\n.ap-stats .ap-panel-stats { margin-bottom: 0; }\n/* What follows a label on its line -- \"updated daily\" -- is about the label,\n   not part of it: lower case, lighter, after a dot. */\n.ap-stat-aside { font-weight: 400; letter-spacing: 0; text-transform: none; }\n.ap-stat-aside::before { content: \"\\00b7\"; margin: 0 6px; }\n/* THE LAST BLOCK IS NOT THIS SERVER'S. A soft ground sets it apart from the\n   two above it, which are; nothing about it is larger. */\n.ap-stats-world {\n    margin: 0 -8px; padding: 8px;\n    background: var(--ap-bg-soft); border-radius: 8px;\n}\n.ap-panel-instructions {\n    padding: 10px 14px;\n    border-bottom: 1px solid var(--ap-border);\n    color: var(--ap-text-soft);\n    font-size: 13px;\n}\n\n.ap-panel-body {\n    flex: 1 1 auto;\n    overflow-y: auto;\n    overscroll-behavior: contain;\n    padding: 4px 14px 14px;\n}\n\n.ap-panel-footer {\n    padding: 8px 14px;\n    border-top: 1px solid var(--ap-border);\n    background: var(--ap-bg-soft);\n    color: var(--ap-text-soft);\n    font-size: 12px;\n    display: flex;\n    align-items: center;\n    gap: 8px;\n}\n\n.ap-section-title {\n    margin: 14px 0 6px;\n    color: var(--ap-text-soft);\n    font-size: 12px;\n    font-weight: 600;\n    text-transform: uppercase;\n    letter-spacing: 0.04em;\n}\n\n.ap-section-help {\n    margin: 0 0 8px;\n    color: var(--ap-text-soft);\n    font-size: 12px;\n}\n\n.ap-empty {\n    margin: 16px 0;\n    color: var(--ap-text-soft);\n}\n\n/* ----------------------------------------------------------------------------\n   THE MODE BADGE: one word, drawn in both modes, at the top of every draw.\n\n   It replaced a paragraph that only the public mode ever drew. Two things\n   were wrong with that: secure mode said nothing, so the panel never told a\n   reviewer which of the two they were in; and a paragraph pinned to the top\n   for ever is skipped after the second reading, while a single word is not.\n\n   IT IS NOT A BUTTON AND MUST NOT LOOK LIKE ONE. No shadow, no pressed\n   state, cursor stays default: there is nothing to press. What it does have\n   is a focus ring, because it takes focus -- the description below has to be\n   reachable without a pointer, and that is the only reason it is focusable.\n   ---------------------------------------------------------------------------- */\n\n.ap-mode {\n    /* The frame the description is positioned against. It spans the width of\n       the panel body, so a description pinned to its two edges cannot spill\n       sideways out of a body that scrolls -- and a scrolling body clips both\n       axes, not just the one it scrolls. */\n    position: relative;\n    margin: 4px 0 10px;\n}\n\n.ap-mode-chip {\n    display: inline-block;\n    padding: 2px 9px 3px;\n    border: 1px solid var(--ap-border);\n    border-radius: 999px;\n    background: var(--ap-bg-soft);\n    color: var(--ap-text-soft);\n    font-size: 11px;\n    font-weight: 600;\n    letter-spacing: 0.05em;\n    text-transform: uppercase;\n    cursor: default;\n}\n\n/* The public badge is the one that carries a consequence, so it is the one\n   that is coloured -- in the tool's own accent, not in the alert colours: a\n   public key is a choice somebody made on purpose, not an incident. Secure\n   keeps the quiet frame: it is the case where nothing is being said. */\n/* The same ring as every other focusable thing in the panel. It is the only\n   visual proof, for somebody arriving by Tab, that this word is where their\n   focus went. */\n.ap-mode-chip:focus-visible {\n    outline: 2px solid var(--ap-accent);\n    outline-offset: 2px;\n}\n\n/* Plain wears the same coat as public, and for the same reason: both are a\n   choice somebody made on purpose, and both carry a consequence for whoever\n   is about to write. Neither is an incident, so neither takes an alert\n   colour. They cannot both be true at once. */\n.ap-mode-public .ap-mode-chip,\n.ap-mode-plain .ap-mode-chip {\n    border-color: var(--ap-accent);\n    background: var(--ap-accent-veil);\n    color: var(--ap-accent-dark);\n}\n\n/* The description. Hidden by DEFAULT and shown on demand, and hidden in a way\n   that leaves it readable to a screen reader: it is the badge's\n   aria-describedby target, and an accessible description is computed from the\n   referenced element whether or not it is painted. It is taken out of the\n   layout entirely (absolute) so that showing it moves not one pixel of the\n   list underneath -- a tooltip that pushes the notes down is a tooltip that\n   makes people lose their place. */\n.ap-mode-tip {\n    position: absolute;\n    z-index: 2;\n    top: calc(100% + 6px);\n    left: 0;\n    right: 0;\n    padding: 8px 10px;\n    border: 1px solid var(--ap-border);\n    border-radius: var(--ap-radius);\n    background: var(--ap-bg-raised);\n    color: var(--ap-text);\n    box-shadow: var(--ap-shadow);\n    font-size: 12px;\n    font-weight: 400;\n    letter-spacing: normal;\n    text-transform: none;\n    line-height: 1.45;\n    opacity: 0;\n    visibility: hidden;\n    transform: translateY(-3px);\n    transition: opacity 0.12s ease, transform 0.12s ease, visibility 0s linear 0.12s;\n    pointer-events: none;\n}\n\n/* BOTH, and the keyboard one is not the afterthought: :focus-visible is what\n   makes the sentence reachable by somebody who never touches a pointer. */\n.ap-mode-chip:hover ~ .ap-mode-tip,\n.ap-mode-chip:focus-visible ~ .ap-mode-tip {\n    opacity: 1;\n    visibility: visible;\n    transform: none;\n    transition: opacity 0.12s ease, transform 0.12s ease, visibility 0s;\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .ap-mode-tip {\n        transform: none;\n        transition: none;\n    }\n    .ap-mode-chip:hover ~ .ap-mode-tip,\n    .ap-mode-chip:focus-visible ~ .ap-mode-tip {\n        transition: none;\n    }\n}\n\n/* The \"a newer client exists\" line and the \"this server speaks another\n   format\" line are the same object on screen: a standing statement about what\n   one is looking at, above the notes and above the failures. One rule, so\n   they cannot drift apart -- and the second one joins it rather than\n   inventing a colour, precisely because a protocol disagreement is a fact\n   about the project, not an incident.\n\n   Deliberately NOT the alert colours: neither is a failure, and an alarm that\n   never goes away stops being read. */\n.ap-upgrade,\n.ap-format {\n    margin: 0 0 10px;\n    padding: 8px 10px;\n    border: 1px solid var(--ap-border);\n    border-radius: var(--ap-radius);\n    background: var(--ap-bg-soft);\n    color: var(--ap-text-soft);\n    font-size: 12px;\n    line-height: 1.45;\n}\n\n/* ----------------------------------------------------------------------------\n   A note, and its replies.\n   ---------------------------------------------------------------------------- */\n\n.ap-note {\n    margin: 8px 0;\n    padding: 10px 12px;\n    border: 1px solid var(--ap-border);\n    border-radius: var(--ap-radius);\n    background: var(--ap-bg);\n}\n\n.ap-note.ap-orphan {\n    background: var(--ap-bg-soft);\n}\n\n\n.ap-note-header {\n    display: flex;\n    align-items: baseline;\n    gap: 8px;\n    flex-wrap: wrap;\n}\n\n.ap-note-author {\n    font-weight: 600;\n}\n\n.ap-note-date {\n    color: var(--ap-text-soft);\n    font-size: 12px;\n}\n\n.ap-note-target {\n    margin: 4px 0 0;\n    color: var(--ap-text-soft);\n    font-size: 12px;\n    font-style: italic;\n    overflow-wrap: anywhere;\n}\n\n.ap-note-text {\n    margin: 6px 0 0;\n    white-space: pre-wrap;\n    overflow-wrap: anywhere;\n}\n\n.ap-note-actions {\n    margin-top: 8px;\n    display: flex;\n    gap: 8px;\n    flex-wrap: wrap;\n}\n\n.ap-replies {\n    margin: 8px 0 0;\n    padding-left: 10px;\n    border-left: 2px solid var(--ap-border);\n}\n\n.ap-reply {\n    margin: 8px 0 0;\n}\n\n/* ----------------------------------------------------------------------------\n   The form, anchored near the element pointed at.\n   ---------------------------------------------------------------------------- */\n\n.ap-form {\n    position: fixed;\n    width: 340px;\n    max-width: calc(100vw - 24px);\n    display: none;\n    flex-direction: column;\n    gap: 8px;\n    padding: 14px;\n    border: 1px solid var(--ap-border);\n    border-radius: var(--ap-radius);\n    background: var(--ap-bg);\n    box-shadow: var(--ap-shadow);\n    pointer-events: auto;\n}\n\n.ap-form.ap-open {\n    display: flex;\n}\n\n/* THE NEW-NOTE FORM, SHOWN IN THE PANEL. Only in frame mode: the clicked\n   element is in another document, so the form cannot float over it (decision\n   A, FRAME-DESIGN). It is then a child of the panel and fills it, over the\n   list, with the panel's own surface -- the panel is a positioning context\n   (fixed when floating, absolute when docked), so inset:0 means \"fill it\".\n   This class is never added in the ordinary tool, so none of the floating\n   rules above move. */\n.ap-form-in-panel {\n    position: absolute;\n    inset: 0;\n    width: auto;\n    max-width: none;\n    border: 0;\n    border-radius: 0;\n    box-shadow: none;\n    overflow: auto;\n    z-index: 2;\n}\n\n.ap-form-title {\n    font-size: 15px;\n    font-weight: 600;\n}\n\n.ap-form-target {\n    color: var(--ap-text-soft);\n    font-size: 12px;\n    font-style: italic;\n    overflow-wrap: anywhere;\n}\n\n.ap-label {\n    display: block;\n    margin-bottom: 3px;\n    font-size: 12px;\n    font-weight: 600;\n    color: var(--ap-text-soft);\n}\n\n.ap-help {\n    margin: 3px 0 0;\n    font-size: 12px;\n    color: var(--ap-text-soft);\n}\n\n.ap-field,\n.ap-area {\n    width: 100%;\n    padding: 8px 10px;\n    border: 1px solid var(--ap-border);\n    border-radius: 8px;\n    background: var(--ap-bg-soft);\n    color: var(--ap-text);\n}\n\n.ap-field:focus,\n.ap-area:focus {\n    outline: 2px solid var(--ap-accent);\n    outline-offset: 1px;\n}\n\n.ap-area {\n    min-height: 92px;\n    resize: vertical;\n}\n\n.ap-actions {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    flex-wrap: wrap;\n}\n\n.ap-counter {\n    margin-left: auto;\n    font-size: 12px;\n    color: var(--ap-text-soft);\n}\n\n/* ----------------------------------------------------------------------------\n   Buttons.\n   ---------------------------------------------------------------------------- */\n\n.ap-primary,\n.ap-secondary,\n.ap-link {\n    border-radius: 8px;\n    cursor: pointer;\n    pointer-events: auto;\n}\n\n.ap-primary {\n    padding: 8px 14px;\n    border: 1px solid var(--ap-accent);\n    background: var(--ap-accent);\n    color: var(--ap-accent-text);\n    font-weight: 600;\n}\n\n.ap-primary:hover {\n    background: var(--ap-accent-dark);\n    border-color: var(--ap-accent-dark);\n}\n\n.ap-secondary {\n    padding: 8px 14px;\n    border: 1px solid var(--ap-border);\n    background: var(--ap-bg);\n    color: var(--ap-text);\n}\n\n.ap-secondary:hover {\n    background: var(--ap-bg-raised);\n}\n\n.ap-link {\n    padding: 2px 4px;\n    border: 0;\n    background: none;\n    color: var(--ap-accent);\n    text-decoration: underline;\n    font-size: 13px;\n}\n\n.ap-primary:disabled,\n.ap-secondary:disabled,\n.ap-link:disabled {\n    opacity: 0.6;\n    cursor: default;\n}\n\n.ap-primary:focus-visible,\n.ap-secondary:focus-visible,\n.ap-link:focus-visible {\n    outline: 2px solid var(--ap-accent);\n    outline-offset: 2px;\n}\n\n/* ----------------------------------------------------------------------------\n   The failures.\n\n   They are RED, at the top of the block concerned, and carry the message the\n   server returned as it stands: that is how a non-technical team learns that\n   its note is not saved, instead of believing it is.\n   ---------------------------------------------------------------------------- */\n\n.ap-error {\n    margin: 8px 0;\n    padding: 10px 12px;\n    border: 1px solid var(--ap-alert-border);\n    border-radius: var(--ap-radius);\n    background: var(--ap-alert-bg);\n    color: var(--ap-alert-text);\n}\n\n.ap-error-title {\n    font-weight: 700;\n    margin-bottom: 4px;\n}\n\n.ap-error-detail {\n    margin: 6px 0 0;\n    white-space: pre-wrap;\n    overflow-wrap: anywhere;\n    font-size: 13px;\n}\n\n.ap-error .ap-link {\n    color: var(--ap-alert-text);\n}\n\n/* ----------------------------------------------------------------------------\n   Narrow: the panel takes the full width, and so does the form.\n   ---------------------------------------------------------------------------- */\n\n/* ----------------------------------------------------------------------------\n   Narrow.\n\n   DEFECT OBSERVED at 375 px wide: a panel taking the full height covers the\n   whole page, and no element can be pointed at any more -- every click lands\n   on the panel. So it becomes a bottom band, which leaves the top half of\n   the viewport free; one scrolls the page there to bring the wanted element\n   into view. The form, for its part, hides the panel while typing (see\n   notes.js): on a screen that size, writing and reading the list at the same\n   time does not hold.\n   ---------------------------------------------------------------------------- */\n\n/* On a narrow screen the panel becomes a bottom band and the form takes the\n   full width.\n\n   THE WIDTH CEILING IS KEPT, and it comes from a measured defect: \"left: 8;\n   right: 8\" sizes the element against its CONTAINING BLOCK, which the host\n   site's horizontal overflow can make wider than the visible window.\n   Measured, in mobile emulation at 390 px: the site overflows to 407 px\n   (with the tool and without it), and the panel came out 391 px wide\n   starting at 8, that is 9 px off screen. \"100vw\" is the window, not the\n   containing block: the ceiling therefore does nothing when the site does\n   not overflow, and pulls the width back when it does. */\n@media (max-width: 560px) {\n    .ap-panel {\n        top: auto;\n        right: 8px;\n        left: 8px;\n        bottom: 66px;\n        height: 52vh;\n        width: auto;\n        max-width: calc(100vw - 16px);\n    }\n\n    /* A band spanning the width has no side, so the choice is inert here and\n       the button says so by not being there. Offering a control that visibly\n       does nothing is worse than offering none. The stored side is untouched:\n       it is waiting for the wide screen it was chosen on. */\n    .ap-side-toggle {\n        display: none;\n    }\n\n    .ap-form {\n        left: 8px;\n        right: 8px;\n        width: auto;\n        max-width: calc(100vw - 16px);\n    }\n}\n\n@media (prefers-reduced-motion: reduce) {\n    .ap-button {\n        transition: none;\n    }\n}\n\n/* The failure shows without opening the panel: the button's dot changes\n   colour. A team that does not click must be able to see that something is\n   wrong. */\n.ap-button.ap-failed .ap-button-dot {\n    background: var(--ap-alert-text);\n}\n\n.ap-button.ap-failed {\n    border-color: var(--ap-alert-border);\n}\n\n/* Signature reminder, in the note form.\n   The name was shown at the foot of the panel only: invisible at the moment\n   one writes. A user reported not knowing which name they were writing\n   under. */\n.ap-form-signature {\n    display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;\n    margin: 0 0 .6rem; font-size: .85rem; opacity: .8;\n}\n\n/* Resolution state, said on the card.\n   Two cases NOT to be confused: resolved and online, resolved but not\n   deployed yet. The second keeps the defect on the reviewer's screen; hiding\n   it or announcing it as fixed would cost them their trust in the tool. */\n.ap-state-mark {\n    display: inline-block; margin: 0 0 .5rem;\n    padding: .15rem .55rem; border-radius: 4px;\n    font-size: .75rem; font-weight: 600; letter-spacing: .02em;\n}\n.ap-note.ap-resolved { opacity: .72; }\n.ap-note.ap-resolved .ap-state-mark {\n    color: var(--ap-done-ink); background: var(--ap-done-veil);\n}\n.ap-note.ap-resolved-pending .ap-state-mark {\n    color: var(--ap-pending-ink); background: var(--ap-pending-veil);\n}\n/* The \"it is fixed\" / \"reopen\" block, opened under the card. Same shape as\n   the reply block: it is the same gesture, one answers a note. */\n.ap-resolve,\n.ap-reply-form {\n    margin-top: .6rem;\n    padding-top: .6rem;\n    border-top: 1px solid var(--ap-border);\n}\n\n/* The question asked before the key is dropped, at the foot of the list.\n   Framed like the resolution block -- it is the same shape of gesture, one\n   answers before something changes -- and set apart from the notes above it,\n   because it is not about a note. */\n.ap-forget {\n    margin-top: 1rem;\n    padding-top: .6rem;\n    border-top: 1px solid var(--ap-border);\n}\n\n.ap-forget .ap-actions {\n    margin-top: .5rem;\n}\n\n.ap-history-toggle {\n    display: block; width: 100%; margin: 1rem 0 .25rem;\n    padding: .5rem .75rem; border: 1px dashed currentColor; border-radius: 6px;\n    background: none; color: inherit; font: inherit; opacity: .7; cursor: pointer;\n}\n.ap-history-toggle:hover { opacity: 1; }\n\n\n/* ----------------------------------------------------------------------------\n   Setup and pasting the salt.\n\n   These are the only screens where something is copied by hand. Everything\n   there is SELECTABLE and monospaced: a 43-character salt copied wrong\n   cannot be recovered, and nothing helps less than a font that confuses I, l\n   and 1.\n   ---------------------------------------------------------------------------- */\n\n.ap-panel-wide {\n    width: 560px;\n}\n\n.ap-copy {\n    display: flex;\n    align-items: flex-start;\n    gap: 8px;\n    margin: 0 0 12px;\n}\n\n.ap-code {\n    flex: 1 1 auto;\n    width: 100%;\n    padding: 8px 10px;\n    border: 1px solid var(--ap-border);\n    border-radius: 8px;\n    background: var(--ap-bg-soft);\n    color: var(--ap-text);\n    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, \"Liberation Mono\",\n                 monospace;\n    font-size: 12.5px;\n    line-height: 1.5;\n    resize: vertical;\n    white-space: pre;\n    overflow-x: auto;\n}\n\n.ap-code:focus-visible {\n    outline: 2px solid var(--ap-accent);\n    outline-offset: 1px;\n}\n\n@media (max-width: 560px) {\n    .ap-panel-wide {\n        width: auto;\n    }\n\n    .ap-copy {\n        flex-direction: column;\n    }\n}\n";
 
     /* ==== 00-preamble.js ==== */
 
@@ -81,7 +81,7 @@
        and re-activates its scripts -- Turbo, htmx's hx-boost, Livewire's
        wire:navigate, Astro's ClientRouter -- and a template can carry the tag
        twice. Each execution used to build a tool of its own: two pills, two sets
-       of listeners on one page, one remark sent twice.
+       of listeners on one page, one note sent twice.
 
        So the copy that boots first takes a slot ON THE DOCUMENT (85-pages), and
        keeps it for the life of the document. Any later copy finds it (below, once
@@ -520,8 +520,8 @@
            "../api.php" deduction is relative to THE FILE, and the tag's src is
            what made it possible; the document's own address says nothing, since
            this file may have been concatenated into a bundle that lives anywhere
-           on the site. A remark that leaves for an address nobody chose is worse
-           than a remark that was never written: the reviewer watched it go. */
+           on the site. A note that leaves for an address nobody chose is worse
+           than a note that was never written: the reviewer watched it go. */
         if (!fromPage.server) {
             refuse('tag.config_no_server', null,
                 'window.annotepageConfig declares no "server", and without a tag there '
@@ -548,7 +548,7 @@
        document that is not served has no address worth the name: a file sent by
        mail is opened from wherever each person saved it, so two people holding
        the same file under the same key are on two pages, and neither sees the
-       other's remarks. Nothing fails and nothing is said -- each of them simply
+       other's notes. Nothing fails and nothing is said -- each of them simply
        gets an empty page.
 
        So such a document can SAY which page it is: a path, written the way an
@@ -678,7 +678,7 @@
 
     /* The write mode for the notes TO COME. Encrypted by default: it is the only
        default that does not ask the installer to understand the threat model
-       before writing a first remark.
+       before writing a first note.
 
        The server stays the authority: on a relay it REFUSES "plain" with a 400,
        and its message is what gets shown. We do not duplicate here a rule we
@@ -707,7 +707,7 @@
        read it. */
     const DOMAINS = read('domains').split(',').map((d) => d.trim()).filter(Boolean);
 
-    /* The zone: which PARTS of a page a remark can be written on, as a CSS
+    /* The zone: which PARTS of a page a note can be written on, as a CSS
        selector list. The scope above says which pages; this says where on them.
 
        Only READ here, the way the key is: whether the selector is one, and what it
@@ -754,7 +754,7 @@
        (CONTAINER_EL), or a selector resolved against the document when the UI is
        built (CONTAINER_SELECTOR). With neither, the panel floats as always.
        FRAME -- the <iframe> whose page is annotated. ON_CHANGE -- the host's hook,
-       called when a remark is added, resolved or reopened. All three are page
+       called when a note is added, resolved or reopened. All three are page
        wiring: read from the object alone, and only when the configuration is sound
        (a refused one draws nothing, so its handles would never be used). */
     const CONTAINER_EL = (!CONFIG_FAILURE && pageHandles.container) || null;
@@ -776,7 +776,7 @@
        someone hunting for a defect in a build that never existed.
 
        The viewport size is read AT SEND TIME and not here: the person may have
-       resized, or flipped their phone, between the page load and the remark.
+       resized, or flipped their phone, between the page load and the note.
        What counts is the size they had in front of them. */
     const SITE_VERSION = read('version');
     const ENVIRONMENT = read('environment');
@@ -1051,13 +1051,13 @@
         /* -- The button, the tool's only trace when it is at rest ---------- */
         'button.open': 'Annotate this page',
         'button.close': 'Done',
-        'button.help': 'Write and read the remarks on this page',
+        'button.help': 'Write and read the notes on this page',
         'button.notes_zero': '',
         'button.notes_one': '1 note',
         'button.notes_n': '{n} notes',
         /* TWO NUMBERS, BECAUSE ONE OF THEM WAS THE WRONG ONE. The count said how
            many notes the page carries, which on a page reviewed for a month is a
-           number nobody acts on -- and it kept growing as remarks were fixed. What
+           number nobody acts on -- and it kept growing as notes were fixed. What
            somebody opening the panel wants to know is how much is still in front
            of them. The total stays beside it: it is the difference between "two
            left" and "two, and nobody has looked yet". */
@@ -1072,40 +1072,40 @@
            statement and be pressed by nobody. */
         'panel.move_left': 'Move left',
         'panel.move_right': 'Move right',
-        'panel.instructions': 'Click an element of the page to write a remark about it.',
+        'panel.instructions': 'Click an element of the page to write a note about it.',
         /* SAID ONLY WHERE IT IS TRUE. Everywhere else this tool deletes nothing,
            and a line promising that on every server would be noise; here it is the
-           one fact somebody about to write a remark has a right to know, because
-           their remark has a date on it. */
+           one fact somebody about to write a note has a right to know, because
+           their note has a date on it. */
         'panel.keeps':
             'This server keeps a thread for {n} days after its last message, then '
             + 'removes it. Nobody chooses which.',
         'panel.escape': 'Press Escape to stop.',
-        /* -- The zone the site opened to remarks (data-zone) -----------------
+        /* -- The zone the site opened to notes (data-zone) -----------------
            Said where the reviewer acts: the instruction names the frames, and a
            click outside them says why nothing opened. Two refusals, because they
            are not the same news -- one sends the reader to a frame on screen, the
            other has no frame to send them to, and saying "the outlined areas"
            over a page with none would be a sentence nobody can obey. */
         'panel.instructions_zone':
-            'Click an element inside the outlined areas to write a remark about it.',
-        'zone.outside': 'Remarks go in the outlined areas of this page.',
-        'zone.none': 'No part of this page is open to remarks.',
+            'Click an element inside the outlined areas to write a note about it.',
+        'zone.outside': 'Notes go in the outlined areas of this page.',
+        'zone.none': 'No part of this page is open to notes.',
         'panel.empty': 'Nobody has written a note on this page yet.',
         'panel.section_page': 'On this page',
         /* -- The list, and what opens from it --------------------------------
-           THE PANEL IS A LIST NOW, AND A REMARK IS A WINDOW. Full cards down a
+           THE PANEL IS A LIST NOW, AND A NOTE IS A WINDOW. Full cards down a
            350px band meant three of them filled it and the fourth was below the
-           fold; what a reviewer wants from that column is which remarks exist and
+           fold; what a reviewer wants from that column is which notes exist and
            where they point, and then one of them at a time.
 
-           The row says what the remark is ABOUT, because that is how somebody
+           The row says what the note is ABOUT, because that is how somebody
            finds the one they mean -- not by its author and not by its date. */
-        'list.open': 'Open this remark',
+        'list.open': 'Open this note',
         'list.state_open': 'Still to fix',
         'list.state_pending': 'Resolved, waiting to be deployed',
         'list.state_done': 'Resolved and online',
-        'list.untitled': 'A remark',
+        'list.untitled': 'A note',
         /* -- What the whole project holds ------------------------------------
            ONE ROW, ALWAYS, UNDER THE HEADER. A count is a glance, not a section:
            it was a fold behind a fourth link in a 350px header, and both that link
@@ -1170,7 +1170,7 @@
         /* -- Notes whose element cannot be found any more ------------------- */
         'orphans.title': 'Notes whose element has changed',
         'orphans.help':
-            'These remarks were about an element that no longer exists in the same '
+            'These notes were about an element that no longer exists in the same '
             + 'form. They are kept as they are.',
 
         /* -- A note -------------------------------------------------------- */
@@ -1181,43 +1181,43 @@
            cases, and they are not the same news: one the reader can undo in a
            click, the other nobody can. */
         'list.not_shown':
-            'The page did not move: what this remark is about is on it, but hidden '
+            'The page did not move: what this note is about is on it, but hidden '
             + 'by a setting further up.',
         'list.not_here':
-            'The page did not move: what this remark is about is not on it any '
-            + 'more. The remark is kept as it was written.',
+            'The page did not move: what this note is about is not on it any '
+            + 'more. The note is kept as it was written.',
         'note.show': 'Show on the page',
         'note.reply': 'Reply',
         'note.reply_placeholder': 'Your reply',
         'note.reply_send': 'Send the reply',
         'note.cancel': 'Cancel',
         'note.mark_resolved': 'Mark resolved',
-        'note.reopen': 'Reopen this remark',
+        'note.reopen': 'Reopen this note',
 
-        /* -- Marking a remark resolved, and taking that mark back ----------- */
+        /* -- Marking a note resolved, and taking that mark back ----------- */
         'resolution.help':
-            'The remark moves to the history once the fix is online. It is never '
+            'The note moves to the history once the fix is online. It is never '
             + 'deleted: it can be reopened.',
         'resolution.confirm': 'It is fixed',
         'reopening.help':
-            'The remark comes back into the list, with its replies. Do this if the '
+            'The note comes back into the list, with its replies. Do this if the '
             + 'fix turns out to be incomplete.',
         'reopening.confirm': 'Reopen',
 
         /* -- The form ------------------------------------------------------ */
-        'form.title': 'Your remark',
+        'form.title': 'Your note',
         'form.about': 'About: {excerpt}',
         'form.about_no_text': 'About the element you have just pointed at',
         'form.name': 'Your name',
-        'form.name_help': 'It will appear next to your remarks, and be remembered for next time.',
+        'form.name_help': 'It will appear next to your notes, and be remembered for next time.',
         'form.name_placeholder': 'First name, or first and last name',
         'form.text_placeholder': 'What you noticed',
         'form.send': 'Send',
         'form.sending': 'Sending...',
         'form.cancel': 'Cancel',
         'form.name_missing': 'Give your name before sending.',
-        'form.text_missing': 'Write your remark before sending.',
-        'form.too_long': 'Your remark is {n} characters long; the limit is {max}.',
+        'form.text_missing': 'Write your note before sending.',
+        'form.too_long': 'Your note is {n} characters long; the limit is {max}.',
         'form.remaining': '{n} characters left',
 
         /* -- The reviewer's name ------------------------------------------- */
@@ -1225,7 +1225,7 @@
         'author.change': 'Change',
         'history.show': 'See the history ({n} resolved)',
         'history.hide': 'Hide the history',
-        'history.help': 'Remarks that are resolved, and whose fix is online. '
+        'history.help': 'Notes that are resolved, and whose fix is online. '
             + 'They stay here: a correction believed done can turn out to be incomplete.',
         'note.resolved': 'Resolved on {date} by {by}',
         'note.resolved_pending': 'Resolved, waiting to be deployed',
@@ -1238,9 +1238,9 @@
             + 'production included: the index is the path alone.',
 
         /* -- Failures. They are shown, they are never kept quiet ----------- */
-        'error.title': 'Your remark has NOT been saved',
+        'error.title': 'Your note has NOT been saved',
         'error.title_read': 'The notes could not be read back',
-        'error.title_resolution': 'The state of the remark has NOT been changed',
+        'error.title_resolution': 'The state of the note has NOT been changed',
         'error.network':
             'The server did not answer. Your text is kept above: try again in a '
             + 'moment.',
@@ -1261,7 +1261,7 @@
             + 'it is a firewall rule to adjust, not a broken tool.',
         'error.refused_size':
             'The server refused the request because it is too long (code {code}). '
-            + 'Your text is kept above: shorten it, or split it into two remarks.',
+            + 'Your text is kept above: shorten it, or split it into two notes.',
         'error.refused_rate':
             'The server refused the request because it received too many in too '
             + 'little time (code {code}). Your text is kept above: wait a minute '
@@ -1389,7 +1389,7 @@
            other two make. */
         'mode.plain_detail':
             'Not encrypted: this site chose plain mode, so the server stores these '
-            + 'remarks as they are written and whoever administers it can read them.',
+            + 'notes as they are written and whoever administers it can read them.',
 
         /* -- A newer client exists, and this copy is not going to fetch it -
            Shown ONLY when the file is served by the site itself: a copy served
@@ -1410,7 +1410,7 @@
         'format.server_newer':
             'This server speaks annotepage format {server}; this client speaks '
             + 'format {ours}. Writing is refused from this page while that is '
-            + 'true: a remark sealed at format {ours} would be stored in an '
+            + 'true: a note sealed at format {ours} would be stored in an '
             + 'envelope this server cannot read back, and nothing is ever deleted '
             + 'in this tool. The notes are still shown, and what cannot be read is '
             + 'counted below. To fix it, update the annotepage client file this '
@@ -1419,16 +1419,16 @@
         'format.server_older':
             'This server speaks annotepage format {server}; this client speaks '
             + 'format {ours}. Nothing is blocked: notes of format {server} are '
-            + 'read here, and remarks can still be written. It is the SERVER that '
+            + 'read here, and notes can still be written. It is the SERVER that '
             + 'is behind -- tell whoever looks after it to update it to format '
             + '{ours}.',
         'format.write_refused':
             'Nothing was sent, and nothing was lost: your text is kept above. '
             + 'This server speaks annotepage format {server}, this client speaks '
-            + 'format {ours}, so a remark written from here would be stored in an '
+            + 'format {ours}, so a note written from here would be stored in an '
             + 'envelope the server cannot read back -- and nothing is ever deleted '
             + 'in this tool. The annotepage client file loaded by this page has to '
-            + 'be updated to format {server} first. Until then, write the remark '
+            + 'be updated to format {server} first. Until then, write the note '
             + 'somewhere else: it will not arrive from this page.',
 
         /* -- A tag that cannot be used as it stands ------------------------
@@ -1465,7 +1465,7 @@
         'tag.config_no_server':
             'The annotepage configuration on this page (window.annotepageConfig) '
             + 'names no server address, and there is no tag to deduce one from. '
-            + 'Nothing was sent: an address guessed wrong would send the remarks '
+            + 'Nothing was sent: an address guessed wrong would send the notes '
             + 'nowhere at all. Add server: "https://.../api.php" to it.',
         'tag.config_setting':
             'The annotepage configuration on this page (window.annotepageConfig) '
@@ -1488,7 +1488,7 @@
             + 'page path. It is written like the path of an address -- '
             + '/reviews/budget.html -- with a single leading slash, no space, no '
             + '".." and 300 characters at most. Nothing was sent and nothing was '
-            + 'decrypted: a page named wrongly is a page whose remarks nobody '
+            + 'decrypted: a page named wrongly is a page whose notes nobody '
             + 'else would find.',
         'tag.page_outside_path':
             'This document declares which page it is (data-page) and a path '
@@ -1526,7 +1526,7 @@
             + 'data-server to the tag.',
         'setup.plain_mode':
             'This project is declared in PLAIN mode: the server will read the '
-            + 'remarks, the names and the paths. That mode is only acceptable if '
+            + 'notes, the names and the paths. That mode is only acceptable if '
             + 'the server is the site itself, behind the same access restriction. A '
             + 'relay will refuse it.',
 
@@ -1672,7 +1672,7 @@
     /**
      * The AAD binds the envelope to its place. Without it, a malicious server
      * can move a note from one page to another, or from one project to another:
-     * decryption would succeed and the remark would appear under an element it
+     * decryption would succeed and the note would appear under an element it
      * was not aimed at.
      */
     const aad = (project, pageIndex, role) =>
@@ -1811,7 +1811,7 @@
     let domDirty = false;
 
     /* What we did NOT manage to read at the last load. We count it so we can say
-       it: a note skipped in silence is a remark that disappears. */
+       it: a note skipped in silence is a note that disappears. */
     let skipped = { newer: 0, unreadable: 0, unknown: 0 };
 
     /* The key of this project, and everything derived from it. "keys" stays
@@ -1959,9 +1959,9 @@
     };
 
     /* -- The zone ------------------------------------------------------------
-       Where on the page a remark can be WRITTEN (data-zone). Reading is never
+       Where on the page a note can be WRITTEN (data-zone). Reading is never
        restricted: a note anchored outside the zone is still listed and badged,
-       because a remark written before the zone was declared is still a remark.
+       because a note written before the zone was declared is still a note.
 
        Everything below takes what it judges as parameters -- the element, the
        selector, the browser's own verdict on a selector -- so that
@@ -2090,7 +2090,7 @@
        WHAT A DISAGREEMENT COSTS, AND WHY IT IS SILENT: the server accepts the
        write, stores an envelope it does not know how to read back, and the only
        symptom is a reader that quietly skips rows. Nothing fails, nothing is
-       logged, and the remark is gone by the time anybody goes looking.
+       logged, and the note is gone by the time anybody goes looking.
 
        THE TWO DIRECTIONS ARE NOT SYMMETRICAL, and that asymmetry IS the decision:
 
@@ -2311,7 +2311,7 @@
         }
         // A second envelope, its own nonce, its own role: it is written by
         // another person, at another moment, often from another machine. Melting
-        // it into the note's envelope would mean re-encrypting a remark we have
+        // it into the note's envelope would mean re-encrypting a note we have
         // no right to rewrite.
         return seal(keys.encryptionKey, PROJECT, PAGE_INDEX, 'resolution',
                     { by: name, version: SITE_VERSION })
@@ -2362,8 +2362,8 @@
                 }
             )
             /* THE TITLE, IN ITS OWN ENVELOPE. Forgiven like the resolution below
-               it: a title that will not open costs a title, never the remark. The
-               remark is the thing; the title is a label on it, written later by
+               it: a title that will not open costs a title, never the note. The
+               note is the thing; the title is a label on it, written later by
                whoever answered it. */
             .then((read) => {
                 if (!read || !read.title_payload) return read;
@@ -2976,7 +2976,7 @@
             layer.appendChild(markers);
         }
 
-        /* -- the panel and the new-remark form (head) -- */
+        /* -- the panel and the new-note form (head) -- */
         if (ROLE !== 'hands') {
             panel = create('aside', 'ap-panel');
             panel.setAttribute('role', 'complementary');
@@ -2991,7 +2991,7 @@
                fights the page's own scrolling. Being a button, it is reachable from
                the keyboard for free, which is why there is no shortcut for this:
                onKey is a capturing document listener and would fire while somebody
-               is typing their remark in the textarea.
+               is typing their note in the textarea.
 
                FLOATING ONLY. Docked (the `container` option), the panel fills the
                element the host handed over: there is no side for it to sit on, no
@@ -3020,9 +3020,9 @@
             /* HOW LONG THIS SERVER KEEPS A THREAD, AND ONLY WHERE IT KEEPS ONE FOR A
                WHILE. "Nothing is ever deleted" is what this tool promises and what it
                does everywhere except on a server whose operator set an age -- and
-               somebody about to write a remark is entitled to know their remark has a
+               somebody about to write a note is entitled to know their note has a
                date on it. It goes here, at the top of the panel, read once when the
-               panel opens: under the form it would be repeated at every remark, and
+               panel opens: under the form it would be repeated at every note, and
                behind a button it would be findable rather than said.
 
                The element is created and left EMPTY when nothing expires, so the
@@ -3039,7 +3039,7 @@
             layer.appendChild(panel);
 
             form = create('div', 'ap-form');
-            // In head/frame mode the new-remark form lives IN the panel (decision
+            // In head/frame mode the new-note form lives IN the panel (decision
             // A), where it can fill it; in full mode it floats over the page, as a
             // layer child. 'full' keeps the layer, so nothing moves.
             (ROLE === 'head' ? panel : layer).appendChild(form);
@@ -3073,7 +3073,7 @@
        missed by a listener attached too late; the handle is a property as well, so
        the page can either wait for the event or read `el.annotepage` when it likes.
 
-           const box = document.querySelector('#remarks');
+           const box = document.querySelector('#notes');
            const wire = () => myButton.onclick = () => box.annotepage.toggle();
            box.annotepage ? wire() : box.addEventListener('annotepage:ready', wire);
 
@@ -3197,7 +3197,7 @@
         outside that mode, the page is exactly the site's.
 
         IT CARRIES A COUNT AND A COLOUR, and both are read at a glance without
-        opening anything: how many remarks sit on this element, and whether any of
+        opening anything: how many notes sit on this element, and whether any of
         them is still waiting. Blue is work to do, amber is fixed but not yet
         deployed -- the defect is still on screen -- and a hollow badge is history.
         The colour is never the only carrier: the count is written in it and the
@@ -3205,8 +3205,8 @@
 
         AND CLICKING IT OPENS THE WINDOW. It used to bring the matching row forward
         in the panel, which answers "where is it in the list" -- a question nobody
-        asks while pointing at the element itself. What they want is the remark,
-        and the window is where a remark is read. */
+        asks while pointing at the element itself. What they want is the note,
+        and the window is where a note is read. */
     /* WHERE A BADGE SITS, given the element's rectangle and the viewport size. The
        value returned is the badge's TOP-LEFT corner, in viewport pixels.
 
@@ -3327,7 +3327,7 @@
                 if (pickable(hovered)) showHighlight(hovered);
                 else hideHighlight();
             }
-            // The new-remark form floats over its element only when it is in this
+            // The new-note form floats over its element only when it is in this
             // same document (full mode). In 'hands' the form is in the host panel.
             if (ROLE !== 'hands' && target && document.contains(target)) positionForm(target);
         });
@@ -3376,7 +3376,7 @@
         if (zoneJudged.declared && !zoneJudged.valid) {
             complain('the zone ' + JSON.stringify(zoneJudged.selector) + ' (' + zoneSource()
                 + ') is not a valid CSS selector list: ' + JSON.stringify(zoneJudged.broken)
-                + ' does not parse. No remark can be written on this page until it is '
+                + ' does not parse. No note can be written on this page until it is '
                 + 'corrected; the notes already written are still shown.');
         }
         return zoneJudged;
@@ -3411,7 +3411,7 @@
         if (!zoneMissingSaid) {
             zoneMissingSaid = true;
             complain('the zone ' + JSON.stringify(zone.selector) + ' (' + zoneSource()
-                + ') matches nothing on this page, so no remark can be written here. '
+                + ') matches nothing on this page, so no note can be written here. '
                 + 'The notes already written are still shown.');
         }
         return true;
@@ -3485,7 +3485,7 @@
 
     /* -- 17. Annotation mode ------------------------------------------------- */
 
-    /* NOTHING IS AIMED AT WHILE A WINDOW IS OPEN. Reading a remark with the
+    /* NOTHING IS AIMED AT WHILE A WINDOW IS OPEN. Reading a note with the
        pointer resting anywhere over the page meant the outline kept jumping from
        paragraph to paragraph behind the window, and the label with it -- the tool
        proposing the next thing to annotate to somebody who is busy reading the
@@ -3501,7 +3501,7 @@
            know it is open; it keeps its aim (a documented divergence, FRAME-DESIGN
            hard problem 1). The guard applies only where the pop is this scope's. */
         if (ROLE !== 'hands' && pop) return;
-        /* AND NOT WHILE A REMARK IS BEING WRITTEN, for the same reason and on the
+        /* AND NOT WHILE A NOTE IS BEING WRITTEN, for the same reason and on the
            same report: the outline and its label kept moving from paragraph to
            paragraph behind the form, so the tool was proposing the next thing to
            annotate to somebody in the middle of annotating this one. The element
@@ -3514,7 +3514,7 @@
         const el = event.target;
         if (!el || el.nodeType !== 1 || inTool(el)) return;
         if (el === document.body || el === document.documentElement) return;
-        /* Outside the zone the aim goes out: an outline there offers a remark
+        /* Outside the zone the aim goes out: an outline there offers a note
            the click is going to refuse. */
         if (!pickable(el)) {
             hovered = null;
@@ -3548,7 +3548,7 @@
                whatever was clicked. Same reason as the frozen aim, and the same
                rule Escape follows: the window is the thing on top, so a click not
                in it dismisses it -- one gesture, and the page is not annotated by
-               the gesture that puts the remark away. The next click aims and opens
+               the gesture that puts the note away. The next click aims and opens
                a form as usual: nothing is trapped. */
             if (pop) {
                 /* The click says where the pointer is, which the frozen aim does
@@ -3560,7 +3560,7 @@
                 closePop();
                 return;
             }
-            /* AND A CLICK ELSEWHERE DOES NOT THROW A REMARK AWAY. openForm()
+            /* AND A CLICK ELSEWHERE DOES NOT THROW A NOTE AWAY. openForm()
                rebuilds the form from nothing, so aiming at another element while
                something was written DISCARDED it -- silently, on a click the reader
                may not have meant. Nothing typed: aiming again costs nothing.
@@ -3970,7 +3970,7 @@
 
     /* -- 14. Markers --------------------------------------------------------- */
 
-    /* WHAT STATE A REMARK IS IN, IN ONE PLACE. The same three lines were written
+    /* WHAT STATE A NOTE IS IN, IN ONE PLACE. The same three lines were written
        in the row, in the card and, the day the markers gained a colour, they would
        have been written a third time. The middle state is the one that must not be
        folded into the others: resolved but not deployed is a defect still on the
@@ -3981,7 +3981,7 @@
     };
 
     /* AND WHAT STATE A GROUP OF THEM IS IN: the most urgent one present. A badge
-       that averaged its remarks would go quiet on an element still carrying an
+       that averaged its notes would go quiet on an element still carrying an
        open one. */
     const groupState = (notes) => {
         let seen = 'done';
@@ -4011,15 +4011,15 @@
         return block;
     };
 
-    /* -- A REMARK, AS ONE LINE IN A LIST -------------------------------------
+    /* -- A NOTE, AS ONE LINE IN A LIST -------------------------------------
      *
      * WHAT THE COLUMN IS FOR. Full cards down a 350px band meant three of them
      * filled it and the fourth was below the fold, so the panel answered "what
      * does this one say" for the first three and "what is here at all" for none.
      * The list answers the second question, which is the one somebody has when
-     * they open the panel; the window answers the first, one remark at a time.
+     * they open the panel; the window answers the first, one note at a time.
      *
-     * IT SAYS WHAT THE REMARK IS ABOUT, not who wrote it or when. That is how
+     * IT SAYS WHAT THE NOTE IS ABOUT, not who wrote it or when. That is how
      * somebody finds the one they mean: they remember the button, the heading, the
      * sentence it was about -- never the timestamp.
      *
@@ -4041,15 +4041,15 @@
         row.appendChild(dot);
 
         /* WHAT THE ROW SAYS IT IS, AND IN WHICH ORDER. The title first: it is the
-           one line that says what is WRONG, written by whoever answered the remark.
+           one line that says what is WRONG, written by whoever answered the note.
            The excerpt second: it is the text of the element, so it says where the
-           remark sits -- useful, and useless for telling two remarks apart on the
+           note sits -- useful, and useless for telling two notes apart on the
            same block. Measured on this site's own install page before the title
            existed: eleven of twelve rows were headed by the excerpt of an element
            the page no longer has.
 
            No third shape for "titled": a row is a row. The title simply takes the
-           place the excerpt had, and a remark nobody has titled reads exactly as it
+           place the excerpt had, and a note nobody has titled reads exactly as it
            did before. */
         const about = note.title || note.excerpt
             || (orphan ? T('note.element_lost') : T('list.untitled'));
@@ -4058,7 +4058,7 @@
         row.appendChild(create('span', 'ap-row-who', note.author));
 
         /* The state is a colour, and a colour is not a fact for everybody: it is
-           spelled out in the accessible name, with what the remark is about. */
+           spelled out in the accessible name, with what the note is about. */
         row.setAttribute('aria-label', T('list.open') + ' -- ' + about + ' -- '
             + T(state === 'open' ? 'list.state_open'
                 : (state === 'pending' ? 'list.state_pending' : 'list.state_done')));
@@ -4068,7 +4068,7 @@
         return row;
     };
 
-    /* THE WINDOW REMEMBERS WHICH REMARKS IT HOLDS. Replying or resolving redraws
+    /* THE WINDOW REMEMBERS WHICH NOTES IT HOLDS. Replying or resolving redraws
        the panel from the server's answer, and a window left showing the cards as
        they were would be the one place on screen still telling the old story.
 
@@ -4097,7 +4097,7 @@
        DECRYPTS a note. Two functions with one name in one bundle is a bug waiting
        for whoever reads the second one first.
 
-       AND IT TAKES THE READER TO THE ELEMENT. Opening a remark from the list left
+       AND IT TAKES THE READER TO THE ELEMENT. Opening a note from the list left
        them reading about a button they could not see: the list is sorted by the
        page's own order, not by what is on screen, so the thing being discussed is
        usually somewhere else entirely. The window says what was written; the page
@@ -4118,7 +4118,7 @@
     };
 
     /* THE BADGE'S OWN WINDOW. Its title is what the ELEMENT says, not what the
-       first remark says: the window holds all of them, and naming it after one
+       first note says: the window holds all of them, and naming it after one
        would be wrong as soon as there are two. */
     const showGroup = (group) => {
         /* No line about scrolling here: a badge is only drawn for an element
@@ -4572,12 +4572,12 @@
            height of an empty box -- about forty pixels -- and a window opened a
            third of the way down the viewport then grew a card underneath itself
            and ran off the bottom of the screen. What is written at the end of a
-           remark could only be reached by dragging the window up first.
+           note could only be reached by dragging the window up first.
 
            So nothing is placed until there is something to measure. */
         fill(body);
 
-        /* AND IT OPENS AT A SHAPE, NOT AT ITS FULL LENGTH. A long remark filled
+        /* AND IT OPENS AT A SHAPE, NOT AT ITS FULL LENGTH. A long note filled
            the window to the ceiling -- a column the height of the screen, which is
            the shape the panel already has and the one this window exists not to
            be. It opens at the smaller of what its content needs and 62% of the
@@ -4763,7 +4763,7 @@
            a note written in plain mode sat readable in the server's `text` column
            while the panel above it said the server never sees the words.
            Plain is the stronger fact, so it wins over the key: whoever is about to
-           write a remark is being told who can read it, and nothing else here
+           write a note is being told who can read it, and nothing else here
            matters more than that. */
         const isPlain = (MODE === 'plain');
         const isPublic = PUBLIC_KEY;
@@ -4811,7 +4811,7 @@
         return { open: open, total: notes.length };
     };
 
-    /* THE HOST'S HOOK (onChange, 00-preamble), called when a remark is ADDED,
+    /* THE HOST'S HOOK (onChange, 00-preamble), called when a note is ADDED,
        RESOLVED or REOPENED -- and for nothing else. It is the host page's own code,
        so it runs inside a try: a throw from it must not break a tool that has just
        succeeded at what it was asked, and the action itself is already done. The
@@ -4895,14 +4895,14 @@
         }
 
         /* What we could not read is SAID, with its count. A note skipped in
-           silence is a remark that disappears, and the person who wrote it will
+           silence is a note that disappears, and the person who wrote it will
            think nobody read it. */
         const partial = readFailure();
         if (partial) ui.body.appendChild(failureBlock(partial));
 
         /* A note that is resolved AND whose fix is online leaves the main view:
            it has done its job. It is not deleted -- a correction believed done
-           can turn out to be incomplete, and the remark must be able to come
+           can turn out to be incomplete, and the note must be able to come
            back with its thread of replies.
 
            A resolved note whose fix is NOT deployed yet stays visible: the
@@ -5046,7 +5046,7 @@
         const { open, total } = pageCounts();
         /* AND THE WINDOW FOLLOWS. Replying or resolving redraws this panel from
            what the server answered; a window still showing the card as it was
-           would be the one place on screen telling the old story. The remark is
+           would be the one place on screen telling the old story. The note is
            looked up again by id -- it may have gained a reply, changed state, or
            gone. */
         if (popNotes) {
@@ -5096,7 +5096,7 @@
      * AND IT SAYS WHICH OF THE THREE THINGS HAPPENED, because two of them look
      * identical from the reader's chair: the page does not move. Reported as "it
      * shows me the note but does not scroll to it", and on the page where it was
-     * reported every visible remark was in the third case -- the element it was
+     * reported every visible note was in the third case -- the element it was
      * written on no longer exists. A feature that silently does nothing is
      * indistinguishable from one that is broken.
      *
@@ -5176,7 +5176,7 @@
     };
 
     /**
-     * @param existingText remark already typed, when the form is REBUILT without
+     * @param existingText note already typed, when the form is REBUILT without
      *   having been closed (name change). Rebuilding a piece of typing without
      *   carrying it over would make it disappear under the fingers of whoever is
      *   writing: that is the same wrong as losing a note.
@@ -5213,7 +5213,7 @@
             /* The name is already known: we RECALL it here, with a way to change
                it, instead of leaving it at the foot of the panel where nobody
                sees it while writing. Showing what one is signing at the moment
-               one signs it keeps a remark from going out under the name of a
+               one signs it keeps a note from going out under the name of a
                colleague who used the same machine. */
             const reminder = create('div', 'ap-form-signature');
             reminder.appendChild(create('span', null, T('author.known', { name: author })));
@@ -5223,7 +5223,7 @@
                 const change = create('button', 'ap-link', T('author.change'));
                 change.type = 'button';
                 change.addEventListener('click', () => {
-                    // The remark in progress is CARRIED OVER into the rebuilt form:
+                    // The note in progress is CARRIED OVER into the rebuilt form:
                     // changing the name does not cost what has been written.
                     const pending = area.value;
                     writeAuthor('');
@@ -5301,7 +5301,7 @@
                 cancel.disabled = false;
                 send.textContent = T('form.send');
                 if (!r.ok) {
-                    // The remark stays on screen. Nothing is lost, and the
+                    // The note stays on screen. Nothing is lost, and the
                     // person knows nothing is saved.
                     say(failureFrom(r, 'error.title'));
                     return;
@@ -5309,7 +5309,7 @@
                 writeAuthor(writer);
                 closeForm();
                 const done = reload();
-                // The host hears "added" once the new remark is on the list, named
+                // The host hears "added" once the new note is on the list, named
                 // by the note the reload brought back that was not there before.
                 // Nothing fires without a hook (notifyChange).
                 if (ON_CHANGE) done.then(() => {
@@ -6139,8 +6139,8 @@
      * wants the list of where they landed, not to have the tool closed on them.
      *
      * WHAT DOES NOT SURVIVE is whatever was aimed at the page that left: the
-     * window of a remark, the form half written, the outline. The element they
-     * point at is gone, and a remark sent from that form now would be filed under
+     * window of a note, the form half written, the outline. The element they
+     * point at is gone, and a note sent from that form now would be filed under
      * the NEW page's index -- a note on the wrong page, which is worse than a
      * note not written.
      *
