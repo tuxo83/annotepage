@@ -88,12 +88,26 @@ h1 + .lead { margin-top: 1.15rem; }
 .use-steps .snip { margin: 0; }
 
 /* Each option is an h2; the row list under it is the install page's. The intro
-   line, and the notes that follow a section, are the lead's dim grey. */
+   line is the lead's dim grey. */
 main .wrap > h2 { margin-top: clamp(2.8rem, 6vw, 4.2rem); }
 .part-intro { color: var(--dim); margin: .7rem 0 0; max-width: 40em; }
 .part-intro + .use-steps { margin-top: clamp(1.4rem, 3vw, 1.9rem); }
-.note { color: var(--dim); margin: clamp(1.4rem, 3vw, 1.9rem) 0 0; max-width: 40em; }
-.note + .note { margin-top: .9rem; }
+
+/* The aside, the install page's `.note-aside` -- same markup, same rules, so a
+   caveat on this page reads as one of its asides and not a fourth kind of box.
+   Copied rather than shared for the reason the copy button's rules are: sharing
+   would mean editing a frozen page. */
+.note-aside {
+    display: inline-flex; align-items: baseline; gap: .5rem;
+    margin: 1.1rem 0 0; max-width: 46em;
+    padding: .55rem .85rem;
+    border: 1px solid var(--line-soft); border-radius: 8px;
+    background: var(--bg-soft);
+    font-size: .88rem; color: var(--dim);
+}
+.note-aside b { color: var(--text); }
+.note-aside .mk { flex: none; }
+.is-info .mk { color: var(--accent); }
 
 /* The install page's code snippets -- palette, copy button, pre -- verbatim. */
 :root {
@@ -217,45 +231,26 @@ code:not(pre code) {
 <main>
     <div class="wrap">
         <h1>Embed annotepage in your app</h1>
-        <p class="lead">Four options let the tool sit inside a component you already have, instead of floating over the page. Each is <strong>off by default</strong>.</p>
+        <p class="lead">Four options let the tool sit inside a component you already have, instead of floating over the page. Each is <b>off by default</b>.</p>
         <p class="dev-note">The developer page for embedding annotepage in your app. Not what you came for?</p>
         <p class="see-out">
             <a class="more" href="/">What annotepage is<span class="arrow" aria-hidden="true">&rarr;</span></a>
         </p>
 
         <h2>One object, before the tag</h2>
-        <p class="part-intro"><code>frame</code> and <code>onChange</code> carry a live value &mdash; an element, a function &mdash; that a tag cannot hold, so they go in <code>window.annotepageConfig</code>, before the client loads.</p>
-        <ol class="use-steps">
-            <li>
-                <div>
-                    <p class="cap">Declare it</p>
-                    <p class="say">The names are the attributes without <code>data-</code>. <code>server</code> is <strong>required</strong> here &mdash; there is no tag to deduce it from.</p>
-                </div>
-                <div>
-                    <div class="snip">
-                        <button class="copy" type="button" data-copy="snip-object" aria-label="Copy"><svg class="i-copy" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="7.4" y="2.6" width="9.8" height="11.8" rx="2.2"/><rect x="2.8" y="5.6" width="9.8" height="11.8" rx="2.2"/></svg><svg class="i-done" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10.6l4 4 8-9"/></svg></button>
-<pre id="snip-object"><code><span class="op">&lt;</span><span class="tg">script</span><span class="op">&gt;</span>
-  window.annotepageConfig = {
-    server: <span class="st">'https://example.com/annotepage/api.php'</span>,
-    key: <span class="st">'&lt;43 characters&gt;'</span>,
-    author: <span class="st">'Dana Lee'</span>,
-    container: document.<span class="at">querySelector</span>(<span class="st">'#remarks'</span>),
-    onChange: (e) =&gt; { unread.textContent = e.open; }
-  };
-<span class="op">&lt;/</span><span class="tg">script</span><span class="op">&gt;</span></code></pre>
-                    </div>
-                </div>
-            </li>
-        </ol>
-        <p class="note">A page may carry both a tag and the object; they must then agree, or it is refused with the setting named. <code>frame</code> and <code>onChange</code> live in the object alone, and take no part in the <a href="questions.html#one-per-page">one&#8209;tool&#8209;per&#8209;page rule</a>.</p>
+        <p class="part-intro"><code>frame</code> and <code>onChange</code> carry a live value &mdash; an element, a function &mdash; that a tag cannot hold, so they go in <code>window.annotepageConfig</code>, declared before the client loads. The names are the attributes without <code>data-</code>, and <code>server</code> is required here.</p>
+        <p class="note-aside is-info">
+            <span class="mk" aria-hidden="true">&#9432;</span>
+            <span>A page may carry both a tag and the object; they must then agree, or it is refused with the setting named. <code>frame</code> and <code>onChange</code> live in the object alone, and take no part in the <a href="questions.html#one-per-page">one&#8209;tool&#8209;per&#8209;page rule</a>.</span>
+        </p>
 
-        <h2>Fix the signature &mdash; <code>author</code></h2>
-        <p class="part-intro">The host gives the name once. The &ldquo;your name&rdquo; field disappears, and every remark and reply is signed with it.</p>
+        <h2>Fix the signature, or react to changes</h2>
+        <p class="part-intro">Two options you set once and leave: a fixed signature, and a hook called whenever a remark changes.</p>
         <ol class="use-steps">
             <li>
                 <div>
-                    <p class="cap"><code>author</code></p>
-                    <p class="say">On the tag as <code>data-author</code>, or as <code>author</code> in the object.</p>
+                    <p class="cap">A fixed signature</p>
+                    <p class="say"><code>author</code> &mdash; on the tag as <code>data-author</code>, or in the object &mdash; gives the name once. The &ldquo;your name&rdquo; field disappears, and every remark and reply is signed with it.</p>
                 </div>
                 <div>
                     <div class="snip">
@@ -267,10 +262,28 @@ code:not(pre code) {
                     </div>
                 </div>
             </li>
+            <li>
+                <div>
+                    <p class="cap">A change hook</p>
+                    <p class="say"><code>onChange</code> (object only) is called when a remark is added, resolved or reopened, with <code>{ type, id, title, open, total }</code> &mdash; the event, the remark, and the panel&rsquo;s open and total counts. Nothing else is notified.</p>
+                </div>
+                <div>
+                    <div class="snip">
+                        <button class="copy" type="button" data-copy="snip-onchange" aria-label="Copy"><svg class="i-copy" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="7.4" y="2.6" width="9.8" height="11.8" rx="2.2"/><rect x="2.8" y="5.6" width="9.8" height="11.8" rx="2.2"/></svg><svg class="i-done" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10.6l4 4 8-9"/></svg></button>
+<pre id="snip-onchange"><code>  window.annotepageConfig = {
+    server: <span class="st">'/annotepage/api'</span>,
+    key: <span class="st">'&lt;43 characters&gt;'</span>,
+    onChange: ({ type, id, title, open, total }) =&gt; {
+      badge.textContent = open;        <span class="cm">// remarks still open</span>
+    }
+  };</code></pre>
+                    </div>
+                </div>
+            </li>
         </ol>
 
-        <h2>Draw the panel in your element &mdash; <code>container</code></h2>
-        <p class="part-intro">The panel fills an element of yours instead of floating, and there is <strong>no floating button</strong>: the host opens and closes annotation mode.</p>
+        <h2>Draw the panel in your element</h2>
+        <p class="part-intro"><code>container</code> draws the panel inside an element of yours instead of floating it, and there is <b>no floating button</b>: the host opens and closes annotation mode.</p>
         <ol class="use-steps">
             <li>
                 <div>
@@ -305,13 +318,13 @@ box.<span class="at">addEventListener</span>(<span class="st">'annotepage:ready'
             </li>
         </ol>
 
-        <h2>Annotate a page in a sealed iframe &mdash; <code>frame</code></h2>
-        <p class="part-intro">An <code>&lt;iframe&gt;</code> (object only) whose page is annotated instead of this one. The tool splits: a <strong>head</strong> in the host page (panel, key, crypto, server) and a companion, the <strong>hands</strong>, inside the iframe (pointing, numbers, highlight, scroll, anchoring).</p>
+        <h2>Annotate a page in a sealed iframe</h2>
+        <p class="part-intro">The <code>frame</code> option (object only) annotates a page shown in an <code>&lt;iframe&gt;</code> instead of this one. The tool splits: a <b>head</b> in the host page (panel, key, crypto, server) and a companion, the <b>hands</b>, inside the iframe (pointing, numbers, highlight, scroll, anchoring).</p>
         <ol class="use-steps">
             <li>
                 <div>
                     <p class="cap">The host page</p>
-                    <p class="say">The iframe is <strong>sealed</strong>: <code>sandbox="allow-scripts"</code>, <strong>without</strong> <code>allow-same-origin</code> &mdash; no network, no storage, no reach into its DOM.</p>
+                    <p class="say">The iframe is <b>sealed</b>: <code>sandbox="allow-scripts"</code>, <b>without</b> <code>allow-same-origin</code> &mdash; no network, no storage, no reach into its DOM.</p>
                     <p class="say">The panel draws in <code>container</code>; the page path comes from <code>page</code>, never from the iframe&rsquo;s URL.</p>
                 </div>
                 <div>
@@ -348,31 +361,14 @@ box.<span class="at">addEventListener</span>(<span class="st">'annotepage:ready'
                 </div>
             </li>
         </ol>
-        <p class="note"><strong>The key and the note text never enter the iframe.</strong> Head and hands speak over one <code>postMessage</code> channel, each message namespaced and checked by the window it came from.</p>
-        <p class="note"><code>annotepage-frame.js</code> ships in the <a href="https://www.npmjs.com/package/annotepage-client" target="_blank" rel="noopener">annotepage-client</a> package and on the CDN; serve it like <code>annotepage.js</code>.</p>
-
-        <h2>React to a change &mdash; <code>onChange</code></h2>
-        <p class="part-intro">A function (object only), called when a remark is <strong>added, resolved or reopened</strong>, with <code>{ type, id, title, open, total }</code> &mdash; the event, the remark, and the panel&rsquo;s open and total counts. Nothing else is notified.</p>
-        <ol class="use-steps">
-            <li>
-                <div>
-                    <p class="cap"><code>onChange</code></p>
-                    <p class="say">Use it to keep a badge, a count or a tab in step with the review.</p>
-                </div>
-                <div>
-                    <div class="snip">
-                        <button class="copy" type="button" data-copy="snip-onchange" aria-label="Copy"><svg class="i-copy" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="7.4" y="2.6" width="9.8" height="11.8" rx="2.2"/><rect x="2.8" y="5.6" width="9.8" height="11.8" rx="2.2"/></svg><svg class="i-done" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10.6l4 4 8-9"/></svg></button>
-<pre id="snip-onchange"><code>  window.annotepageConfig = {
-    server: <span class="st">'/annotepage/api'</span>,
-    key: <span class="st">'&lt;43 characters&gt;'</span>,
-    onChange: ({ type, id, title, open, total }) =&gt; {
-      badge.textContent = open;        <span class="cm">// remarks still open</span>
-    }
-  };</code></pre>
-                    </div>
-                </div>
-            </li>
-        </ol>
+        <p class="note-aside is-info">
+            <span class="mk" aria-hidden="true">&#9432;</span>
+            <span><b>The key and the note text never enter the iframe.</b> Head and hands speak over one <code>postMessage</code> channel, each message namespaced and checked by the window it came from.</span>
+        </p>
+        <p class="note-aside is-info">
+            <span class="mk" aria-hidden="true">&#9432;</span>
+            <span><code>annotepage-frame.js</code> ships in the <a href="https://www.npmjs.com/package/annotepage-client" target="_blank" rel="noopener">annotepage-client</a> package and on the CDN; serve it like <code>annotepage.js</code>.</span>
+        </p>
 
         <p class="see-out">
             <a class="more" href="node.html">The library &amp; app, in Node<span class="arrow" aria-hidden="true">&rarr;</span></a>
