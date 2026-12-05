@@ -279,7 +279,7 @@ const main = async () => {
             + ' DECLARED_PAGE: DECLARED_PAGE,'
             + ' AUTHOR: DECLARED_AUTHOR, AUTHOR_FIXED: AUTHOR_FIXED,'
             + ' CONTAINER: CONTAINER_SELECTOR, CONTAINER_EL: !!CONTAINER_EL,'
-            + ' FRAME_EL: !!FRAME_EL, ON_CHANGE: !!ON_CHANGE };'
+            + ' FRAME_EL: !!FRAME_EL, ON_CHANGE: !!ON_CHANGE, PUBLIC_NOTICE: PUBLIC_NOTICE };'
         )(win, doc, { origin: SITE });
         return { got: got, warnings: warnings };
     };
@@ -432,6 +432,30 @@ const main = async () => {
     check('but a declared author is part of the identity',
         settingsOf({ src: EMB_TAG, dataset: { server: API, project: ID, author: 'Robin' } }).got.IDENTITY
             === settingsOf({ src: EMB_TAG, dataset: { server: API, project: ID } }).got.IDENTITY, false);
+
+    /* -- publicnotice: a setting, but a DISPLAY preference ----------------
+       It rides on the tag or the object like a setting (it is in SETTINGS),
+       but it is kept OUT of the identity exactly as `version` is: a page
+       silencing the public warning is not a second tool, and a release that
+       predates it reads this one's identity unchanged. Off by default: absent,
+       the warning shows, which is every version so far. */
+    const notice = (dataset) => settingsOf({ src: EMB_TAG, dataset: dataset });
+    check('publicnotice is read, off from a tag and off from an object',
+        notice({ server: API, key: VECTOR_SALT, publicnotice: 'off' }).got.PUBLIC_NOTICE
+            + ' ' + settingsOf({ global: { server: API, key: VECTOR_SALT, publicnotice: 'off' } }).got.PUBLIC_NOTICE,
+        'false false');
+    check('and its case decides nothing',
+        notice({ server: API, key: VECTOR_SALT, publicnotice: 'OFF' }).got.PUBLIC_NOTICE, false);
+    check('absent, or any other value, the warning shows (off by default)',
+        notice({ server: API, key: VECTOR_SALT }).got.PUBLIC_NOTICE
+            + ' ' + notice({ server: API, key: VECTOR_SALT, publicnotice: 'on' }).got.PUBLIC_NOTICE,
+        'true true');
+    check('publicnotice on a tag does not change the identity, as frame and onChange do not',
+        notice({ server: API, project: ID, publicnotice: 'off' }).got.IDENTITY
+            === notice({ server: API, project: ID }).got.IDENTITY, true);
+    check('nor in the object',
+        settingsOf({ global: { server: API, project: ID, publicnotice: 'off' } }).got.IDENTITY
+            === settingsOf({ global: { server: API, project: ID } }).got.IDENTITY, true);
 
     /* -- And the case this whole thing exists for ---------------------- */
     const nothing = settingsOf({});
@@ -588,11 +612,11 @@ const main = async () => {
     const listed = quoted.map((q) => q.slice(1, -1));
     const readme = readFileSync(join(HERE, '..', 'README.md'), 'utf8');
     const documented = [...readme.matchAll(/^\|\s*`data-([a-z]+)`\s*\|/gm)].map((m) => m[1]);
-    check('the client reads fourteen settings', listed.length, 14);
+    check('the client reads fifteen settings', listed.length, 15);
     check('and the readme documents those, and only those',
         listed.filter((s) => !documented.includes(s))
-            .concat(documented.filter((s) => !listed.includes(s))).join(', ') || 'the same fourteen',
-        'the same fourteen');
+            .concat(documented.filter((s) => !listed.includes(s))).join(', ') || 'the same fifteen',
+        'the same fifteen');
 
     /* AND THE OBJECT-ONLY OPTIONS, documented too -- but NOT as data- attributes:
        a function and an element cannot ride on a tag (00-preamble, OBJECT_OPTIONS).
@@ -1410,6 +1434,103 @@ const main = async () => {
         check('notes missing or not a number: nothing, rather than a row with a hole',
             [readWorld({ world: { servers: 4, sites: 9 } }),
                 readWorld({ world: { servers: 4, sites: 9, notes: '3' } }), readWorld({ world: 'many' })].every((w) => w === null), true);
+    }
+
+    /* -- THREE UI FIXES, THE DECISIONS CUT OUT AND RUN --------------------
+       57-shell, 58-hands and 60-ui are DOM, so -- exactly as the figures
+       window above (statsRow) -- the function under test is sliced from its
+       source and run with elements that only remember what they were handed.
+       Each fix changes one case and must leave the others to the pixel; that
+       is what these prove. Every check was made to fail before it was kept. */
+    process.stdout.write('\nthe three UI fixes\n');
+
+    /* FIX 1: docked (container), buildUi builds no move-left/right toggle;
+       floating, it still does, and the panel and button are built either way. */
+    {
+        const shell = readFileSync(join(SRC, '57-shell.js'), 'utf8');
+        const from = shell.indexOf('const buildUi = () => {');
+        const body = shell.slice(from, shell.indexOf('\n};', from) + 3);
+        const builtUi = (dockEl) => new Function('dockEl', `
+            const create = (tag, cls, text) => ({ cls: cls || '', kids: [], type: '', title: '',
+                textContent: '', classList: { add() {}, remove() {} }, setAttribute() {},
+                addEventListener() {}, appendChild(k) { this.kids.push(k); return k; } });
+            const T = (key) => key;
+            const ROLE = 'full';
+            const root = { appendChild() {} };
+            const judgeZone = () => ({ declared: false });
+            const applySide = () => {}, publishController = () => {};
+            const toggleMode = () => {}, moveSide = () => {}, leaveMode = () => {};
+            let ui = null;
+            ${body}
+            buildUi();
+            return ui;`)(dockEl);
+        check('floating (no container): the move-left/right toggle is built',
+            !!builtUi(null).sideToggle, true);
+        check('docked (container): no move toggle is built at all',
+            builtUi({}).sideToggle, null);
+        check('and the panel and the button are built either way',
+            !!builtUi({}).panel + ' ' + !!builtUi({}).button, 'true true');
+    }
+
+    /* FIX 2: the public warning, and only it, is silenced when publicnotice is
+       off; the 'plain' and 'secure' badges are drawn whatever the option says. */
+    {
+        const ui = readFileSync(join(SRC, '60-ui.js'), 'utf8');
+        const from = ui.indexOf('const modeBadge = () => {');
+        const body = ui.slice(from, ui.indexOf('\n};', from) + 3);
+        const badge = (mode, isPublic, publicNotice) =>
+            new Function('MODE', 'PUBLIC_KEY', 'PUBLIC_NOTICE', `
+                const create = (tag, cls, text) => ({ cls: cls || '', kids: [],
+                    setAttribute() {}, appendChild(k) { this.kids.push(k); return k; } });
+                const T = (key) => key;
+                ${body}
+                const b = modeBadge();
+                return b === null ? null : b.cls;`)(mode, isPublic, publicNotice);
+        check('a public key with the notice ON (default) draws the public badge',
+            badge('encrypted', true, true), 'ap-mode ap-mode-public');
+        check('a public key with the notice OFF draws no badge at all',
+            badge('encrypted', true, false), null);
+        check('plain mode is untouched by the option: its badge is drawn either way',
+            badge('plain', true, false), 'ap-mode ap-mode-plain');
+        check('and so is secure: the option touches the public badge alone',
+            badge('encrypted', false, false), 'ap-mode ap-mode-secure');
+    }
+
+    /* FIX 3: the badge clears the element at the left and top edges, and sits
+       exactly where it always did everywhere else. */
+    {
+        const hands = readFileSync(join(SRC, '58-hands.js'), 'utf8');
+        const from = hands.indexOf('const badgePosition = (r, vw, vh) => {');
+        const body = hands.slice(from, hands.indexOf('\n};', from) + 3);
+        const badgePosition = new Function(body + '\nreturn badgePosition;')();
+        const VW = 1280, VH = 800, BADGE = 28;
+        /* The badge box (BADGE square at the returned top-left) against the
+           element box: do they share any area? The glyphs live in the element
+           box, so "no overlap" is "does not cover the text". */
+        const overlaps = (p, r) => p.left < r.right && p.left + BADGE > r.left
+            && p.top < r.bottom && p.top + BADGE > r.top;
+
+        const mid = { left: 400, top: 300, right: 500, bottom: 340 };
+        check('away from any edge: 8px up and left, exactly as before',
+            JSON.stringify(badgePosition(mid, VW, VH)), JSON.stringify({ left: 392, top: 292 }));
+
+        const leftEdge = { left: 0, top: 300, right: 120, bottom: 340 };
+        const pl = badgePosition(leftEdge, VW, VH);
+        check('flush to the left edge: the badge no longer covers the first glyphs',
+            overlaps(pl, leftEdge), false);
+        check('it is lifted just above the element, not clamped onto its text at x=2',
+            JSON.stringify(pl), JSON.stringify({ left: 2, top: 300 - BADGE }));
+
+        const topEdge = { left: 400, top: 0, right: 500, bottom: 40 };
+        const pt = badgePosition(topEdge, VW, VH);
+        check('flush to the top edge: cleared the same way, to the element\'s left',
+            overlaps(pt, topEdge), false);
+        check('its right meeting the element\'s left',
+            JSON.stringify(pt), JSON.stringify({ left: 400 - BADGE, top: 2 }));
+
+        const far = { left: VW - 5, top: VH - 5, right: VW, bottom: VH };
+        check('the right/bottom clamp is the other edge, and it is left exactly as it was',
+            JSON.stringify(badgePosition(far, VW, VH)), JSON.stringify({ left: VW - 30, top: VH - 30 }));
     }
 
     process.stdout.write(failures ? '\n' + failures + ' failure(s)\n' : '\neverything conforms\n');

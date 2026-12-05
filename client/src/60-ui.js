@@ -248,8 +248,14 @@ const applySide = () => {
        opposite edge from the thing it opens. */
     if (side === 'left') ui.layer.classList.add('ap-left-side');
     else ui.layer.classList.remove('ap-left-side');
-    ui.sideToggle.textContent = side === 'left'
-        ? T('panel.move_right') : T('panel.move_left');
+    /* Docked, there is no toggle to label: the panel fills the container and
+       has no side to move to (57-shell builds none). The side classes above
+       are harmless there -- .ap-docked .ap-panel overrides them -- so the
+       floating path is left exactly as it was. */
+    if (ui.sideToggle) {
+        ui.sideToggle.textContent = side === 'left'
+            ? T('panel.move_right') : T('panel.move_left');
+    }
 };
 
 const moveSide = () => {
@@ -1062,6 +1068,13 @@ const modeBadge = () => {
     const isPlain = (MODE === 'plain');
     const isPublic = PUBLIC_KEY;
     const which = isPlain ? 'plain' : (isPublic ? 'public' : 'secure');
+    /* THE PUBLIC WARNING, AND ONLY IT, CAN BE SILENCED. On a site that gates
+       the page behind its own login, "the key is in this page" is not the alarm
+       it is on an open page, and the host says so with publicnotice="off"
+       (PUBLIC_NOTICE, 00-preamble). Off by default, so without it the badge is
+       drawn exactly as before; 'plain' and 'secure' are never touched -- they
+       say which mode this is, which nothing here lets a host hide. */
+    if (which === 'public' && !PUBLIC_NOTICE) return null;
     const block = create('div', 'ap-mode ap-mode-' + which);
 
     /* The id is drawn, because the panel is redrawn: two badges alive at the
@@ -1135,7 +1148,10 @@ const drawPanel = () => {
     empty(ui.footer);
 
 
-    ui.body.appendChild(modeBadge());
+    // null when the public warning is silenced (publicnotice="off"); every
+    // other mode draws a badge, so this is the only time there is none.
+    const modeEl = modeBadge();
+    if (modeEl) ui.body.appendChild(modeEl);
 
     /* A NEWER CLIENT EXISTS, AND WE ARE NOT GOING TO FETCH IT. This copy is
        served by the site itself -- somebody took the file off a CDN on

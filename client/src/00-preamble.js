@@ -123,7 +123,7 @@ const INSTANCE_SLOT = Symbol.for('annotepage');
    typo, and a typo that is ignored is a setting somebody believes they set. */
 const SETTINGS = ['server', 'project', 'key', 'setup', 'mode', 'path',
     'domains', 'version', 'environment', 'labels', 'zone', 'page',
-    'author', 'container'];
+    'author', 'container', 'publicnotice'];
 
 /* THE OBJECT-ONLY OPTIONS. Each carries a live JavaScript value -- a function,
    or an element -- that a data- attribute cannot hold and a tag therefore
@@ -234,7 +234,15 @@ const data = (script && script.dataset) || {};
    every identity. The object-only options (OBJECT_OPTIONS: frame, onChange)
    add NO member: they are left out of the identity on purpose, so that a page
    wiring a callback or an iframe to the tool is not read as a second tool, and
-   a router re-executing its tag is still the same configuration. */
+   a router re-executing its tag is still the same configuration.
+
+   STILL 4 WITH `publicnotice`. It is a setting (it can ride on the tag), but a
+   DISPLAY preference -- whether the panel shows the "this project is public"
+   warning -- and not a statement about which project runs here. So it is left
+   out of the identity exactly as `version` is (below, in the tag map and in
+   objectText): it adds no member, the format does not move, and two copies
+   that differ only by it are the same configuration. A release before it
+   existed reads this one's identity unchanged, and warns about no second tool. */
 const IDENTITY_FORMAT = 'annotepage/identity/4';
 const readableIdentity = (value) =>
     typeof value === 'string' && value.indexOf('["' + IDENTITY_FORMAT + '",') === 0;
@@ -311,6 +319,10 @@ const objectText = (object) => {
         for (let i = 0; i < names.length; i += 1) {
             const name = names[i];
             if (name === 'version') continue;
+            /* A display preference, not a project: left out like `version`, so
+               a page that silences the public warning is not read as a second
+               tool and the identity format does not move (see IDENTITY_FORMAT). */
+            if (name === 'publicnotice') continue;
             /* The object-only options are left out of the identity (see
                OBJECT_OPTIONS): a page wiring a callback or an iframe to the tool
                is the same configuration with or without them. `container` stays
@@ -335,7 +347,7 @@ const objectText = (object) => {
 
 const COPY_IDENTITY = JSON.stringify([IDENTITY_FORMAT,
     SCRIPT_SRC.replace(/[?#].*$/, ''),
-    SETTINGS.filter((name) => name !== 'version').map((name) => (declaredIn(data, name)
+    SETTINGS.filter((name) => name !== 'version' && name !== 'publicnotice').map((name) => (declaredIn(data, name)
         ? settingText(name, name === 'setup' ? true : String(data[name])) : null)),
     objectText(declaredConfig)]);
 
@@ -701,6 +713,18 @@ const SETUP_REQUESTED = read('setup') === 'yes';
    later -- so 90-boot trims and clips it (MAX_AUTHOR) where the name is read. */
 const DECLARED_AUTHOR = read('author');
 const AUTHOR_FIXED = DECLARED_AUTHOR !== '';
+
+/* PUBLICNOTICE -- whether the panel shows the "this project is public" warning,
+   the public badge drawn when the key is in the page (PUBLIC_KEY; see modeBadge
+   in 60-ui). ON by default: without it, the panel says exactly what it always
+   has. A host that gates the page itself -- a login in front of it -- turns it
+   OFF with `publicnotice="off"` (data-publicnotice, or `publicnotice` in the
+   object): the key is in the page as ever, but who may open the page is the
+   host's answer and not this notice's, so on such a site the warning misleads.
+   It touches ONLY that one warning -- the 'plain' and 'secure' badges are left
+   alone -- and it is a display preference, kept OUT of the config identity
+   (00-preamble, above). Read like `mode`: a value, lower-cased, matched. */
+const PUBLIC_NOTICE = read('publicnotice').toLowerCase() !== 'off';
 
 /* CONTAINER -- where the panel is drawn. An element handed in the object
    (CONTAINER_EL), or a selector resolved against the document when the UI is

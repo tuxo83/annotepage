@@ -200,12 +200,22 @@ const buildUi = () => {
            fights the page's own scrolling. Being a button, it is reachable from
            the keyboard for free, which is why there is no shortcut for this:
            onKey is a capturing document listener and would fire while somebody
-           is typing their remark in the textarea. */
-        sideToggle = create('button', 'ap-link ap-side-toggle');
-        sideToggle.type = 'button';
-        sideToggle.addEventListener('click', () => moveSide());
+           is typing their remark in the textarea.
+
+           FLOATING ONLY. Docked (the `container` option), the panel fills the
+           element the host handed over: there is no side for it to sit on, no
+           floating button to follow it, and the move-left/right toggle means
+           nothing. So it is not built at all when docked -- the stylesheet
+           already hides it there (.ap-docked .ap-side-toggle), and applySide
+           steps over a sideToggle that is not there. Without `container` this
+           header is exactly what it always was: title, toggle, close. */
         header.appendChild(title);
-        header.appendChild(sideToggle);
+        if (!dockEl) {
+            sideToggle = create('button', 'ap-link ap-side-toggle');
+            sideToggle.type = 'button';
+            sideToggle.addEventListener('click', () => moveSide());
+            header.appendChild(sideToggle);
+        }
         header.appendChild(close);
         const instructions = create('div', 'ap-panel-instructions');
         /* With a zone, the sentence says where to click: frames on the page with
