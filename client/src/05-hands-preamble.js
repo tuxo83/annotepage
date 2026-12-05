@@ -34,7 +34,7 @@ const ZONE_SELECTOR = '';
 /* THE SAME CAPS THE FULL TOOL USES (00-preamble), and they must be the same:
    the hands compute a note's anchor -- cssPath, fingerprintOf, excerptOf
    (50-anchors) -- and send it to the head to store. A different cap here would
-   file a remark the full tool anchors one way and the frame tool another. */
+   file a note the full tool anchors one way and the frame tool another. */
 const MAX_SELECTOR = 500;
 const MAX_FINGERPRINT = 255;
 const MAX_EXCERPT = 160;

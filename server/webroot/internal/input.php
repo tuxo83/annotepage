@@ -123,7 +123,7 @@ function ap_clean_text($value, $multiline, $label)
  * Reads a field, cleans it, bounds it.
  *
  * Going over the length returns 400 GIVING the limit: a silent truncation would
- * make the end of a remark disappear without anyone knowing, which is worse
+ * make the end of a note disappear without anyone knowing, which is worse
  * than the refusal.
  */
 function ap_field($source, $key, $max, $required, $label, $multiline = false)
@@ -547,7 +547,7 @@ function ap_note_from_request($source, array $config, $store, $id, $mode)
     // Note-taking context, set by the client and never typed by hand. It holds
     // for a REPLY as much as for a note: two people can reply from two versions
     // of the site, and that is exactly what one wants to be able to tell apart
-    // when a remark seems to contradict another.
+    // when a note seems to contradict another.
     $note['version']     = ap_field($source, 'version',
                                     AP_LEN_VERSION, false, 'version');
     $note['environment'] = ap_field($source, 'environment',

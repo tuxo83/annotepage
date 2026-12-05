@@ -173,7 +173,7 @@ function ap_apply_rate_limit(array $config, $store, $id, $action)
             /* See the header: where the notes are somebody else's, a broken
                counter must not silently disable the only thing bounding what
                they cost -- so the write is refused. Where they are the site's
-               own, refusing a remark over a stumbling counter would be worse
+               own, refusing a note over a stumbling counter would be worse
                than letting it through. The question is the same one the
                Origin rule asks: is this machine the site, or is it holding
                notes for somebody else. Logged either way, because a broken
@@ -194,7 +194,7 @@ function ap_apply_rate_limit(array $config, $store, $id, $action)
                 header('Retry-After: ' . max(1, $left));
             }
             /* THE LAST LINE FITS THE ACTION. "the text you typed is not lost"
-               is the one thing a reviewer wants to hear when a remark bounces,
+               is the one thing a reviewer wants to hear when a note bounces,
                and it is meaningless on an export -- where nobody typed
                anything, and where the reader is very often an assistant
                relaying this sentence to somebody else. Both say what is true

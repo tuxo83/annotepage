@@ -41,7 +41,7 @@ what a shared relay demands — it refuses a write that arrives without one.
 ## From the command line
 
 ```
-annotepage open                     # the remarks still open
+annotepage open                     # the notes still open
 annotepage open --untitled          # ...the ones nobody has titled yet
 annotepage note 12                  # one note and its thread
 annotepage reply 12 "The label holds one line down to 317px." --title "Action label wraps below 380px"
@@ -56,7 +56,7 @@ annotepage diagnostic               # what the server thinks of your setup
 `annotepage --help` lists the rest — `title`, `id`, `raw`, and the options.
 
 `resolve` is the one that matters. It stamps the note with the version the fix
-ships in, so the reviewer sees what became of their remark instead of watching
+ships in, so the reviewer sees what became of their note instead of watching
 it vanish.
 
 ## From an assistant
@@ -65,7 +65,7 @@ Nine tools, the same operations. Two rules are worth knowing before wiring one
 up:
 
 **Answer in the thread, not in your own terminal.** The person who wrote the
-remark is reading the page, not the console the assistant runs in. A question
+note is reading the page, not the console the assistant runs in. A question
 asked there is asked of nobody.
 
 **Say what you measured.** "The label holds one line down to 317px" is the

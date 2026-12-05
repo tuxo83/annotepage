@@ -169,7 +169,7 @@ function ap_maintenance_run(array $config)
        the first night something actually expired and not before. */
     $shrunk = ($gone > 0 && method_exists($store, 'compact')) ? $store->compact() : false;
 
-    /* ROWS, not threads: a thread is one remark and its replies, and all of them
+    /* ROWS, not threads: a thread is one note and its replies, and all of them
        went. The count of threads is the one kept in the tally, project by project,
        and it is what the panel shows on the annotated pages. */
     $lines[] = 'Swept: ' . $gone . ' row' . ($gone === 1 ? '' : 's')

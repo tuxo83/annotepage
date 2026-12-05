@@ -81,7 +81,7 @@ const openNote = async (project, note, pageIndex, counts) => {
 
     /* THE TITLE, IN ITS OWN ENVELOPE. Read like the resolution and forgiven
        like it: a title that will not open costs the reader a title, never the
-       remark. The remark is the thing; the title is a label on it. */
+       note. The note is the thing; the title is a label on it. */
     if (note.title_payload !== undefined && note.title_payload !== '') {
         try {
             const titled = await open(project.keys.encryptionKey, project.id,
@@ -150,7 +150,7 @@ export const retrieve = async (project, signal) => {
        is measured and real: MySQL sorts the whole project into a temporary
        file and that file can fill the disk -- produces a SHORT export behind a
        200. Nothing else here would notice. An assistant would read fifty notes
-       of four thousand, find no open remark among them, and say the project is
+       of four thousand, find no open note among them, and say the project is
        done.
        So it is counted. A shortfall is refused rather than reported quietly,
        because the two things one can do with a truncated export -- retry it,
@@ -276,7 +276,7 @@ export const announcedFormat = (state) => {
  * guess at a protocol one does not know. We cannot promise that what we seal
  * at format FORMAT is something that server reads back, and if it is not, the
  * reply is stored, unreadable, for ever — nothing is ever erased in this tool.
- * Refusing costs a message; writing costs a remark nobody will read.
+ * Refusing costs a message; writing costs a note nobody will read.
  *
  * A SERVER BEHIND US is not refused. The export is read anyway (FORMAT.md
  * section 7: a higher number on an export is read, unknown keys ignored) and
@@ -480,7 +480,7 @@ export const markResolved = async (project, state, id, version, signal) => {
         const index = await indexForWriting(project, parent);
         /* A second envelope, its own nonce, its own role: it is written later,
            by somebody else. Melting it into the note's envelope would force
-           re-encrypting a remark nobody is allowed to rewrite. */
+           re-encrypting a note nobody is allowed to rewrite. */
         fields.resolution_payload = await seal(
             project.keys.encryptionKey, project.id, index, 'resolution',
             { by: project.author, version: clean });
@@ -498,27 +498,27 @@ export const markResolved = async (project, state, id, version, signal) => {
    characters is a title; past that it is a summary, and a summary in a list
    column is a paragraph nobody reads. Cutting at seventy would ship a title
    ending mid-word, which is worse than none: the reader cannot tell whether
-   the remark is about what they can see or about the part that was removed.
+   the note is about what they can see or about the part that was removed.
    The number is FORMAT.md section 3.5 bis and the server's own limit; they
    have to agree, and this is the one that produces the message. */
 export const TITLE_MAX = 70;
 
 /**
- * Writes what a remark is ABOUT, in one line.
+ * Writes what a note is ABOUT, in one line.
  *
- * WHY IT EXISTS. The only name a remark had was its excerpt -- the text of the
+ * WHY IT EXISTS. The only name a note had was its excerpt -- the text of the
  * element it was left on -- which says WHERE it sits and never what is wrong
  * with it, and which on a page rewritten since is a photograph of something
  * that no longer exists. Measured on this project's own install page: eleven
  * rows out of twelve were headed by an excerpt of an element that no longer
  * exists.
  *
- * WHO WRITES IT. Whoever answers the remark, at the moment they answer it,
+ * WHO WRITES IT. Whoever answers the note, at the moment they answer it,
  * because that is the only moment anybody knows what it says. `reply` takes a
  * title for that reason: one call, one turn, no second chore to forget.
  *
  * REPLACEABLE, and an empty one takes it off. A title describes a thing, it is
- * not the thing -- unlike the remark, which is written once and rewritten by
+ * not the thing -- unlike the note, which is written once and rewritten by
  * nobody. The action on the server can reach this field and no other.
  */
 export const setTitle = async (project, state, id, text, signal) => {

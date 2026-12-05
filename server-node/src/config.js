@@ -134,7 +134,7 @@ export function projectFor(config, id) {
     }
     if (config.openRegistration) {
         // Encrypted, always, and origins null ("any"): a public relay that
-        // stored plaintext would hand its operator every path, name and remark.
+        // stored plaintext would hand its operator every path, name and note.
         return { origins: null, mode: 'encrypted' };
     }
     return null;

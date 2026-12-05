@@ -66,13 +66,13 @@ ns.defaultLabels = {
     /* -- The button, the tool's only trace when it is at rest ---------- */
     'button.open': 'Annotate this page',
     'button.close': 'Done',
-    'button.help': 'Write and read the remarks on this page',
+    'button.help': 'Write and read the notes on this page',
     'button.notes_zero': '',
     'button.notes_one': '1 note',
     'button.notes_n': '{n} notes',
     /* TWO NUMBERS, BECAUSE ONE OF THEM WAS THE WRONG ONE. The count said how
        many notes the page carries, which on a page reviewed for a month is a
-       number nobody acts on -- and it kept growing as remarks were fixed. What
+       number nobody acts on -- and it kept growing as notes were fixed. What
        somebody opening the panel wants to know is how much is still in front
        of them. The total stays beside it: it is the difference between "two
        left" and "two, and nobody has looked yet". */
@@ -87,40 +87,40 @@ ns.defaultLabels = {
        statement and be pressed by nobody. */
     'panel.move_left': 'Move left',
     'panel.move_right': 'Move right',
-    'panel.instructions': 'Click an element of the page to write a remark about it.',
+    'panel.instructions': 'Click an element of the page to write a note about it.',
     /* SAID ONLY WHERE IT IS TRUE. Everywhere else this tool deletes nothing,
        and a line promising that on every server would be noise; here it is the
-       one fact somebody about to write a remark has a right to know, because
-       their remark has a date on it. */
+       one fact somebody about to write a note has a right to know, because
+       their note has a date on it. */
     'panel.keeps':
         'This server keeps a thread for {n} days after its last message, then '
         + 'removes it. Nobody chooses which.',
     'panel.escape': 'Press Escape to stop.',
-    /* -- The zone the site opened to remarks (data-zone) -----------------
+    /* -- The zone the site opened to notes (data-zone) -----------------
        Said where the reviewer acts: the instruction names the frames, and a
        click outside them says why nothing opened. Two refusals, because they
        are not the same news -- one sends the reader to a frame on screen, the
        other has no frame to send them to, and saying "the outlined areas"
        over a page with none would be a sentence nobody can obey. */
     'panel.instructions_zone':
-        'Click an element inside the outlined areas to write a remark about it.',
-    'zone.outside': 'Remarks go in the outlined areas of this page.',
-    'zone.none': 'No part of this page is open to remarks.',
+        'Click an element inside the outlined areas to write a note about it.',
+    'zone.outside': 'Notes go in the outlined areas of this page.',
+    'zone.none': 'No part of this page is open to notes.',
     'panel.empty': 'Nobody has written a note on this page yet.',
     'panel.section_page': 'On this page',
     /* -- The list, and what opens from it --------------------------------
-       THE PANEL IS A LIST NOW, AND A REMARK IS A WINDOW. Full cards down a
+       THE PANEL IS A LIST NOW, AND A NOTE IS A WINDOW. Full cards down a
        350px band meant three of them filled it and the fourth was below the
-       fold; what a reviewer wants from that column is which remarks exist and
+       fold; what a reviewer wants from that column is which notes exist and
        where they point, and then one of them at a time.
 
-       The row says what the remark is ABOUT, because that is how somebody
+       The row says what the note is ABOUT, because that is how somebody
        finds the one they mean -- not by its author and not by its date. */
-    'list.open': 'Open this remark',
+    'list.open': 'Open this note',
     'list.state_open': 'Still to fix',
     'list.state_pending': 'Resolved, waiting to be deployed',
     'list.state_done': 'Resolved and online',
-    'list.untitled': 'A remark',
+    'list.untitled': 'A note',
     /* -- What the whole project holds ------------------------------------
        ONE ROW, ALWAYS, UNDER THE HEADER. A count is a glance, not a section:
        it was a fold behind a fourth link in a 350px header, and both that link
@@ -185,7 +185,7 @@ ns.defaultLabels = {
     /* -- Notes whose element cannot be found any more ------------------- */
     'orphans.title': 'Notes whose element has changed',
     'orphans.help':
-        'These remarks were about an element that no longer exists in the same '
+        'These notes were about an element that no longer exists in the same '
         + 'form. They are kept as they are.',
 
     /* -- A note -------------------------------------------------------- */
@@ -196,43 +196,43 @@ ns.defaultLabels = {
        cases, and they are not the same news: one the reader can undo in a
        click, the other nobody can. */
     'list.not_shown':
-        'The page did not move: what this remark is about is on it, but hidden '
+        'The page did not move: what this note is about is on it, but hidden '
         + 'by a setting further up.',
     'list.not_here':
-        'The page did not move: what this remark is about is not on it any '
-        + 'more. The remark is kept as it was written.',
+        'The page did not move: what this note is about is not on it any '
+        + 'more. The note is kept as it was written.',
     'note.show': 'Show on the page',
     'note.reply': 'Reply',
     'note.reply_placeholder': 'Your reply',
     'note.reply_send': 'Send the reply',
     'note.cancel': 'Cancel',
     'note.mark_resolved': 'Mark resolved',
-    'note.reopen': 'Reopen this remark',
+    'note.reopen': 'Reopen this note',
 
-    /* -- Marking a remark resolved, and taking that mark back ----------- */
+    /* -- Marking a note resolved, and taking that mark back ----------- */
     'resolution.help':
-        'The remark moves to the history once the fix is online. It is never '
+        'The note moves to the history once the fix is online. It is never '
         + 'deleted: it can be reopened.',
     'resolution.confirm': 'It is fixed',
     'reopening.help':
-        'The remark comes back into the list, with its replies. Do this if the '
+        'The note comes back into the list, with its replies. Do this if the '
         + 'fix turns out to be incomplete.',
     'reopening.confirm': 'Reopen',
 
     /* -- The form ------------------------------------------------------ */
-    'form.title': 'Your remark',
+    'form.title': 'Your note',
     'form.about': 'About: {excerpt}',
     'form.about_no_text': 'About the element you have just pointed at',
     'form.name': 'Your name',
-    'form.name_help': 'It will appear next to your remarks, and be remembered for next time.',
+    'form.name_help': 'It will appear next to your notes, and be remembered for next time.',
     'form.name_placeholder': 'First name, or first and last name',
     'form.text_placeholder': 'What you noticed',
     'form.send': 'Send',
     'form.sending': 'Sending...',
     'form.cancel': 'Cancel',
     'form.name_missing': 'Give your name before sending.',
-    'form.text_missing': 'Write your remark before sending.',
-    'form.too_long': 'Your remark is {n} characters long; the limit is {max}.',
+    'form.text_missing': 'Write your note before sending.',
+    'form.too_long': 'Your note is {n} characters long; the limit is {max}.',
     'form.remaining': '{n} characters left',
 
     /* -- The reviewer's name ------------------------------------------- */
@@ -240,7 +240,7 @@ ns.defaultLabels = {
     'author.change': 'Change',
     'history.show': 'See the history ({n} resolved)',
     'history.hide': 'Hide the history',
-    'history.help': 'Remarks that are resolved, and whose fix is online. '
+    'history.help': 'Notes that are resolved, and whose fix is online. '
         + 'They stay here: a correction believed done can turn out to be incomplete.',
     'note.resolved': 'Resolved on {date} by {by}',
     'note.resolved_pending': 'Resolved, waiting to be deployed',
@@ -253,9 +253,9 @@ ns.defaultLabels = {
         + 'production included: the index is the path alone.',
 
     /* -- Failures. They are shown, they are never kept quiet ----------- */
-    'error.title': 'Your remark has NOT been saved',
+    'error.title': 'Your note has NOT been saved',
     'error.title_read': 'The notes could not be read back',
-    'error.title_resolution': 'The state of the remark has NOT been changed',
+    'error.title_resolution': 'The state of the note has NOT been changed',
     'error.network':
         'The server did not answer. Your text is kept above: try again in a '
         + 'moment.',
@@ -276,7 +276,7 @@ ns.defaultLabels = {
         + 'it is a firewall rule to adjust, not a broken tool.',
     'error.refused_size':
         'The server refused the request because it is too long (code {code}). '
-        + 'Your text is kept above: shorten it, or split it into two remarks.',
+        + 'Your text is kept above: shorten it, or split it into two notes.',
     'error.refused_rate':
         'The server refused the request because it received too many in too '
         + 'little time (code {code}). Your text is kept above: wait a minute '
@@ -404,7 +404,7 @@ ns.defaultLabels = {
        other two make. */
     'mode.plain_detail':
         'Not encrypted: this site chose plain mode, so the server stores these '
-        + 'remarks as they are written and whoever administers it can read them.',
+        + 'notes as they are written and whoever administers it can read them.',
 
     /* -- A newer client exists, and this copy is not going to fetch it -
        Shown ONLY when the file is served by the site itself: a copy served
@@ -425,7 +425,7 @@ ns.defaultLabels = {
     'format.server_newer':
         'This server speaks annotepage format {server}; this client speaks '
         + 'format {ours}. Writing is refused from this page while that is '
-        + 'true: a remark sealed at format {ours} would be stored in an '
+        + 'true: a note sealed at format {ours} would be stored in an '
         + 'envelope this server cannot read back, and nothing is ever deleted '
         + 'in this tool. The notes are still shown, and what cannot be read is '
         + 'counted below. To fix it, update the annotepage client file this '
@@ -434,16 +434,16 @@ ns.defaultLabels = {
     'format.server_older':
         'This server speaks annotepage format {server}; this client speaks '
         + 'format {ours}. Nothing is blocked: notes of format {server} are '
-        + 'read here, and remarks can still be written. It is the SERVER that '
+        + 'read here, and notes can still be written. It is the SERVER that '
         + 'is behind -- tell whoever looks after it to update it to format '
         + '{ours}.',
     'format.write_refused':
         'Nothing was sent, and nothing was lost: your text is kept above. '
         + 'This server speaks annotepage format {server}, this client speaks '
-        + 'format {ours}, so a remark written from here would be stored in an '
+        + 'format {ours}, so a note written from here would be stored in an '
         + 'envelope the server cannot read back -- and nothing is ever deleted '
         + 'in this tool. The annotepage client file loaded by this page has to '
-        + 'be updated to format {server} first. Until then, write the remark '
+        + 'be updated to format {server} first. Until then, write the note '
         + 'somewhere else: it will not arrive from this page.',
 
     /* -- A tag that cannot be used as it stands ------------------------
@@ -480,7 +480,7 @@ ns.defaultLabels = {
     'tag.config_no_server':
         'The annotepage configuration on this page (window.annotepageConfig) '
         + 'names no server address, and there is no tag to deduce one from. '
-        + 'Nothing was sent: an address guessed wrong would send the remarks '
+        + 'Nothing was sent: an address guessed wrong would send the notes '
         + 'nowhere at all. Add server: "https://.../api.php" to it.',
     'tag.config_setting':
         'The annotepage configuration on this page (window.annotepageConfig) '
@@ -503,7 +503,7 @@ ns.defaultLabels = {
         + 'page path. It is written like the path of an address -- '
         + '/reviews/budget.html -- with a single leading slash, no space, no '
         + '".." and 300 characters at most. Nothing was sent and nothing was '
-        + 'decrypted: a page named wrongly is a page whose remarks nobody '
+        + 'decrypted: a page named wrongly is a page whose notes nobody '
         + 'else would find.',
     'tag.page_outside_path':
         'This document declares which page it is (data-page) and a path '
@@ -541,7 +541,7 @@ ns.defaultLabels = {
         + 'data-server to the tag.',
     'setup.plain_mode':
         'This project is declared in PLAIN mode: the server will read the '
-        + 'remarks, the names and the paths. That mode is only acceptable if '
+        + 'notes, the names and the paths. That mode is only acceptable if '
         + 'the server is the site itself, behind the same access restriction. A '
         + 'relay will refuse it.',
 

@@ -24,13 +24,13 @@
  * theoretical: each one, ignored, gives a half-read export with nothing to
  * signal it.
  *
- *  1. AN EMPTY LINE DOES NOT ALWAYS SEPARATE TWO NOTES. A remark can contain
+ *  1. AN EMPTY LINE DOES NOT ALWAYS SEPARATE TWO NOTES. A note can contain
  *     an empty paragraph, and the writer then leaves a line that is REALLY
  *     empty, with no four spaces (trailing spaces are the first thing a
  *     fetching tool strips). An empty line is therefore held PENDING: it joins
  *     the text if a text line follows, it separates if a structure line does.
  *
- *  2. A TEXT CAN BE INDENTED MORE THAN ITS MARGIN. A remark that quotes code
+ *  2. A TEXT CAN BE INDENTED MORE THAN ITS MARGIN. A note that quotes code
  *     begins with spaces, and the writer keeps them. In a text block of margin
  *     M, any line of at least M spaces is text; only a line of FEWER than M
  *     spaces closes it. It is unambiguous because the two structure margins, 0
@@ -53,7 +53,7 @@ const HEADER_KEYS = ['tool', 'format', 'version', 'project', 'encryption',
 
 /* The footer of the export. These two keys are NEVER note fields, even when
    they follow a note: without that exception, the count of skipped lines
-   would end up filed under the last remark of the list. */
+   would end up filed under the last note of the list. */
 const FOOTER_KEYS = ['skipped', 'skipped-reason'];
 
 const COMMON_KEYS = ['mode', 'author', 'date', 'version', 'environment',
@@ -310,7 +310,7 @@ const block = (note, margin, isReply) => {
         out += keyLine('', 'element', note.selector);
         out += keyLine('', 'excerpt', note.excerpt);
         /* Under the excerpt, because it answers what the excerpt cannot: the
-           excerpt is the text of the element and says WHERE the remark is; the
+           excerpt is the text of the element and says WHERE the note is; the
            title says what is wrong with it. Absent when nobody has written one,
            which is what `open --untitled` looks for. */
         out += keyLine('', 'title', note.title);
@@ -365,9 +365,9 @@ export const writeExport = (header, notes, footer) => {
     out += 'export ' + isoDate() + '\n';
     /* TWO COUNTS, BECAUSE ONE OF THEM IS READ AS AN ANSWER IT DOES NOT GIVE.
        `notes` counts entries, replies included -- a thread with two replies
-       prints `notes 3`, and whoever asked "how many remarks" reads three.
+       prints `notes 3`, and whoever asked "how many notes" reads three.
        Measured: of seven assistants handed a site to review, one nearly
-       reported three open remarks where there was one, and caught it only by
+       reported three open notes where there was one, and caught it only by
        recounting the export by hand.
        `notes` is not changed: FORMAT.md 5.2 adds header lines and never alters
        one, and a format 1 reader counts on it. So the missing number is added

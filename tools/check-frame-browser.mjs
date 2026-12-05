@@ -8,7 +8,7 @@
    They speak only over postMessage (55-bridge).
 
    Proves: the handshake; entering mode draws the markers IN the iframe while the
-   panel stays in the host; a pick in the iframe opens the new-remark form in the
+   panel stays in the host; a pick in the iframe opens the new-note form in the
    HOST panel; sending posts a note anchored by what the hands reported; an orphan
    (a note whose element is not in the iframe) lands in the host panel's orphan
    section; tapping a marker in the iframe opens that note's window in the host.
@@ -246,11 +246,11 @@ const run = async () => {
         await headShadow(page, 'var f=root.querySelector(".ap-form.ap-open"),p=root.querySelector(".ap-panel"); if(!f||!p)return false; var fr=f.getBoundingClientRect(),pr=p.getBoundingClientRect(); return f.offsetWidth>0 && Math.abs(fr.width-pr.width)<=2;'),
         true);
 
-    await headShadow(page, 'root.querySelector(".ap-form .ap-area").value = "A remark from across the frame.";');
+    await headShadow(page, 'root.querySelector(".ap-form .ap-area").value = "A note from across the frame.";');
     await headShadow(page, 'root.querySelector(".ap-form .ap-primary").click();');
     await page.waitForFunction('window.__changes.length >= 1', { timeout: 5000 });
     const added = await page.evaluate('window.__changes[0]');
-    check('onChange fired type "added" for the cross-frame remark', added.type, 'added');
+    check('onChange fired type "added" for the cross-frame note', added.type, 'added');
     const addPost = posts.find((p) => p.action === 'add');
     check('the add POST carries the anchor the hands computed (h1)',
         addPost ? addPost.params.get('selector') : '(no add)', 'h1:nth-of-type(1)');

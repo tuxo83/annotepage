@@ -367,7 +367,7 @@ await check('export: writing then reading back gives the same notes', () => {
 });
 
 await check('export: one note cannot manufacture another', () => {
-    /* The case that motivated the rule. A remark that contains, itself, what
+    /* The case that motivated the rule. A note that contains, itself, what
        looks like a structure line — including behind a U+2028, which many
        readers count as an end of line and which is NOT a control character. */
     const trap = 'Look at this:\n\nnote 999\npage /forbidden\nauthor Fake\ntext\n'
@@ -856,7 +856,7 @@ await check('format: the announced number is read, and doubt reads as zero', () 
 await check('format: a newer server is a FLAT refusal on every write', async () => {
     const state = stateOf(exportWithFormat(3));
     const writes = [
-        ['reply', () => reply(WRITING_PROJECT, state, 4, 'a remark')],
+        ['reply', () => reply(WRITING_PROJECT, state, 4, 'a note')],
         ['mark resolved', () => markResolved(WRITING_PROJECT, state, 4, '1.5.0')],
         ['reopen', () => reopen(WRITING_PROJECT, state, 4)],
     ];
@@ -875,7 +875,7 @@ await check('format: an older server, and an equal one, are not refused', async 
     for (const announced of [1, FORMAT]) {
         const state = stateOf(exportWithFormat(announced));
         const { calls, thrown } = await watchingFetch(
-            () => reply(WRITING_PROJECT, state, 4, 'a remark'));
+            () => reply(WRITING_PROJECT, state, 4, 'a note'));
         equal(thrown, null, 'format ' + announced + ': no refusal');
         equal(calls.length, 1, 'format ' + announced + ': the write went out');
         equal(calls[0].method, 'POST', 'format ' + announced + ': as a POST');
@@ -888,7 +888,7 @@ await check('format: a server that announces nothing is not refused', async () =
        that predates the field. */
     const state = stateOf(SERVER_EXPORT.replace('format 2\n', ''));
     const { calls, thrown } = await watchingFetch(
-        () => reply(WRITING_PROJECT, state, 4, 'a remark'));
+        () => reply(WRITING_PROJECT, state, 4, 'a note'));
     equal(thrown, null, 'no refusal on an absent number');
     equal(calls.length, 1, 'the write went out');
 });
@@ -901,7 +901,7 @@ await check('format: a setting of this configuration is named before a server', 
     const state = stateOf(exportWithFormat(3));
     const readOnly = await watchingFetch(
         () => reply(Object.assign({}, WRITING_PROJECT, { read_only: true }),
-                    state, 4, 'a remark'));
+                    state, 4, 'a note'));
     truthy(String(readOnly.thrown.message).includes('read-only'),
         'the setting is what is named');
     truthy(!String(readOnly.thrown.message).includes('format 3'),
@@ -910,7 +910,7 @@ await check('format: a setting of this configuration is named before a server', 
 
     const anonymous = await watchingFetch(
         () => reply(Object.assign({}, WRITING_PROJECT, { author: '' }),
-                    state, 4, 'a remark'));
+                    state, 4, 'a note'));
     truthy(String(anonymous.thrown.message).includes('author'),
         'a missing author is named before the server too');
 });

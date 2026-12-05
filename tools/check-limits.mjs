@@ -280,7 +280,7 @@ if (tooMany) {
    Nine of these lengths are the width of a MySQL column the day the table is
    created. While they were configuration, raising one afterwards changed what
    the server ACCEPTED and not what the column could HOLD: measured on MySQL 8
-   in strict mode, a plain-mode remark with a 500-character excerpt passed
+   in strict mode, a plain-mode note with a 500-character excerpt passed
    every check and died at the insert -- HTTP 500, "your notes may not have
    been saved", the text gone, the reason in the PHP log only. They are
    constants now. This proves the two halves of that: the bound still refuses,
@@ -326,7 +326,7 @@ if (tooMany) {
             project: 'AAAAAAAAAAAAAAAAAAAAAA', index: 'BBBBBBBBBBBBBBBBBBBBBB',
             mode: 'plain', page: '/x.html', selector: 'main > p',
             excerpt: 'e'.repeat(excerptLength), author: 'somebody',
-            text: 'the remark itself',
+            text: 'the note itself',
         });
         const r = await fetch('http://127.0.0.1:' + port2 + '/api.php?action=add', {
             method: 'POST', headers: head, body: body.toString(), redirect: 'manual',

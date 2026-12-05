@@ -20,7 +20,7 @@ attached, which is the part worth keeping.
 - **Screenshots on a note.** Undecided, and the objections are the point: a
   note weighs a few hundred bytes and a screenshot a thousand times more; it
   would have to be encrypted too, so no relay could ever build a thumbnail;
-  and a capture of a staging page can hold real customer data where the remark
+  and a capture of a staging page can hold real customer data where the note
   almost never does. A capture of the element's DOM and computed styles weighs
   a thousandth as much, can be reread and compared, and may be enough.
 - **Notifications.** Nobody is told a note has arrived. Closing that loop
@@ -62,7 +62,7 @@ attached, which is the part worth keeping.
   simply, and being easy to hand to an assistant &mdash; and every structural
   question this opens is a question a site owner would have to answer. Where do
   the notes live: `wp_options`, a table of ours, a file? Whoever restores last
-  week's database restores last week's notes, and the remarks written since are
+  week's database restores last week's notes, and the notes written since are
   gone, silently, which is the one thing this tool promises never to do. The
   bounds the relay applies &mdash; rate limits, body caps, the domain lock
   &mdash; are a server's job, and inside WordPress they would be enforced after
@@ -100,10 +100,10 @@ attached, which is the part worth keeping.
 - **Wildcards in the origin list.** `origins` is a list and a project may
   declare as many as it likes; a pattern is refused because a pattern is read
   wrongly by whoever writes it, and the refusal is the only place it shows.
-- **Accounts, logins, moderation.** None of the three, ever. A remark one can
-  erase is a remark one can no longer contradict.
+- **Accounts, logins, moderation.** None of the three, ever. A note one can
+  erase is a note one can no longer contradict.
 - **Deleting a note.** Resolved goes to the history and stays. Nobody can
-  point at a remark and make it go. The one exception is age — every
+  point at a note and make it go. The one exception is age — every
   installation the installer creates keeps a thread ninety days after its last
   message — and a server where that is set says so in its diagnostic, in every
   export, and in the panel on the annotated pages, which also counts what has

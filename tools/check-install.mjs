@@ -391,8 +391,8 @@ check('the last screen does not hand over the update line',
     own.done.includes('internal/update.php'));
 check('the last screen does not say the update line also sweeps',
     own.done.includes('--only-maintenance'));
-check('the last screen does not say how long a remark is kept',
-    own.done.includes('How long a remark is kept'));
+check('the last screen does not say how long a note is kept',
+    own.done.includes('How long a note is kept'));
 
 /* AND IT REFUSES THE SECOND TIME. An installer that rewrote a live
    configuration because somebody reloaded a page would be a way to lose a
@@ -470,7 +470,7 @@ if (relay.config) {
         ['Origin required', "'require_origin_on_writes' => true"],
         ['open registration', "'open_registration' => true"],
         /* Counted in ROWS: a discussed thread is three, so a real project of
-           122 remarks already holds about 370, and a simulated team of six
+           122 notes already holds about 370, and a simulated team of six
            over three months writes 3600. 500, then 2000, both stopped a
            working team mid-campaign -- and past the cap nobody can reply. */
         ['a cap per project', "'max_notes_per_project' => 6000"],

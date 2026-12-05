@@ -97,7 +97,7 @@ test('the body cap refuses an oversized body before reading it', async () => {
     const api = server({ maxBodyBytes: 20 });
     const res = await req(api, { method: 'POST', query: 'action=add',
         fields: { project: PROJECT, mode: 'plain', index: IDX, page: '/p', author: 'A',
-            text: 'a remark far longer than twenty bytes' } });
+            text: 'a note far longer than twenty bytes' } });
     assert.equal(res.status, 413);
 });
 

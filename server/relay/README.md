@@ -143,10 +143,10 @@ can serve. Past it a write is refused and nothing is erased -- which also
 means the team whose id leaked cannot write either, until you raise it.
 
 It counts ROWS, and a discussed thread is three of them. Measured on a
-simulated project: six reviewers over three months write 1200 remarks, which
+simulated project: six reviewers over three months write 1200 notes, which
 is 3600 rows, so the 2000 this file used to set stopped them in week two --
 and the project did not slow down, it went mute. It is 6000 now, about 2000
-remarks, 6.5 MB of storage and a 4.7 MB export. Whoever raises it should know
+notes, 6.5 MB of storage and a 4.7 MB export. Whoever raises it should know
 what they are buying: about 1.1 KB per row on disk, 0.8 KB per row in an
 export, and 1.15 KB per row in the answer a page load already asks for.
 
@@ -158,7 +158,7 @@ fifty, and the counters clean themselves the same way. Nothing to add to cron.
 Say it where they can read it, because they cannot verify it:
 
 - their notes are encrypted in their browser and this server cannot read a
-  path, a name or a remark;
+  path, a name or a note;
 - it keeps threads for 90 days, then they go. Nobody chooses which;
 - there is no origin lock on an undeclared project, so whoever reads the source
   of an annotated page finds the project id and could write into it. What they

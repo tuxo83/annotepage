@@ -311,8 +311,8 @@ const zonePage = (zone) => `<!doctype html><html lang="en"><head><meta charset="
 nav a{margin-right:14px} article{margin:28px;padding:8px 20px;max-width:620px} h2{margin:.4em 0}</style>
 <script src="/annotepage.js" data-server="${API}" data-key="${KEY}" data-zone="${zone}" defer></script></head><body>
 <header><nav><a href="/elsewhere" id="head-link">Home</a> <a href="/elsewhere">About</a></nav><p id="head-text">Header text of the zone page</p></header>
-<article><h2 id="art-title">Article title of the zone page</h2><p id="art-text">Article text of the zone page, where remarks are welcome.</p>
-<p>A second paragraph of the article, also open to remarks.</p></article>
+<article><h2 id="art-title">Article title of the zone page</h2><p id="art-text">Article text of the zone page, where notes are welcome.</p>
+<p>A second paragraph of the article, also open to notes.</p></article>
 <footer><p id="foot-text">${FOOTER_TEXT}</p></footer></body></html>`;
 const zoneSpaPage = () => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>zone spa</title>
 <script src="/annotepage.js" data-server="${API}" data-key="${KEY}" data-zone=".late" defer></script></head><body>
@@ -641,8 +641,8 @@ const untilZone = async (page, ok, ms = 4000) => {
     while (Date.now() - t0 < ms) { last = await zoneState(page); if (last && ok(last)) return last; await sleep(100); }
     return last;
 };
-const OUTSIDE = 'Remarks go in the outlined areas of this page.';
-const NONE = 'No part of this page is open to remarks.';
+const OUTSIDE = 'Notes go in the outlined areas of this page.';
+const NONE = 'No part of this page is open to notes.';
 
 {
     const { page, errors } = await openPage(false);
@@ -773,7 +773,7 @@ for (const [path, pattern, label] of [['/zone/none', /matches nothing on this pa
         return 'sent';
     });
     s = await until(a.page, (x) => x.rows.split(' | ').length === 2);
-    record('sent file, first copy: a remark written from it is accepted and listed', { sent, s },
+    record('sent file, first copy: a note written from it is accepted and listed', { sent, s },
         sent === 'sent' && s.rows.split(' | ').length === 2);
     const bothRows = s.rows.split(' | ').sort().join(' | ');
 

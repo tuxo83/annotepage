@@ -1,8 +1,8 @@
 /* mcp-tools.mjs — WHAT THE ASSISTANT CAN DO, AND HOW WE TELL IT SO.
  *
  * THIS IS THE POINT OF THE WHOLE PROJECT. The human half — click an element,
- * leave a remark on it — exists elsewhere. What does not exist elsewhere is
- * the AI as a full participant in the review loop: it reads the remarks where
+ * leave a note on it — exists elsewhere. What does not exist elsewhere is
+ * the AI as a full participant in the review loop: it reads the notes where
  * they are, it fixes, it replies in the thread, and it stamps the version the
  * fix ships in.
  *
@@ -131,10 +131,10 @@ const CARRIES_ITS_OWN_PROJECT =
    It is written at the reviewer, not at the model: what they will read is a
    line in a narrow column, beside the page it is about. */
 const TITLE_ARG_TEXT =
-    'WHAT THE REMARK IS ABOUT, in one line, at most 70 characters. Pass it '
-    + 'whenever the note has no title yet: you have just read the remark closely '
+    'WHAT THE NOTE IS ABOUT, in one line, at most 70 characters. Pass it '
+    + 'whenever the note has no title yet: you have just read the note closely '
     + 'enough to answer it, and that is the only moment anybody knows what it '
-    + 'says. Without one, the reviewer\'s panel names the remark by the text of '
+    + 'says. Without one, the reviewer\'s panel names the note by the text of '
     + 'the element it sits on — which says where it is and never what is wrong, '
     + 'and which on a page rewritten since describes something that no longer '
     + 'exists.\n\n'
@@ -181,7 +181,7 @@ export const buildTools = (configuration) => {
             name: 'annotepage_open_notes',
             title: 'Open notes',
             description:
-                'The review remarks THAT ARE STILL TO BE FIXED, with their reply '
+                'The review notes THAT ARE STILL TO BE FIXED, with their reply '
                 + 'threads. This is the starting point: an open note points at a '
                 + 'precise element of a precise page and says what is wrong.\n\n'
                 + 'The result is plain text, one piece of information per line, the '
@@ -245,7 +245,7 @@ export const buildTools = (configuration) => {
                 'One note and its complete thread, resolved or not. It carries the '
                 + 'path of the page, the CSS selector of the element aimed at (key '
                 + '"element") and the visible text of that element at the time of the '
-                + 'remark (key "excerpt"): that is enough to find the element again '
+                + 'note (key "excerpt"): that is enough to find the element again '
                 + 'in the sources, even if the page has moved since.\n\n'
                 + 'Same grammar as the list of open notes.'
                 + CARRIES_ITS_OWN_PROJECT,
@@ -286,7 +286,7 @@ export const buildTools = (configuration) => {
                 'Writes a reply into the thread of a note. This is how an assistant '
                 + 'says what it understood, what it changed, or why it is changing '
                 + 'nothing.\n\n'
-                + 'AND ASK HERE, NEVER IN THE OPERATOR\'S TERMINAL. If a remark is '
+                + 'AND ASK HERE, NEVER IN THE OPERATOR\'S TERMINAL. If a note is '
                 + 'ambiguous, the person who can settle it is the one who wrote it, '
                 + 'and they are reading this thread -- not the console you are '
                 + 'running in. A question asked there is asked of somebody who was '
@@ -336,7 +336,7 @@ export const buildTools = (configuration) => {
                 let said = 'Reply written in the thread of note ' + id + ', signed "'
                     + project.author + '".\nIt can no longer be edited or deleted.\n';
                 /* AFTER the reply, and its failure does not take the reply
-                   down: the answer is what the person who wrote the remark is
+                   down: the answer is what the person who wrote the note is
                    waiting for, and a refused title must not cost them one. */
                 if (typeof args.title === 'string') {
                     try {
@@ -354,17 +354,17 @@ export const buildTools = (configuration) => {
             name: 'annotepage_title_note',
             title: 'Title a note',
             description:
-                'Writes what a remark is ABOUT, in one line, so that a human '
+                'Writes what a note is ABOUT, in one line, so that a human '
                 + 'scanning the panel can find it again. Use annotepage_reply\'s '
-                + '"title" argument instead whenever you are answering the remark '
+                + '"title" argument instead whenever you are answering the note '
                 + 'anyway: one call, one turn, nothing to remember afterwards. This '
-                + 'tool is for the other case -- going back over remarks written '
+                + 'tool is for the other case -- going back over notes written '
                 + 'before anybody titled them.\n\n'
                 + 'FINDING THEM: annotepage_open_notes returns a "title" line only '
                 + 'for the notes that have one. The ones without are the backlog, and '
                 + 'titling a batch of them is a normal thing to be asked for.\n\n'
                 + 'It is NOT a reply and nobody is told about it: it changes how a '
-                + 'remark is listed, never what was said. It does not resolve '
+                + 'note is listed, never what was said. It does not resolve '
                 + 'anything and it does not answer anything.'
                 + CARRIES_ITS_OWN_PROJECT,
             schema: {
@@ -451,7 +451,7 @@ export const buildTools = (configuration) => {
             title: 'Reopen a note',
             description:
                 'Cancels the "resolved" mark of a note, on the day the fix turns out '
-                + 'to be incomplete. The remark comes back under the reviewer\'s eyes '
+                + 'to be incomplete. The note comes back under the reviewer\'s eyes '
                 + 'WITH its reply thread: the note is not recreated, and what has been '
                 + 'said is not lost.\n\n'
                 + 'Reopening writes no name: we do not ask who signs in order to '

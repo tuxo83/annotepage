@@ -185,7 +185,7 @@ const buildUi = () => {
         layer.appendChild(markers);
     }
 
-    /* -- the panel and the new-remark form (head) -- */
+    /* -- the panel and the new-note form (head) -- */
     if (ROLE !== 'hands') {
         panel = create('aside', 'ap-panel');
         panel.setAttribute('role', 'complementary');
@@ -200,7 +200,7 @@ const buildUi = () => {
            fights the page's own scrolling. Being a button, it is reachable from
            the keyboard for free, which is why there is no shortcut for this:
            onKey is a capturing document listener and would fire while somebody
-           is typing their remark in the textarea.
+           is typing their note in the textarea.
 
            FLOATING ONLY. Docked (the `container` option), the panel fills the
            element the host handed over: there is no side for it to sit on, no
@@ -229,9 +229,9 @@ const buildUi = () => {
         /* HOW LONG THIS SERVER KEEPS A THREAD, AND ONLY WHERE IT KEEPS ONE FOR A
            WHILE. "Nothing is ever deleted" is what this tool promises and what it
            does everywhere except on a server whose operator set an age -- and
-           somebody about to write a remark is entitled to know their remark has a
+           somebody about to write a note is entitled to know their note has a
            date on it. It goes here, at the top of the panel, read once when the
-           panel opens: under the form it would be repeated at every remark, and
+           panel opens: under the form it would be repeated at every note, and
            behind a button it would be findable rather than said.
 
            The element is created and left EMPTY when nothing expires, so the
@@ -248,7 +248,7 @@ const buildUi = () => {
         layer.appendChild(panel);
 
         form = create('div', 'ap-form');
-        // In head/frame mode the new-remark form lives IN the panel (decision
+        // In head/frame mode the new-note form lives IN the panel (decision
         // A), where it can fill it; in full mode it floats over the page, as a
         // layer child. 'full' keeps the layer, so nothing moves.
         (ROLE === 'head' ? panel : layer).appendChild(form);
@@ -282,7 +282,7 @@ const buildUi = () => {
    missed by a listener attached too late; the handle is a property as well, so
    the page can either wait for the event or read `el.annotepage` when it likes.
 
-       const box = document.querySelector('#remarks');
+       const box = document.querySelector('#notes');
        const wire = () => myButton.onclick = () => box.annotepage.toggle();
        box.annotepage ? wire() : box.addEventListener('annotepage:ready', wire);
 

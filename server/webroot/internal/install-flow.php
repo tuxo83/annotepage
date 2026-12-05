@@ -468,7 +468,7 @@ function ap_i_environment($here, $outboundUrl)
     $lines[] = array('mbstring', extension_loaded('mbstring') ? 'present' : 'MISSING',
         extension_loaded('mbstring'),
         'Counts characters rather than bytes when the server applies its length '
-        . 'bounds. Without it an accented remark is measured wrong.');
+        . 'bounds. Without it an accented note is measured wrong.');
 
     $lines[] = array('json', extension_loaded('json') ? 'present' : 'MISSING',
         extension_loaded('json'),
@@ -1138,7 +1138,7 @@ function ap_i_questions()
                          does not carry. Found by looking at the screen, which
                          is the only way this kind of drift is ever found. */
                       'say'   => 'A relay: projects nobody declared may write, bounded '
-                                 . 'at 6000 rows each -- about 2000 remarks -- and 90 '
+                                 . 'at 6000 rows each -- about 2000 notes -- and 90 '
                                  . 'days.'),
             ),
         ),
@@ -1212,7 +1212,7 @@ function ap_i_questions()
  * principle that every setting must be visible -- and being visible is what
  * showed they were never settings: nine of them are written into the MySQL
  * table as VARCHAR(n) at CREATE, so raising one afterwards changes what the
- * server accepts and not what the column holds, and a plain-mode remark then
+ * server accepts and not what the column holds, and a plain-mode note then
  * dies at the insert with a 500 and the reviewer's text gone. They are
  * constants at the bottom of internal/config.php now, with the measurement.
  * What is metered here is VOLUME -- how many notes, how many requests, how
@@ -1300,15 +1300,15 @@ function ap_i_settings()
                                'anyone'   => '300'),
             'say'   => 'All of that project\'s writers together. It is the anti-abuse '
                        . 'ceiling, not the working budget.'),
-        array('key' => 'rate_exports_per_ip', 'hint' => 'An assistant spends about three per remark.', 'group' => 'rate', 'kind' => 'int', 'unit' => 'exports',
+        array('key' => 'rate_exports_per_ip', 'hint' => 'An assistant spends about three per note.', 'group' => 'rate', 'kind' => 'int', 'unit' => 'exports',
             'label' => 'Exports per address, per window',
             'decided' => array('one-site' => '0, which is off -- the only reader of an '
                                              . 'export here is your own assistant',
                                'anyone'   => '90'),
             'say'   => 'An export is how an assistant READS: its whole loop -- read, '
-                       . 'reply, resolve -- costs about three per remark, so 90 per '
-                       . 'window is thirty remarks. Measured: at 20 an assistant met '
-                       . 'the refusal in the middle of its seventh remark, on day one.'),
+                       . 'reply, resolve -- costs about three per note, so 90 per '
+                       . 'window is thirty notes. Measured: at 20 an assistant met '
+                       . 'the refusal in the middle of its seventh note, on day one.'),
         array('key' => 'rate_reads_per_ip', 'hint' => '0 costs nothing: the counter is never touched.', 'group' => 'rate', 'kind' => 'int', 'unit' => 'page loads',
             'label' => 'Page loads per address, per window',
             'say'   => 'OFF, and 0 means the counter is never touched: a page load then '
@@ -1322,18 +1322,18 @@ function ap_i_settings()
         /* NOT `request body`, WHICH IS THE PROTOCOL'S WORD AND NOT THE
            OPERATOR'S: the person setting this wants to know how big a thing
            somebody may send, and half of them do not know what a body is. */
-        array('key' => 'max_body_bytes', 'hint' => 'One call, in bytes. A long remark uses 5% of it.', 'group' => 'rate', 'kind' => 'int', 'unit' => 'bytes',
+        array('key' => 'max_body_bytes', 'hint' => 'One call, in bytes. A long note uses 5% of it.', 'group' => 'rate', 'kind' => 'int', 'unit' => 'bytes',
             'label' => 'Biggest thing a browser may send at once',
-            'say'   => 'The size of ONE call -- a remark, a reply, a resolution, with '
+            'say'   => 'The size of ONE call -- a note, a reply, a resolution, with '
                        . 'the envelope round it. Read before anything is parsed; over '
                        . 'it, a 413. Sized by the bounds of the format, not by what '
-                       . 'people write: the longest remark measured on a real project '
+                       . 'people write: the longest note measured on a real project '
                        . 'used 5% of it.'),
         array('key' => 'max_notes_per_project', 'hint' => 'Rows, replies included. 0 is no limit.', 'group' => 'rate', 'kind' => 'int', 'unit' => 'notes',
             'label' => 'Notes one project may hold',
             'decided' => array('one-site' => 'no limit', 'anyone' => '6000 rows, about '
-                                                         . '2000 remarks'),
-            'say'   => 'Counted in ROWS, not in remarks: a reply is a row of its own, '
+                                                         . '2000 notes'),
+            'say'   => 'Counted in ROWS, not in notes: a reply is a row of its own, '
                        . 'so a discussed note costs two or three rows. Past it a write is '
                        . 'refused with a 403 and NOTHING is erased -- but a reply is a '
                        . 'write, so the project goes silent until somebody raises this. '
@@ -1483,7 +1483,7 @@ function ap_i_setting_sections()
             'title' => 'What this server does, and what it tells the world',
             'hint'  => '',
             'say'   => 'None of these changes what is stored. They decide how long a '
-                       . 'remark is kept, what a stranger can read from the outside, '
+                       . 'note is kept, what a stranger can read from the outside, '
                        . 'and where a bare visit to this directory goes.',
         ),
         /* THE LIMITS, AND THEY ARE ONE SETTING WITH PARTS. Six numbered
@@ -1813,10 +1813,10 @@ function ap_i_screen_installed($installedRelay, $serverUrl, $here, $selfName,
        pressed the button is the person who has to know it. Said on the
        screen that reports what was done, not left to a comment inside a
        file and a line in a diagnostic nobody opens. */
-    $screen[] = array('h2', 'How long a remark is kept');
+    $screen[] = array('h2', 'How long a note is kept');
     $screen[] = array('p', 'Ninety days after a note&rsquo;s last reply &mdash; a review '
         . 'cycle with room to spare &mdash; and then the note and its replies go at '
-        . 'once, so a reply is never cut off its remark. Nobody chooses which: '
+        . 'once, so a reply is never cut off its note. Nobody chooses which: '
         . 'there is no moderation here and no takedown, which is the point of '
         . "saying age and only age.");
     $screen[] = array('p', 'It is <code>\'max_note_age_days\' => 90</code> in the configuration '
@@ -2560,11 +2560,11 @@ function ap_i_render_help($selfName, $long = false)
             . 'there is. Everything else this server reads is either answered by the '
             . 'three questions above or offered as an option above -- there is no key '
             . 'left that this command cannot set.') . "\n\n"
-        . ap_i_wrap('The length of each field is not a key at all: a remark, a name, a '
+        . ap_i_wrap('The length of each field is not a key at all: a note, a name, a '
             . 'selector, an envelope, and the ten others are constants at the bottom '
             . 'of internal/config.php. Nine of them are the width of a MySQL column '
             . 'the day the table is created, so a number changed afterwards would '
-            . 'make this server accept a remark its own table cannot hold -- '
+            . 'make this server accept a note its own table cannot hold -- '
             . 'measured, in strict mode: a 500, and the text lost. What is metered '
             . 'here is volume; the shape of one note is FORMAT.md\'s.') . "\n");
 
@@ -2984,7 +2984,7 @@ function ap_i_config_text(array $values)
         $text .= "    // No project here may keep its words readable. Plain mode is only\n";
         $text .= "    // ever acceptable where the notes sit behind the same door as the\n";
         $text .= "    // site they annotate; here it would hand this machine's operator\n";
-        $text .= "    // every path, every label and every remark of every site using it.\n";
+        $text .= "    // every path, every label and every note of every site using it.\n";
         $text .= "    'allow_plain_mode' => false,\n\n";
         $text .= "    // And a write must carry an Origin header. On this machine a write\n";
         $text .= "    // necessarily comes from another domain, and a browser always\n";
@@ -3005,7 +3005,7 @@ function ap_i_config_text(array $values)
         $text .= "    //\n";
         $text .= "    // Plain mode is refused here whatever a caller asks: a public relay\n";
         $text .= "    // storing plaintext would hand its operator every path, every label\n";
-        $text .= "    // and every remark of every site using it. That refusal is in the\n";
+        $text .= "    // and every note of every site using it. That refusal is in the\n";
         $text .= "    // code, not in this file.\n";
         $text .= "    'open_registration' => true,\n\n";
     } else {
@@ -3099,12 +3099,12 @@ function ap_i_config_text(array $values)
        removed.
 
        The whole thread goes, dated by its last message, so a live discussion
-       is never cut short and a reply is never orphaned from its remark. Nobody
+       is never cut short and a reply is never orphaned from its note. Nobody
        chooses which -- there is still no moderation and no takedown. The
        client says it in its panel and the export says it in its header,
        because "nothing is ever deleted" stops being true here. */
     $text .= "    // HOW LONG A NOTE IS KEPT, counted from its LAST reply: it goes at\n";
-    $text .= "    // once with its replies, so a reply is never cut off the remark it\n";
+    $text .= "    // once with its replies, so a reply is never cut off the note it\n";
     $text .= "    // answers. Ninety days is a review cycle with room to spare. Set it\n";
     $text .= "    // to 0 to keep everything for ever -- the client stops announcing an\n";
     $text .= "    // age, and this server stops removing anything.\n";
@@ -3184,7 +3184,7 @@ function ap_i_config_text(array $values)
     $unset('rate_writes_per_project',
         "    // 'rate_writes_per_project' => 300,   // per window, all writers together\n");
     $unset('rate_exports_per_ip',
-        "    // 'rate_exports_per_ip'     => 90,    // per window; three per remark\n");
+        "    // 'rate_exports_per_ip'     => 90,    // per window; three per note\n");
     if (!isset($chosen['rate_reads_per_ip'])) {
         $text .= "    //\n";
         $text .= "    // And `list`, the call every annotated page makes on load, counted\n";
@@ -3282,9 +3282,9 @@ function ap_i_config_text(array $values)
             $text .= "    // 500, then 2000, and both were measured too low: the cap\n";
             $text .= "    // counts ROWS, and a discussed note is three of them. A\n";
             $text .= "    // simulated team of six reviewers over three months writes\n";
-            $text .= "    // 1200 remarks -- 3600 rows -- so 2000 stopped them at week\n";
+            $text .= "    // 1200 notes -- 3600 rows -- so 2000 stopped them at week\n";
             $text .= "    // two, and past the cap nobody can even reply. 6000 rows is\n";
-            $text .= "    // about 2000 remarks: 6.5 MB of storage and a 4.7 MB export.\n";
+            $text .= "    // about 2000 notes: 6.5 MB of storage and a 4.7 MB export.\n";
             $text .= "    'max_notes_per_project' => 6000,\n\n";
         }
     } else {
@@ -3307,7 +3307,7 @@ function ap_i_config_text(array $values)
         }
         if (!isset($chosen['rate_exports_per_ip'])) {
             $text .= "    // OFF too. An export is how an assistant READS: its loop --\n";
-            $text .= "    // read, reply, resolve -- costs about three per remark, so this\n";
+            $text .= "    // read, reply, resolve -- costs about three per note, so this\n";
             $text .= "    // is the limit that would bite first, and it would bite the one\n";
             $text .= "    // consumer this tool has. It exists for a relay, where an\n";
             $text .= "    // export is bandwidth a stranger can ask for; here the notes\n";

@@ -15,7 +15,7 @@
  *              them.
  *   version    the version of this server.
  *   projects   how many projects it has ever carried.
- *   notes      how many remarks it has ever carried, the expired ones included.
+ *   notes      how many notes it has ever carried, the expired ones included.
  *   pages      how many pages those were on.
  *
  * WHAT DOES NOT, EVER: a domain name, a project id, a page path, a line of a
@@ -36,7 +36,7 @@
  * whatever name: no request is made of any kind, no identifier is drawn and
  * no table is made. The refusal is read before anything else is.
  *
- * AN INSTALLATION NOBODY HAS USED IS NOT COUNTED. With no remark ever written
+ * AN INSTALLATION NOBODY HAS USED IS NOT COUNTED. With no note ever written
  * there is nothing to report, nothing is sent and no identifier is drawn -- a
  * server stood up to try the installer is not a site somebody reviews.
  *

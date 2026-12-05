@@ -331,7 +331,7 @@ export const loadConfiguration = async (explicit) => {
             mode,
             keys,
             /* The name the assistant signs what it writes with. It is REQUIRED
-               as soon as writing is allowed: an unsigned remark in a thread
+               as soon as writing is allowed: an unsigned note in a thread
                where everybody signs casts doubt on the whole thread. */
             author: typeof raw.author === 'string' && raw.author.trim() !== ''
                 ? raw.author.trim() : '',

@@ -177,7 +177,7 @@
    component: the landing page's first chapter and how-to-use-it.html draw
    the SAME things -- a crop of somebody's page, the tool's floating button,
    the rectangle round the element being pointed at, the note form, the panel
-   of remarks, the crop of a command line. They were written once, on the
+   of notes, the crop of a command line. They were written once, on the
    landing page, and the second page was about to copy them. A copy of a
    drawing drifts exactly the way a copy of a colour does, and it drifts
    invisibly: two pages showing the same interface slightly differently is a
@@ -399,7 +399,7 @@
     animation: term-cursor 1.06s steps(1) infinite;
 }
 
-/* -- the panel of remarks, as the reviewer finds it ------------------------
+/* -- the panel of notes, as the reviewer finds it ------------------------
 
    In the page's own colours: this is a drawing, not a capture, so it follows
    the reader's theme like everything else around it. */
@@ -436,7 +436,7 @@
     font-size: calc(.64rem * var(--ui)); font-weight: 650;
 }
 .nt.reply { margin-left: calc(.7rem * var(--ui)); border-left: 2px solid var(--line-soft); }
-/* THE THREE STATES A REMARK HAS ON A CARD, and the colours are the client's,
+/* THE THREE STATES A NOTE HAS ON A CARD, and the colours are the client's,
    not a decoration.
 
    ANSWERED AND ONLINE takes the success ink, and it is the default here
@@ -444,12 +444,12 @@
    -- every frame in "How you use it" shows a thread that is finished.
 
    NOT YET ANSWERED takes no colour at all: the client draws a plain card, and
-   a green rule down the side of a remark nobody has looked at would be the
+   a green rule down the side of a note nobody has looked at would be the
    figure claiming something.
 
    RESOLVED BUT NOT DEPLOYED takes the WARNING ink, in the client (an amber
    mark, not the green one) and here. It is not a success yet: the defect the
-   remark is about is still on the reviewer's screen, and the whole reason the
+   note is about is still on the reviewer's screen, and the whole reason the
    tool distinguishes the two states is that she must not be told otherwise.
    --warn on --bg-warn is the pair this site already uses for a cost the reader
    has to know about. */
@@ -700,7 +700,7 @@
 
 /* -- the file, as a partial screenshot of a screen ------------------------
 
-   REVIEWED THREE TIMES ON THE LIVE SITE, and each remark moved the picture
+   REVIEWED THREE TIMES ON THE LIVE SITE, and each note moved the picture
    one step further from a diagram. A rail of folder names beside a listing
    was a diagram. A sidebar and a pane inside one dark frame was an editor
    with a sidebar. What was asked for, twice and in these words, is a mini
@@ -857,7 +857,7 @@
    Not a step: a step is something the page then SHOWS, and there is nothing to
    show here -- a deploy looks like whatever your pipeline looks like, which is
    not ours to draw. But it is not nothing either, and leaving it out made the
-   remark seem to unstick itself.
+   note seem to unstick itself.
 
    So it is a marker on the page's own axis, between the two steps it sits
    between, in the position the landing page gives the way out of a chapter --
@@ -1249,7 +1249,7 @@
 
 /* IT HAS TO BE READ, NOT GLIMPSED. Reviewed on the live site: a badge that
    appears and goes inside a second is not understood, it is only noticed. So
-   three things, and the three of them are the answer to that one remark: the
+   three things, and the three of them are the answer to that one note: the
    gap between two passes goes from 1.6s to 2.6s, the badge SAYS the word
    instead of leaving a glyph to carry it alone, and the arrow turns once --
    one turn, at the speed of the pause, not a spinner. A spinner would say

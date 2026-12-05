@@ -49,9 +49,9 @@
  *          project, id                                     always
  *          title_payload                                   encrypted mode
  *          title                                           plain mode
- *        What a remark is ABOUT, in one line, written by whoever answers it --
- *        the panel names remarks by their excerpt otherwise, which says where a
- *        remark sits and never what is wrong. Replaceable, and sending neither
+ *        What a note is ABOUT, in one line, written by whoever answers it --
+ *        the panel names notes by their excerpt otherwise, which says where a
+ *        note sits and never what is wrong. Replaceable, and sending neither
  *        field takes the title off. It is the only field this action can reach:
  *        the note's own envelope is written once and nothing rewrites it.
  *
@@ -652,7 +652,7 @@ function ap_write_diagnostic($config, $version, $configError, $mode)
        length of each field is fixed by the code, not by this server's
        configuration, and a line that says `config.` invites somebody to go
        and change it. The three shown are the three worth knowing from
-       outside -- a remark, a name, and the envelope every encrypted note
+       outside -- a note, a name, and the envelope every encrypted note
        arrives in. */
     ap_diag_line('format.max_text_length', AP_LEN_TEXT . ' -- plain mode only');
     ap_diag_line('format.max_author_length', AP_LEN_AUTHOR . ' -- plain mode only');
@@ -991,7 +991,7 @@ if (!isset($projects[$id]) && ap_open_registration($config)) {
     //
     // Encrypted, always. Never the mode the caller asks for: a public relay
     // that stored plaintext would hand its operator every path, every name and
-    // every remark of every site using it.
+    // every note of every site using it.
     //
     // No origin list. Not an empty one -- null, which ap_apply_origin_lock
     // reads as "any". An empty array would refuse everything, and the failure
@@ -1050,7 +1050,7 @@ $store = new ApStore($config);
 // `list` roll a die would spend latency where there is no problem to solve.
 //
 // BEFORE the write, and it cannot cost a note: expireOlderThan swallows its own
-// database errors and returns 0, because a relay that refused a remark over its
+// database errors and returns 0, because a relay that refused a note over its
 // own housekeeping would be worse than one that grows. Running before also means
 // the note just written is never a candidate -- the cutoff is days in the past.
 if ($write && !empty($config['max_note_age_days']) && mt_rand(1, 50) === 1
@@ -1094,7 +1094,7 @@ switch ($action) {
         /* THE WHOLE PROJECT'S SHAPE, ON THE CALL THE CLIENT ALREADY MAKES.
            Three counts -- notes, still open, pages carrying one -- so the tool
            can say what the site holds without a second request on every page
-           load. None of it requires reading a remark: `resolved_at` is this
+           load. None of it requires reading a note: `resolved_at` is this
            server's own column and `page_index` is a blind index, so the count
            of distinct pages says how many are under review and not which.
 
@@ -1193,7 +1193,7 @@ switch ($action) {
            the right answer: a resolution attaches to a note already written,
            whose mode has been fixed ever since. A half-plain, half-encrypted
            database therefore resolves row by row, without anyone having to
-           remember what the installation was on the day the remark was
+           remember what the installation was on the day the note was
            made. */
         $mode = $target['mode'];
         if ($mode !== 'plain' && $mode !== 'encrypted') {
@@ -1203,7 +1203,7 @@ switch ($action) {
         }
         /* `resolved=0` reopens. The case exists: a fix believed done and then
            found incomplete must be able to come back into view, without having
-           to recreate the remark and lose its thread of replies. */
+           to recreate the note and lose its thread of replies. */
         $resolved = ap_field_flag($input, 'resolved', true, 'resolved');
 
         $by = '';
@@ -1213,7 +1213,7 @@ switch ($action) {
             /* The fixer's name and the version of the fix are payload: they go
                into a SECOND envelope, with role `resolution`. It has its own
                nonce and it is written later, by somebody else -- melting the two
-               together would force re-encrypting a remark nobody is allowed to
+               together would force re-encrypting a note nobody is allowed to
                rewrite. */
             $resolutionPayload = ap_field_envelope(
                 $input, 'resolution_payload', AP_LEN_RESOLUTION_PAYLOAD,
@@ -1243,17 +1243,17 @@ switch ($action) {
         break;
 
     case 'title':
-        /* WHAT A REMARK IS ABOUT, IN ONE LINE, WRITTEN BY WHOEVER ANSWERS IT.
-           The panel used to name a remark by its excerpt -- the text of the
+        /* WHAT A NOTE IS ABOUT, IN ONE LINE, WRITTEN BY WHOEVER ANSWERS IT.
+           The panel used to name a note by its excerpt -- the text of the
            element it was left on. That says WHERE it is and never what is
            wrong, and on a page that has been rewritten since, the excerpt is a
-           photograph of something that no longer exists. So a remark can carry
+           photograph of something that no longer exists. So a note can carry
            a title, and it is written by the person or the assistant that has
            just read it, which is the only moment anybody knows what it says.
 
            A SEPARATE ACTION, AND THE ONLY WRITABLE FIELD IN IT. The obvious
            shape was an "update" action taking whatever was sent; that would
-           make a remark rewritable by anything holding the key. The note's own
+           make a note rewritable by anything holding the key. The note's own
            envelope is written once, at creation, and nothing here can reach
            it. */
         ap_require_post("Titling a note");
@@ -1264,7 +1264,7 @@ switch ($action) {
             throw new ApFailure("Note not found in this project: " . $noteId . ".", 404);
         }
         /* THE MODE COMES FROM THE NOTE, exactly as it does for a resolution and
-           for the same reason: a title attaches to a remark whose mode was
+           for the same reason: a title attaches to a note whose mode was
            fixed the day it was written. */
         $mode = $target['mode'];
         if ($mode !== 'plain' && $mode !== 'encrypted') {

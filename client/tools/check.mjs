@@ -392,13 +392,13 @@ const main = async () => {
     const aFunction = function () {};
     check('author and container are read from a tag',
         (() => { const r = settingsOf({ src: EMB_TAG,
-            dataset: { server: API, key: VECTOR_SALT, author: 'Robin', container: '#remarks' } });
+            dataset: { server: API, key: VECTOR_SALT, author: 'Robin', container: '#notes' } });
             return r.got.AUTHOR + '|' + r.got.AUTHOR_FIXED + '|' + r.got.CONTAINER; })(),
-        'Robin|true|#remarks');
+        'Robin|true|#notes');
     check('and the same two from an object',
         (() => { const r = settingsOf({ global: { server: API, key: VECTOR_SALT,
-            author: 'Robin', container: '#remarks' } });
-            return r.got.AUTHOR + '|' + r.got.CONTAINER; })(), 'Robin|#remarks');
+            author: 'Robin', container: '#notes' } });
+            return r.got.AUTHOR + '|' + r.got.CONTAINER; })(), 'Robin|#notes');
     check('no author declared is not a fixed author',
         settingsOf({ global: { server: API, key: VECTOR_SALT } }).got.AUTHOR_FIXED, false);
     check('container as an element is a handle, not the selector setting',
@@ -633,7 +633,7 @@ const main = async () => {
         'both');
 
     /* -- THE ZONE (data-zone) ----------------------------------------------
-       Where a remark can be WRITTEN, never where one is read. What runs here
+       Where a note can be WRITTEN, never where one is read. What runs here
        is every decision the pick rests on; the browser half -- a real
        selector engine, real clicks, a zone rendered after a navigation -- is
        proved in a browser, and not pretended here.
@@ -642,7 +642,7 @@ const main = async () => {
        ending on a combinator, an unbalanced parenthesis and a "!", which is
        enough to prove what is done WITH a refusal. Whether a given string is
        CSS is the browser's to say, and nothing here second-guesses it. */
-    process.stdout.write('\nthe zone a remark can be written in\n');
+    process.stdout.write('\nthe zone a note can be written in\n');
 
     check('the tag\'s data-zone is read, trimmed',
         (() => {
@@ -747,7 +747,7 @@ const main = async () => {
        A file that is sent rather than served is opened from wherever each
        person saved it, and the page index is computed from the path: the
        same file, under the same key, was a different page on every machine,
-       and nobody saw anybody else's remarks. Nothing failed, so nothing said
+       and nobody saw anybody else's notes. Nothing failed, so nothing said
        so.
 
        WHAT IS PROVED HERE: a declared page replaces the address in the one

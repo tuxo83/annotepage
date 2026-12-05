@@ -71,7 +71,7 @@ return array(
     // MAY A PROJECT KEEP ITS WORDS READABLE? Only true where the notes are
     // behind that same door: plain mode then protects exactly as much as the
     // site already does. Anywhere else it hands whoever operates the storage
-    // every path, every label and every remark. False refuses `mode => plain`
+    // every path, every label and every note. False refuses `mode => plain`
     // when the configuration is READ, not at the first note.
     'allow_plain_mode' => true,
 
@@ -196,12 +196,12 @@ return array(
     // To be changed if the database is shared.
     'table_prefix' => 'notes_',
 
-    // THE LENGTH OF EACH FIELD IS NOT A KEY. A remark, a name, a page, a
+    // THE LENGTH OF EACH FIELD IS NOT A KEY. A note, a name, a page, a
     // selector, an excerpt, a title, an envelope: thirteen lengths, and all of
     // them are constants at the bottom of internal/config.php, where the
     // reason is written out. In short: nine of them are the width of a MySQL
     // column the day the table is created, so a number raised here afterwards
-    // would make this server accept a remark its own table cannot hold -- a
+    // would make this server accept a note its own table cannot hold -- a
     // 500, and the reviewer's text lost. Setting one of them in this file does
     // NOTHING; the server logs a line saying so and carries on.
 
@@ -212,7 +212,7 @@ return array(
     // 'rate_window_seconds'     => 300,
     // 'rate_writes_per_ip'      => 120,
     // 'rate_writes_per_project' => 300,
-    // 'rate_exports_per_ip'     => 90,   // three per remark for an assistant
+    // 'rate_exports_per_ip'     => 90,   // three per note for an assistant
     //
     // And `list`, the call every annotated page makes on load. 0 means the
     // counter is never touched, so a page load costs no database write --
@@ -252,7 +252,7 @@ return array(
     // 'auto_update' => true,
 
     // HOW LONG A THREAD IS KEPT, counted from its LAST message, so a reply is
-    // never cut off its remark and a live discussion is never cut short. The
+    // never cut off its note and a live discussion is never cut short. The
     // whole thread goes at once, and nobody chooses which: there is no
     // moderation here and no takedown, which is the point of saying age and
     // only age.

@@ -240,7 +240,7 @@ class ApStore
 
         // A write locks the file. Without a busy timeout, two reviewers saving
         // at the same instant give one of them "database is locked" and a lost
-        // remark; five seconds is longer than any write this tool makes.
+        // note; five seconds is longer than any write this tool makes.
         try {
             $this->pdo->exec('PRAGMA busy_timeout = 5000');
         } catch (PDOException $e) {
@@ -442,7 +442,7 @@ class ApStore
             // second envelope rather than a field of the note's own,
             // exactly like the resolution and for the same reason: it is
             // written LATER, by somebody else, and folding it in would
-            // mean re-encrypting a remark nobody is allowed to rewrite.
+            // mean re-encrypting a note nobody is allowed to rewrite.
             // No width here either, and $c never existed in this method: the
             // bound on a title is input.php's, like every other bound.
             'title'         => "TEXT NOT NULL DEFAULT ''",
@@ -527,7 +527,7 @@ class ApStore
      *
      * AUTOINCREMENT, not a bare INTEGER PRIMARY KEY: without it SQLite reuses
      * the id of a deleted row, and retention does delete rows. A reused id
-     * would attach an old reply to a new remark.
+     * would attach an old reply to a new note.
      */
     private function createSql()
     {
@@ -778,11 +778,11 @@ class ApStore
      * happened here before an end-to-end test caught it. SQLite is the
      * installer's default; it would have been most of them.
      *
-     * Three numbers no remark has to be read for: `resolved_at` is a column
+     * Three numbers no note has to be read for: `resolved_at` is a column
      * this server writes itself, and `page_index` is a blind index, so counting
      * its distinct values says how many pages are under review without saying
      * what any of them is. Replies are not notes: a thread with four answers is
-     * one remark.
+     * one note.
      *
      * @return array{notes:int,open:int,pages:int}
      */
@@ -1158,7 +1158,7 @@ class ApStore
 
     /**
      * Marks a note resolved, or undoes that mark. A note is NEVER deleted: a
-     * remark one erases is a remark one can no longer contradict.
+     * note one erases is a note one can no longer contradict.
      *
      * Reopening clears both forms at once -- the plain columns and the second
      * envelope -- because it is the same information under two modes, and a
@@ -1188,13 +1188,13 @@ class ApStore
      * Expires whole threads whose LAST message is older than $days.
      *
      * A thread and not a note, dated by its most recent message: cutting a
-     * reply off its remark leaves a fragment nobody can situate, and cutting an
-     * old remark still being answered erases a live conversation. NOBODY
+     * reply off its note leaves a fragment nobody can situate, and cutting an
+     * old note still being answered erases a live conversation. NOBODY
      * CHOOSES which -- age, and nothing else. That is what keeps the
      * append-only promise honest.
      *
      * Housekeeping must never fail a write, so a database error here is logged
-     * and swallowed: a server that refused a remark over its own cleanup would
+     * and swallowed: a server that refused a note over its own cleanup would
      * be worse than one that grows.
      */
     public function expireOlderThan($days)
@@ -1208,7 +1208,7 @@ class ApStore
         $cutoff = gmdate('Y-m-d H:i:s', time() - ($days * 86400));
         $table  = $this->table;
 
-        // COALESCE(reply_to, id) is the thread's root: a remark is its own
+        // COALESCE(reply_to, id) is the thread's root: a note is its own
         // root. SQLite has no objection to naming the table in the subquery,
         // unlike MySQL, so no derived table is needed here.
         $sql = 'DELETE FROM "' . $table . '" WHERE COALESCE("reply_to", "id") IN ('
@@ -1242,7 +1242,7 @@ class ApStore
      * -- counted per project, in the units the panel already draws: a thread
      * is one note, its replies are not notes.
      *
-     * A PAGE COUNTS AS GONE when every remark on it goes. The condition is the
+     * A PAGE COUNTS AS GONE when every note on it goes. The condition is the
      * same one the delete uses: the newest row on the page is older than the
      * cutoff. A page holding one thread whose reply came yesterday keeps that
      * thread, so the page stays, and so it is not counted.
@@ -1530,15 +1530,15 @@ class ApStore
 
 
     /**
-     * Writes the title of a remark, or clears it.
+     * Writes the title of a note, or clears it.
      *
      * ONE FIELD, ITS OWN ACTION, AND NO OTHER FIELD REACHABLE. The temptation
      * was an "update note" action taking whatever is sent; that would make a
-     * remark rewritable by anything holding the key, which is the one thing
+     * note rewritable by anything holding the key, which is the one thing
      * this store must never allow. A note's own envelope is written once, at
      * creation, and nothing here can touch it.
      *
-     * REPLACEABLE, unlike the remark itself: a title is a description of a
+     * REPLACEABLE, unlike the note itself: a title is a description of a
      * thing, not the thing. A better one may be written later, and an empty one
      * takes the title off -- the row is left exactly as it was before anybody
      * titled it, which is a state the reader already understands.

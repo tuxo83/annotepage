@@ -19,7 +19,7 @@
  *   count($p)               number of notes of a project
  *   projectTotals($p)       notes, still open, pages -- what the panel draws
  *   modeBreakdown($p)       how many plain, how many encrypted
- *   setTitle(...)           writes the title of a remark, or clears it
+ *   setTitle(...)           writes the title of a note, or clears it
  *   consumeRate(...)        counts one event within a time window
  *   expireOlderThan($days)  retention: removes whole threads by age
  *   expiredTotals($p)       what retention has taken from one project
@@ -49,13 +49,13 @@
  *   - taking over a database written by "in-context notes" 1.2.0 fills
  *     `project` on rows that had none, once, by itself;
  *   - the rate counter, which is not a note.
- * Nothing is ever deleted BY ANYONE -- a remark one erases is a remark one can
+ * Nothing is ever deleted BY ANYONE -- a note one erases is a note one can
  * no longer contradict. Several reviewers can therefore annotate at the same
  * time with no lock and no conflict.
  *
  * The one thing that removes rows is RETENTION, and it is the fourth named
  * exception: `max_note_age_days`, off unless set. It expires whole threads by
- * age, mechanically, choosing nothing -- nobody can point at a remark and make
+ * age, mechanically, choosing nothing -- nobody can point at a note and make
  * it go. A relay open to strangers needs a ceiling on what it stores, and this
  * is it. A server where it is set says so in its diagnostic and in the export
  * header, because "nothing is deleted" stops being true there.
@@ -228,7 +228,7 @@ class ApStore
      *    possible project.
      *
      * THE ORDER OF 2 AND 3 IS NOT NEGOTIABLE. Add first and one adds an empty
-     * `text` column next to the `texte` column that holds every remark, and the
+     * `text` column next to the `texte` column that holds every note, and the
      * data is lost in silence -- nothing fails, nothing is logged, the notes are
      * simply no longer read. Rename first, then add what is still missing.
      *
@@ -603,7 +603,7 @@ class ApStore
                65535, which in utf8mb4 is 16383 characters in the worst case,
                four bytes each. Comparing 65535 against a bound in characters
                would call a TEXT roomy right up to the point where an emoji
-               remark stops fitting. Both sides are brought to characters, at
+               note stops fitting. Both sides are brought to characters, at
                the worst case, which is the only side an error can come from. */
             $type = strtolower((string) $row[1]);
             $holds = (int) $row[2];
@@ -846,7 +846,7 @@ class ApStore
                  - with a permissive sql_mode -- which shared hosting sets and
                    this tool does not control -- the same value is TRUNCATED
                    and stored. 500 characters in, 300 kept, no error, nobody
-                   told. A remark cut mid-sentence.
+                   told. A note cut mid-sentence.
 
                Neither is a refusal anybody can act on. The refusal that is one
                happens before both, in ap_field(): a 400 naming the field and
@@ -890,7 +890,7 @@ class ApStore
             // second envelope rather than a field of the note's own,
             // exactly like the resolution and for the same reason: it is
             // written LATER, by somebody else, and folding it in would
-            // mean re-encrypting a remark nobody is allowed to rewrite.
+            // mean re-encrypting a note nobody is allowed to rewrite.
             'title'         => 'TEXT NULL DEFAULT NULL',
             'title_payload' => 'TEXT NULL DEFAULT NULL',
             // Resolution, plain part.
@@ -1254,7 +1254,7 @@ class ApStore
 
     /**
      * A SECOND TABLE, holding what the first one no longer holds: how many
-     * remarks and how many whole pages retention has taken, per project.
+     * notes and how many whole pages retention has taken, per project.
      *
      * WHY IT EXISTS. `max_note_age_days` deletes; a reviewer who comes back to
      * a page they annotated in April finds nothing there and no reason. The
@@ -1537,13 +1537,13 @@ class ApStore
      * What a project holds, counted and nothing else.
      *
      * THREE NUMBERS THE SERVER CAN GIVE WITHOUT READING A WORD. It has never
-     * been able to decrypt a remark and never will; what it does hold is the
+     * been able to decrypt a note and never will; what it does hold is the
      * shape of the pile -- how many notes, how many still open, how many
      * distinct pages carry one. `resolved_at` is a column this server writes
      * itself, and `page_index` is a blind index: counting distinct values of it
      * says how many pages are under review without saying what any of them is.
      *
-     * REPLIES ARE NOT NOTES. A thread with four answers is one remark, and a
+     * REPLIES ARE NOT NOTES. A thread with four answers is one note, and a
      * count that said five would make a quiet project look busy.
      *
      * @return array{notes:int,open:int,pages:int}
@@ -1889,7 +1889,7 @@ class ApStore
     /**
      * Marks a note resolved, or undoes that mark.
      *
-     * We NEVER delete a note: a remark one erases is a remark one can no longer
+     * We NEVER delete a note: a note one erases is a note one can no longer
      * contradict. It moves into history, from where it can come back out if the
      * fix turns out to be incomplete.
      *
@@ -1900,7 +1900,7 @@ class ApStore
      * In encrypted mode the fixer's name and the version are payload too: they
      * go into a SECOND envelope. It has its own nonce and it is written later, by
      * somebody else, often from another machine -- melting it into the note's
-     * envelope would force re-encrypting a remark nobody is allowed to rewrite.
+     * envelope would force re-encrypting a note nobody is allowed to rewrite.
      *
      * Reopening clears both forms at once: it is the same information under two
      * modes, and a mixed database must not keep half of a cancelled resolution.
@@ -1908,8 +1908,8 @@ class ApStore
     /**
      * Expires whole threads whose LAST message is older than $days.
      *
-     * A thread and not a note: cutting a reply off its remark would leave the
-     * reader a fragment nobody can situate, and cutting an old remark that is
+     * A thread and not a note: cutting a reply off its note would leave the
+     * reader a fragment nobody can situate, and cutting an old note that is
      * still being answered would erase a live conversation. The thread is dated
      * by its most recent message, so a discussion stays as long as it lives.
      *
@@ -1933,7 +1933,7 @@ class ApStore
         $cutoff = gmdate('Y-m-d H:i:s', time() - ($days * 86400));
         $table  = $this->table();
 
-        // COALESCE(reply_to, id) is the thread's root: a remark is its own root.
+        // COALESCE(reply_to, id) is the thread's root: a note is its own root.
         // The derived table is not decoration -- MySQL refuses to DELETE from a
         // table named directly in the subquery.
         $sql = "DELETE FROM `" . $table . "` WHERE COALESCE(`reply_to`, `id`) IN ("
@@ -1970,7 +1970,7 @@ class ApStore
      * -- counted per project, in the units the panel already draws: a thread
      * is one note, its replies are not notes.
      *
-     * A PAGE COUNTS AS GONE when every remark on it goes. The condition is the
+     * A PAGE COUNTS AS GONE when every note on it goes. The condition is the
      * same one the delete uses: the newest row on the page is older than the
      * cutoff. A page holding one thread whose reply came yesterday keeps that
      * thread, so the page stays, and so it is not counted.
@@ -2035,15 +2035,15 @@ class ApStore
 
 
     /**
-     * Writes the title of a remark, or clears it.
+     * Writes the title of a note, or clears it.
      *
      * ONE FIELD, ITS OWN ACTION, AND NO OTHER FIELD REACHABLE. The temptation
      * was an "update note" action taking whatever is sent; that would make a
-     * remark rewritable by anything holding the key, which is the one thing
+     * note rewritable by anything holding the key, which is the one thing
      * this store must never allow. A note's own envelope is written once, at
      * creation, and nothing here can touch it.
      *
-     * REPLACEABLE, unlike the remark itself: a title is a description of a
+     * REPLACEABLE, unlike the note itself: a title is a description of a
      * thing, not the thing. A better one may be written later, and an empty one
      * takes the title off -- the row is left exactly as it was before anybody
      * titled it, which is a state the reader already understands.

@@ -30,7 +30,7 @@
  *                              thing is, not on nothing
  *
  * Plain mode is refused here whatever a caller asks: a public relay storing
- * plaintext would hand its operator every path, every label and every remark of
+ * plaintext would hand its operator every path, every label and every note of
  * every site using it. That refusal is in the code, not in this file.
  */
 
@@ -50,10 +50,10 @@ return array(
     // Retention. 0 would mean "keep everything forever", which on this machine
     // means "grow forever".
     'max_note_age_days'     => 90,
-    // ROWS, not remarks: a discussed thread is three of them. Simulated, six
-    // reviewers over three months write 1200 remarks -- 3600 rows -- so the
+    // ROWS, not notes: a discussed thread is three of them. Simulated, six
+    // reviewers over three months write 1200 notes -- 3600 rows -- so the
     // 2000 this file used to carry stopped a working team in week two, and
-    // past the cap nobody can even reply. 6000 is about 2000 remarks: 6.5 MB
+    // past the cap nobody can even reply. 6000 is about 2000 notes: 6.5 MB
     // of storage and a 4.7 MB export.
     'max_notes_per_project' => 6000,
 
@@ -62,10 +62,10 @@ return array(
     'rate_window_seconds'     => 300,
     'rate_writes_per_ip'      => 120,
     'rate_writes_per_project' => 300,
-    // Three exports per remark for an assistant -- read, reply, resolve, each
+    // Three exports per note for an assistant -- read, reply, resolve, each
     // write dropping its ten-second cache. At 20 the simulated assistant was
-    // refused in the middle of its seventh remark, on day one. 90 is thirty
-    // remarks per window, with room for two assistants behind one address.
+    // refused in the middle of its seventh note, on day one. 90 is thirty
+    // notes per window, with room for two assistants behind one address.
     'rate_exports_per_ip'     => 90,
 
     // AND `list`, THE CALL EVERY ANNOTATED PAGE MAKES. Off, as everywhere: 0

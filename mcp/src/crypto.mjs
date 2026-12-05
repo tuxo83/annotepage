@@ -124,7 +124,7 @@ export const indexOfPath = async (indexKey, path) => {
 /**
  * The AAD binds the envelope to its place. Without it, a malicious server can
  * move a note from one page to another, or from one project to another:
- * decryption would succeed and the remark would appear under an element it
+ * decryption would succeed and the note would appear under an element it
  * was not aimed at.
  *
  * Consequence for this package, which has never seen the page: the index used

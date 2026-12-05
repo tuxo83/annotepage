@@ -30,7 +30,7 @@
  *      6 spaces   text of a reply
  *
  * Hence the gap of FOUR spaces between a key and its text, where two would have
- * been enough for the eye: without it, a remark beginning with the word `reply`
+ * been enough for the eye: without it, a note beginning with the word `reply`
  * would be indistinguishable from the start of a reply.
  *
  * A missing line means an empty value: we do not write a key in order to say
@@ -45,7 +45,7 @@
  * texts. It then produces a STRUCTURAL export -- the same grammar, with the only
  * keys it knows. The keys it cannot fill are ABSENT, which, by the contract,
  * means exactly "empty value". No `text` line is emitted: a `text` line
- * followed by nothing would announce an empty remark, which would be false. A
+ * followed by nothing would announce an empty note, which would be false. A
  * reader that fetches this export therefore knows, unambiguously and with no
  * special-case code, that it is missing the key.
  *
@@ -111,7 +111,7 @@ if (!defined('AP_INTERNAL')) {
  *                               have silently printed nothing, forever.
  * @param int         $threads   notes a reply hangs from, replies excluded --
  *                               the number a reader means by "how many
- *                               remarks". Counted by the caller, like $total:
+ *                               notes". Counted by the caller, like $total:
  *                               $notes streams, so counting it here would need
  *                               the walk to be over before the header it
  *                               belongs to is written.
@@ -138,7 +138,7 @@ function ap_write_text_export($version, $project, array $breakdown, $total, $not
     }
     // TWO COUNTS, AND THE SECOND IS THE ONE A READER WANTED. "notes" counts
     // entries, replies included: a thread with two replies prints "notes 3",
-    // and whoever asked how many remarks there are reads three. FORMAT.md 5.2
+    // and whoever asked how many notes there are reads three. FORMAT.md 5.2
     // forbids changing a header line, so the missing number is added beside it.
     // The two producers of this format must agree line for line (5.3): the MCP
     // writes the same pair, from mcp/src/text-export.mjs.
@@ -192,12 +192,12 @@ function ap_write_text_export($version, $project, array $breakdown, $total, $not
             if (!$encrypted && $row['excerpt'] !== '') {
                 echo "excerpt " . ap_safe_value($row['excerpt']) . "\n";
             }
-            /* WHAT THE REMARK IS ABOUT, if anybody has said so. It sits under
+            /* WHAT THE NOTE IS ABOUT, if anybody has said so. It sits under
                the excerpt because it answers the question the excerpt cannot:
                the excerpt is the text of the element, so it says WHERE the
-               remark is; the title says what is wrong with it. Written only
+               note is; the title says what is wrong with it. Written only
                when it exists -- a reader that finds no `title` line knows the
-               remark has never been titled, which is what a reader looks
+               note has never been titled, which is what a reader looks
                for. */
             if (!$encrypted && $row['title'] !== '') {
                 echo "title " . ap_safe_value($row['title']) . "\n";
@@ -333,7 +333,7 @@ function ap_normalised_lines($text)
     $clean = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $text);
     // preg_replace returns null on a string that is not valid UTF-8: we then
     // fall back on a byte-by-byte version rather than erase the note. Losing an
-    // accent beats losing a remark.
+    // accent beats losing a note.
     if ($clean === null) {
         $clean = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $text);
     }

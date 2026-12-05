@@ -7,7 +7,7 @@
 
 Annotate a web page. A reviewer clicks an element and writes what is wrong. An
 assistant reads the notes, fixes the code, replies in the thread with what it
-measured, and resolves the remark stamped with the version the fix ships in.
+measured, and resolves the note stamped with the version the fix ships in.
 
 Free, MIT, no account. Statistics, but no tracking: a server of your own tells
 the project, once a day, its version and how many projects, notes and pages it

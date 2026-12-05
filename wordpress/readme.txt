@@ -13,7 +13,7 @@ Annotate a page. Your assistant answers in the thread. Activate it and it works,
 == Description ==
 
 annotepage is an annotation layer for a site under review: a reviewer clicks an
-element of a page, leaves a remark on it, and the remark is encrypted in the
+element of a page, leaves a note on it, and the note is encrypted in the
 browser before it goes anywhere. This plugin is the WordPress way in: it writes
 the tag and gives you one settings screen.
 
@@ -49,7 +49,7 @@ off **for them alone**, changing nothing for anybody else.
 = The key, and your other environments =
 
 The same key on two sites is one set of notes: paste your staging key into your
-development site and the two share every remark, because a page is found by its
+development site and the two share every note, because a page is found by its
 path and not by its domain. Drawing a new key starts a new project instead
 &mdash; nothing is deleted, and the screen says so before it happens.
 

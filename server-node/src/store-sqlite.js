@@ -678,7 +678,7 @@ export class SqliteStore {
         return this.note(id, project);
     }
 
-    /** Writes a remark's title, or clears it (empty takes it off). One field,
+    /** Writes a note's title, or clears it (empty takes it off). One field,
      *  its own action, no other field reachable: a note's own envelope is
      *  written once and nothing here can touch it. Both forms written together,
      *  as resolve() clears both. */
@@ -694,7 +694,7 @@ export class SqliteStore {
     /** Expires whole threads whose LAST message is older than `days`. A thread,
      *  dated by its most recent message, never a single note. Nobody chooses
      *  which -- age, and nothing else. A failure is logged and swallowed: a
-     *  server that refused a remark over its own cleanup would be worse. */
+     *  server that refused a note over its own cleanup would be worse. */
     expireOlderThan(days) {
         days = Number(days);
         if (!(days > 0)) {

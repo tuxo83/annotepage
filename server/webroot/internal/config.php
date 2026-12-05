@@ -59,7 +59,7 @@ function ap_config_defaults()
         // words as they were typed? Only ever acceptable where the notes sit
         // behind the same access restriction as the site under review -- that
         // is, on the machine serving that site. Anywhere else, plain mode makes
-        // somebody else's remarks readable by whoever operates the storage.
+        // somebody else's notes readable by whoever operates the storage.
         'allow_plain_mode' => false,
 
         // Must a write carry an `Origin` header? On a machine that is not the
@@ -123,7 +123,7 @@ function ap_config_defaults()
         //
         // A project admitted this way is ALWAYS 'encrypted'. Plain mode on a
         // public relay would hand the operator every path, every name and every
-        // remark of every site using it, which FORMAT.md section 2.3 says must
+        // note of every site using it, which FORMAT.md section 2.3 says must
         // not happen. It is not an option here, it is a refusal.
         'open_registration' => false,
 
@@ -293,10 +293,10 @@ function ap_config_defaults()
         'rate_writes_per_project' => 300,
         // 20 UNTIL TODAY, AND IT WAS MEASURED WRONG. An export is how an
         // assistant READS, and its loop -- read, reply, resolve -- costs three
-        // of them per remark, because each write invalidates the ten-second
-        // cache on its side. 20 per five minutes is therefore 6.6 remarks, and
+        // of them per note, because each write invalidates the ten-second
+        // cache on its side. 20 per five minutes is therefore 6.6 notes, and
         // a simulated assistant met the refusal in the MIDDLE OF THE SEVENTH,
-        // on day one, on a project of average size. 90 is thirty remarks per
+        // on day one, on a project of average size. 90 is thirty notes per
         // window, which leaves room for two assistants behind one office
         // address. It is still a bound: at the relay cap below, an export is
         // about 4.7 MB, so this is what an operator should look at first if
@@ -328,8 +328,8 @@ function ap_config_defaults()
         'max_notes_per_project' => 0,
 
         // RETENTION -- how many days a thread is kept. 0 keeps everything, and
-        // that is the default: on a server holding one team's notes, a remark
-        // that vanishes on its own is a remark nobody can answer any more.
+        // that is the default: on a server holding one team's notes, a note
+        // that vanishes on its own is a note nobody can answer any more.
         //
         // A PUBLIC RELAY IS THE OTHER CASE. It stores for strangers, it cannot
         // read what it stores, and nobody will ever come and tidy up. Without a
@@ -337,7 +337,7 @@ function ap_config_defaults()
         // spare.
         //
         // WHAT IT REMOVES: whole threads whose LAST message is older than this.
-        // A thread, so that a reply is never cut off its remark; dated by its
+        // A thread, so that a reply is never cut off its note; dated by its
         // last message, so that a live discussion is never cut short.
         //
         // NOBODY CHOOSES WHICH. There is still no moderation and no takedown --
@@ -1093,7 +1093,7 @@ function ap_describe_configured_value($value, $label, $secret = true)
  *
  * WHAT MADE IT WRONG, MEASURED. Nine of them are written into the MySQL table
  * as VARCHAR(n) when it is CREATED, once. Raising one afterwards changes what
- * the server ACCEPTS and not what the column can HOLD: a plain-mode remark
+ * the server ACCEPTS and not what the column can HOLD: a plain-mode note
  * with a 500-character excerpt then passes every check and dies at the
  * insert. Reproduced on MySQL 8 in strict mode, which is the default: HTTP
  * 500, "your notes may not have been saved", the reviewer's text gone, and
@@ -1103,7 +1103,7 @@ function ap_describe_configured_value($value, $label, $secret = true)
  * They are also not the operator's subject. What an operator meters is
  * VOLUME -- how many notes, how many requests, how big a request may be --
  * and every one of those is still in the array above. These are the shape of
- * one note, which is FORMAT.md's business: change one and a remark written
+ * one note, which is FORMAT.md's business: change one and a note written
  * here is refused by the next server, which is the definition of a format,
  * not of a preference.
  *
@@ -1118,20 +1118,20 @@ function ap_describe_configured_value($value, $label, $secret = true)
  * are the only ones that apply to an encrypted note.
  */
 
-/* The remark itself. NOT a column width: `text` is a TEXT column, which holds
+/* The note itself. NOT a column width: `text` is a TEXT column, which holds
    65535 bytes whatever this says. It is a bound on what a browser may send in
-   plain mode, and 4000 characters is a long remark. */
+   plain mode, and 4000 characters is a long note. */
 define('AP_LEN_TEXT', 4000);
 /* The name a reviewer types once, and the one an assistant signs with. */
 define('AP_LEN_AUTHOR', 80);
 /* The path of the annotated page, its element, and the few words shown beside
-   the remark so a reader knows what it is about. */
+   the note so a reader knows what it is about. */
 define('AP_LEN_PAGE', 300);
 define('AP_LEN_SELECTOR', 500);
 define('AP_LEN_FINGERPRINT', 255);
 define('AP_LEN_EXCERPT', 300);
-/* THE TITLE, AND THE NUMBER IS THE POINT. A remark's title is written by
-   whoever answers it, to say in one glance WHAT THE REMARK IS ABOUT -- which
+/* THE TITLE, AND THE NUMBER IS THE POINT. A note's title is written by
+   whoever answers it, to say in one glance WHAT THE NOTE IS ABOUT -- which
    the excerpt cannot, because the excerpt is the text of the element and says
    where it is, not what is wrong with it. Seventy characters is a title; past
    that it is a summary, and a summary in a list column is a paragraph nobody

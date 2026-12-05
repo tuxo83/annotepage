@@ -103,7 +103,7 @@ export function writeTextExport({ config, store, id }) {
     if (retention > 0) {
         out.push('retention ' + retention + ' days\n');
     }
-    // Two counts: `notes` is entries (replies included), `threads` is remarks.
+    // Two counts: `notes` is entries (replies included), `threads` is notes.
     out.push('notes ' + total + '\n');
     out.push('threads ' + threads + '\n');
     out.push('\n');

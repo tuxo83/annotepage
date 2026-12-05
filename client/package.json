@@ -1,7 +1,7 @@
 {
   "name": "annotepage-client",
   "version": "2.36.0",
-  "description": "The annotepage annotation layer: click an element of a page, leave a remark on it, it is encrypted in the browser.",
+  "description": "The annotepage annotation layer: click an element of a page, leave a note on it, it is encrypted in the browser.",
   "license": "MIT",
   "repository": {
     "type": "git",

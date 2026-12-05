@@ -1,4 +1,4 @@
-/* The tool renders text written by other people -- remarks, names, page paths,
+/* The tool renders text written by other people -- notes, names, page paths,
    and in relay mode text that arrives from a server the site does not own.
    Its whole defence is that this text is only ever assigned through
    textContent, never parsed as markup.

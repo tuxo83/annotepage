@@ -683,7 +683,7 @@ await check('mcp: the projects tool reports the id a key derives, never the key'
    so the header leaves before the rows: whatever cuts the stream afterwards --
    a proxy, a timeout, a storage that fails mid-walk -- arrives as a 200 with
    fewer notes than it announced. An assistant reading it would find no open
-   remark among the ones that came and say the work is done. */
+   note among the ones that came and say the work is done. */
 await check('cli: an export shorter than its own header is refused, loudly', async () => {
     state.declare = state.rows.length + 40;
     const { code, out, errors } = await cli('text');

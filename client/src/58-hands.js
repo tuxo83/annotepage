@@ -91,7 +91,7 @@ const hideHighlight = () => {
     outside that mode, the page is exactly the site's.
 
     IT CARRIES A COUNT AND A COLOUR, and both are read at a glance without
-    opening anything: how many remarks sit on this element, and whether any of
+    opening anything: how many notes sit on this element, and whether any of
     them is still waiting. Blue is work to do, amber is fixed but not yet
     deployed -- the defect is still on screen -- and a hollow badge is history.
     The colour is never the only carrier: the count is written in it and the
@@ -99,8 +99,8 @@ const hideHighlight = () => {
 
     AND CLICKING IT OPENS THE WINDOW. It used to bring the matching row forward
     in the panel, which answers "where is it in the list" -- a question nobody
-    asks while pointing at the element itself. What they want is the remark,
-    and the window is where a remark is read. */
+    asks while pointing at the element itself. What they want is the note,
+    and the window is where a note is read. */
 /* WHERE A BADGE SITS, given the element's rectangle and the viewport size. The
    value returned is the badge's TOP-LEFT corner, in viewport pixels.
 
@@ -221,7 +221,7 @@ const refreshPositions = () => {
             if (pickable(hovered)) showHighlight(hovered);
             else hideHighlight();
         }
-        // The new-remark form floats over its element only when it is in this
+        // The new-note form floats over its element only when it is in this
         // same document (full mode). In 'hands' the form is in the host panel.
         if (ROLE !== 'hands' && target && document.contains(target)) positionForm(target);
     });
@@ -270,7 +270,7 @@ const judgeZone = () => {
     if (zoneJudged.declared && !zoneJudged.valid) {
         complain('the zone ' + JSON.stringify(zoneJudged.selector) + ' (' + zoneSource()
             + ') is not a valid CSS selector list: ' + JSON.stringify(zoneJudged.broken)
-            + ' does not parse. No remark can be written on this page until it is '
+            + ' does not parse. No note can be written on this page until it is '
             + 'corrected; the notes already written are still shown.');
     }
     return zoneJudged;
@@ -305,7 +305,7 @@ const zoneMissing = () => {
     if (!zoneMissingSaid) {
         zoneMissingSaid = true;
         complain('the zone ' + JSON.stringify(zone.selector) + ' (' + zoneSource()
-            + ') matches nothing on this page, so no remark can be written here. '
+            + ') matches nothing on this page, so no note can be written here. '
             + 'The notes already written are still shown.');
     }
     return true;
@@ -379,7 +379,7 @@ const showElement = (note) => {
 
 /* -- 17. Annotation mode ------------------------------------------------- */
 
-/* NOTHING IS AIMED AT WHILE A WINDOW IS OPEN. Reading a remark with the
+/* NOTHING IS AIMED AT WHILE A WINDOW IS OPEN. Reading a note with the
    pointer resting anywhere over the page meant the outline kept jumping from
    paragraph to paragraph behind the window, and the label with it -- the tool
    proposing the next thing to annotate to somebody who is busy reading the
@@ -395,7 +395,7 @@ const onHover = (event) => {
        know it is open; it keeps its aim (a documented divergence, FRAME-DESIGN
        hard problem 1). The guard applies only where the pop is this scope's. */
     if (ROLE !== 'hands' && pop) return;
-    /* AND NOT WHILE A REMARK IS BEING WRITTEN, for the same reason and on the
+    /* AND NOT WHILE A NOTE IS BEING WRITTEN, for the same reason and on the
        same report: the outline and its label kept moving from paragraph to
        paragraph behind the form, so the tool was proposing the next thing to
        annotate to somebody in the middle of annotating this one. The element
@@ -408,7 +408,7 @@ const onHover = (event) => {
     const el = event.target;
     if (!el || el.nodeType !== 1 || inTool(el)) return;
     if (el === document.body || el === document.documentElement) return;
-    /* Outside the zone the aim goes out: an outline there offers a remark
+    /* Outside the zone the aim goes out: an outline there offers a note
        the click is going to refuse. */
     if (!pickable(el)) {
         hovered = null;
@@ -442,7 +442,7 @@ const onClick = (event) => {
            whatever was clicked. Same reason as the frozen aim, and the same
            rule Escape follows: the window is the thing on top, so a click not
            in it dismisses it -- one gesture, and the page is not annotated by
-           the gesture that puts the remark away. The next click aims and opens
+           the gesture that puts the note away. The next click aims and opens
            a form as usual: nothing is trapped. */
         if (pop) {
             /* The click says where the pointer is, which the frozen aim does
@@ -454,7 +454,7 @@ const onClick = (event) => {
             closePop();
             return;
         }
-        /* AND A CLICK ELSEWHERE DOES NOT THROW A REMARK AWAY. openForm()
+        /* AND A CLICK ELSEWHERE DOES NOT THROW A NOTE AWAY. openForm()
            rebuilds the form from nothing, so aiming at another element while
            something was written DISCARDED it -- silently, on a click the reader
            may not have meant. Nothing typed: aiming again costs nothing.

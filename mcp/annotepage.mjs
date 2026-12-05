@@ -54,7 +54,7 @@ const HELP = `annotepage ` + version() + ` — read and answer review notes.
   annotepage open               only the notes still to be fixed
   annotepage note <id>          one note and its thread
   annotepage reply <id> <text>           --title "..." titles it in the same call
-  annotepage title <id> <text>           what the remark is ABOUT, 70 characters
+  annotepage title <id> <text>           what the note is ABOUT, 70 characters
                                          max; no text takes the title off
   annotepage resolve <id> <version>      empty version: write ""
   annotepage reopen <id>
@@ -67,7 +67,7 @@ Options:
   --project <name>  when the configuration declares several
   --page <path>     with "open": keep one page only
   --untitled        with "open": only the ones nobody has titled yet
-  --title <text>    with "reply": says what the remark is about, in one line
+  --title <text>    with "reply": says what the note is about, in one line
   --config <file>   failing that: $ANNOTEPAGE_CONFIG, ./.annotepage.json,
                     ~/.config/annotepage/annotepage.json
 
@@ -217,20 +217,20 @@ const main = async () => {
             }
             /* THE BACKLOG OF TITLES, AND IT IS A FILTER RATHER THAN A REPORT:
                what comes out is an export like any other, so the same reading
-               and the same answering apply to it. Remarks written before
+               and the same answering apply to it. Notes written before
                titles existed are the whole first use of it. */
             if (options.untitled) {
                 notes = notes.filter((n) => !n.title);
             }
             process.stdout.write(filter(state, project, notes));
             /* THE COUNT A READER REPEATS, ON STDERR. A small model that met
-               "notes 3" reported three remarks where there was one remark and
+               "notes 3" reported three notes where there was one note and
                two replies. Standard output stays an export word for word
                (FORMAT.md section 5.3); this sentence is beside it, not in it. */
             const replies = notes.reduce((n, x) => n + (x.replies ? x.replies.length : 0), 0);
-            process.stderr.write(notes.length + ' open remark' + (notes.length === 1 ? '' : 's')
+            process.stderr.write(notes.length + ' open note' + (notes.length === 1 ? '' : 's')
                 + ' to fix, ' + replies + ' repl' + (replies === 1 ? 'y' : 'ies')
-                + ' in their threads. A reply is not a remark.\n');
+                + ' in their threads. A reply is not a note.\n');
             return 0;
         }
 
@@ -251,11 +251,11 @@ const main = async () => {
             await reply(project, state, id, text);
             process.stdout.write('Reply written in the thread of note ' + id
                 + ', signed "' + project.author + '".\n');
-            /* IN THE SAME CALL, ON PURPOSE. Whoever has just read a remark
+            /* IN THE SAME CALL, ON PURPOSE. Whoever has just read a note
                closely enough to answer it is the only one who knows what it is
                about; a title asked for later is a title nobody writes. It runs
                AFTER the reply, and its failure is reported without taking the
-               reply down: the answer is what the person who wrote the remark is
+               reply down: the answer is what the person who wrote the note is
                waiting for, and a refused title must not cost them one. */
             if (typeof options.title === 'string') {
                 try {

@@ -41,7 +41,7 @@ each of them deliberate:
 - **`server` is required here.** On a tag, a client served by the site itself
   falls back on `../api.php` *relative to its own file*; with no tag there is
   no file address to deduce one from, and an address guessed wrong sends the
-  remarks nowhere at all. Missing, it is refused and said.
+  notes nowhere at all. Missing, it is refused and said.
 - **`setup` is a value**, `true` or `false`, where the attribute is presence.
 - **`domains`** takes an array as well as the comma-separated string.
 
@@ -63,7 +63,7 @@ the site.
 | `data-setup` | opens the setup screen, which creates the project and shows the key once. Remove it afterwards |
 | `data-mode` | `encrypted` (default) or `plain` |
 | `data-path` | path prefix: which pages belong to the project. `/fr/` does not annotate `/en/`. One tool runs per page: several projects on one site means each page loads only its own tag |
-| `data-zone` | a CSS selector list, `.article, main .content`: in annotation mode a remark can only be written on an element inside one of the matching elements, which are outlined, and a click elsewhere says so. Notes already written outside stay listed. A selector that does not parse, or matches nothing on the page, leaves nothing to annotate and says so in the console. It is guidance for reviewers, not a security boundary: the server never sees an element, and a hand-made client writes wherever it likes |
+| `data-zone` | a CSS selector list, `.article, main .content`: in annotation mode a note can only be written on an element inside one of the matching elements, which are outlined, and a click elsewhere says so. Notes already written outside stay listed. A selector that does not parse, or matches nothing on the page, leaves nothing to annotate and says so in the console. It is guidance for reviewers, not a security boundary: the server never sees an element, and a hand-made client writes wherever it likes |
 | `data-page` | the page this document is, written as a path: `/reviews/budget.html`. For a file that is **sent rather than served** — opened from a different directory by everyone who receives it, so each of them would otherwise be alone on a page of their own. With it, every copy shares one set of notes, and a copy declared with the path of a page that is online shares that page's. A single leading slash, no space, no `..`, 300 characters at most; anything else is refused and said. On one document only, never in a template shared by a site: it would make every page the same page |
 | `data-domains` | origins of the project, separated by commas |
 | `data-version` | the version really being served, as the site names it |
@@ -87,7 +87,7 @@ behaves exactly as it does today — same tag, same attributes, same format.
 
 - **`author`** — the signature, given once by the host (`data-author`, or
   `author` in the object). The "your name" field is then never shown and every
-  remark and reply is signed with this name. Left out, the name is asked for and
+  note and reply is signed with this name. Left out, the name is asked for and
   remembered, as before.
 - **`container`** — where the panel is drawn: a CSS selector (`data-container`,
   or `container`), or — in the object only — the **element itself**. The panel
@@ -96,7 +96,7 @@ behaves exactly as it does today — same tag, same attributes, same format.
   small controller on the element and raises a `ready` event on it:
 
   ```js
-  const box = document.querySelector('#remarks');
+  const box = document.querySelector('#notes');
   box.addEventListener('annotepage:ready', () => {
     myButton.onclick = () => box.annotepage.toggle();
   });
@@ -112,7 +112,7 @@ behaves exactly as it does today — same tag, same attributes, same format.
   `container`) and talks to the server. The two speak by `postMessage`, each
   message namespaced and checked by source. The page path (the blind index)
   comes from the `page` option on the host side, never from the iframe's URL.
-- **`onChange`** — a function (object only), called when a remark is **added,
+- **`onChange`** — a function (object only), called when a note is **added,
   resolved or reopened**, with `{ type, id, title, open, total }`. The tool
   notifies nothing else; without it, nothing happens.
 

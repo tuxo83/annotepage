@@ -230,13 +230,13 @@ everything else.
 | `fingerprint` | tag, id, classes | `''` |
 | `excerpt` | the visible text of the element | `''` |
 | `author` | the name that was typed | `''` |
-| `text` | the remark | `''` |
+| `text` | the note | `''` |
 | `version` | the version declared by the site | `''` |
 | `environment` | the declared environment | `''` |
 | `viewport` | `1280x800` | `''` |
 | `resolved_by` | the name of the fixer | `''` |
 | `resolved_version` | the version of the fix | `''` |
-| `title` | what the remark is about, one line | `''` |
+| `title` | what the note is about, one line | `''` |
 | `payload` | `''` | the envelope of the note (§3) |
 | `resolution_payload` | `''` | the envelope of the resolution (§3.5) |
 | `title_payload` | `''` | the envelope of the title (§3.5 bis) |
@@ -286,7 +286,7 @@ somebody other than the client — would read:
 
 A staging site is exactly what a company has not published yet. The list of
 its URLs, of its labels and of its reviewers is a leak, even without a single
-remark.
+note.
 
 **Settled: in encrypted mode, everything that is typed or observed goes into
 the envelope.** The server keeps in the clear only what it needs in order to
@@ -302,19 +302,19 @@ before choosing the relay:
 - the **number of projects**, and for each one the number of notes;
 - the **number of distinct pages** annotated in a project, through the number
   of distinct `page_index` values, and the number of notes per page. A page
-  that collects forty remarks is visible;
+  that collects forty notes is visible;
 - the **time of every write**, hence the rhythm of the review, the days worked,
   the date of the last note;
 - the **shape of the threads**: how many replies, how fast;
 - the **fix rate and fix delay**, through `resolved_at`;
-- the **approximate length of every remark**, through the size of the
+- the **approximate length of every note**, through the size of the
   envelope. It is not masked (see §7);
 - the **IP address and user agent** of every reviewer, like any HTTP server;
 - **in relay mode, the domain of the site under review**, through the `Origin`
   header — which the domain lock has to read precisely (§6.2). Let us write it
   plainly: the promise is not "the relay does not know which site you are
   reviewing". It is "the relay can read neither your paths, nor your names,
-  nor your remarks".
+  nor your notes".
 - `id` is a counter that is **global to the server**. Between two notes of the
   same project, the gap in ids tells how many notes all the other projects
   have written. A thin leak, a real one, kept because fixing it would require
@@ -343,7 +343,7 @@ format you can push down to its weakest option.
 
 The AAD binds the envelope to its place. Without it, a malicious server can
 move a note from one page to another, or from one project to another: the
-decryption would succeed and the remark would appear under an element it never
+decryption would succeed and the note would appear under an element it never
 aimed at.
 
 ```
@@ -451,7 +451,7 @@ payload data: so they are encrypted too, in a **second envelope**,
 
 It has its own nonce. It is written by another person, at another moment,
 often from another machine: folding it into the note's envelope would force
-re-encrypting a remark that nobody is allowed to rewrite.
+re-encrypting a note that nobody is allowed to rewrite.
 
 Reopening a note (`resolved=0`) sets `resolved_at` to NULL and
 `resolution_payload` to the empty string. The reply thread is not touched.
@@ -459,9 +459,9 @@ That is format 1's behaviour, word for word.
 
 ### 3.5 bis The title envelope
 
-A remark can carry a **title**: one line saying what it is ABOUT, written by
-whoever answers it. It exists because the only name a remark had was its
-`excerpt` — the text of the element it sits on — which says where the remark is
+A note can carry a **title**: one line saying what it is ABOUT, written by
+whoever answers it. It exists because the only name a note had was its
+`excerpt` — the text of the element it sits on — which says where the note is
 and never what is wrong with it, and which on a page rewritten since is a
 photograph of something that no longer exists.
 
@@ -474,11 +474,11 @@ with role `title`.
 
 Its own nonce, for the same three reasons as the resolution's: it is written by
 another person, at another moment, often from another machine. Folding it into
-the note's envelope would force re-encrypting a remark nobody is allowed to
+the note's envelope would force re-encrypting a note nobody is allowed to
 rewrite — and *nobody is allowed to* is the load-bearing half of that sentence.
 The action that writes it can reach this field and no other.
 
-A title is **replaceable**, unlike a remark: it describes a thing, it is not
+A title is **replaceable**, unlike a note: it describes a thing, it is not
 the thing. Writing over it is normal, and writing an empty one takes it off —
 the row returns to exactly the state it had before anybody titled it, and a
 reader falls back on the excerpt as before. There is therefore no third state
@@ -513,7 +513,7 @@ longer than the column is an error that loses the text in strict mode, and a
 **These thirteen numbers are not configuration.** They were keys of the
 server's configuration file until 2.14, and nine of them are the width of a
 MySQL column the day the table is created: raising one afterwards changed what
-the server accepted and not what it could store, so a remark passed every check
+the server accepted and not what it could store, so a note passed every check
 and died at the insert — a 500, and the text lost. They are constants in the
 code now, and a configuration file that still sets one is logged and ignored.
 What an operator meters is volume — how many notes, how many requests, how big
@@ -676,19 +676,19 @@ means an empty value. Dates are ISO 8601 with an explicit offset — exactly
 `Y-m-d\THH:MM:SS±HH:MM`, never a `Z` and never milliseconds. No decorative
 punctuation.
 
-**Blank lines are not separators, and reading them as such cuts remarks in
+**Blank lines are not separators, and reading them as such cuts notes in
 half.** A blank line precedes every note after the first AND every reply, so
 "blank line, therefore new note" splits a thread into pieces. Inside a `text`
-block a blank line belongs to the text: a remark with two paragraphs contains
+block a blank line belongs to the text: a note with two paragraphs contains
 one. The rule that resolves both: a blank line is held, and joins the text if a
 text line follows it, separates if a structure line does.
 
 **A line indented by at least the block's margin is text**, whatever it looks
-like — that is what lets a remark quote indented code. Only a line indented by
+like — that is what lets a note quote indented code. Only a line indented by
 LESS than the margin closes the block.
 
 The gap of **four** spaces between structure and text stays deliberate: at
-two, a remark beginning with the word "reply" would be indistinguishable from
+two, a note beginning with the word "reply" would be indistinguishable from
 the start of a reply.
 
 The reading rule is stated here, because format 1 left it implicit and a key
@@ -710,7 +710,7 @@ down here.
 
 **A key is only a key when what follows it is a space or the end of the line.**
 Without that, `notes 128` in the header reads as the key `note` with the value
-`s 128`, and the count of an export becomes a remark. The rule is not an
+`s 128`, and the count of an export becomes a note. The rule is not an
 addition to the "longest prefix" rule above, it is the half of it that makes it
 work.
 
@@ -781,9 +781,9 @@ notes 128
 `notes` counts ENTRIES — every note and every reply. A `threads <n>` line says
 how many notes those entries belong to, and it exists because the other number
 is read as an answer to a question it does not answer: a thread with two
-replies prints `notes 3`, and a reader concludes three remarks. Measured on
+replies prints `notes 3`, and a reader concludes three notes. Measured on
 seven assistants given a site to review: one nearly reported three open
-remarks where there was one. Both lines are written, because `notes` cannot be
+notes where there was one. Both lines are written, because `notes` cannot be
 changed — a reader of format 1 counts on it — and because a producer that
 emitted only the new one would leave that reader with nothing.
 
@@ -814,7 +814,7 @@ status open
 
 The keys it cannot fill are **absent**, which, by the contract, means exactly
 "empty value". No `text` line is emitted: a `text` line followed by nothing
-would announce an empty remark, which would be false. A reader that receives
+would announce an empty note, which would be false. A reader that receives
 this export therefore knows, unambiguously and with no special-case code, that
 it is missing the key.
 
@@ -836,7 +836,7 @@ meaning. Format-1 exports are therefore still valid as they stand, as a
 
 ### 5.4 What the export exposes
 
-Filled in, it contains names and internal remarks. It has no business on an
+Filled in, it contains names and internal notes. It has no business on an
 open site — that was true in format 1, it still is. What changes: in encrypted
 mode, the address `?action=text` returns nothing but the structure, and the
 genuinely readable document exists only on the machine that holds the key.
@@ -968,7 +968,7 @@ it. To reopen, we do not ask for the fixer's name in order to cancel the fix.
 **`title`** — `project`, `id`, plus `title_payload` in encrypted mode or
 `title` in plain mode. Neither is required: sending neither takes the title
 off. The **mode is not asked for**, exactly as for `resolve` and for the same
-reason -- a title attaches to a remark whose mode was fixed the day it was
+reason -- a title attaches to a note whose mode was fixed the day it was
 written, so a half-plain, half-encrypted database is titled row by row with
 nobody having to remember what the installation was that week.
 
@@ -1089,7 +1089,7 @@ id        22 base64url characters, drawn at random by that server the first
           time it has something to report, and kept. Derived from nothing.
 version   the server's version
 projects  how many projects it has ever carried
-notes     how many remarks it has ever carried, expired ones included
+notes     how many notes it has ever carried, expired ones included
 pages     how many pages those were on
 ```
 
@@ -1315,7 +1315,7 @@ Nothing that follows prevents implementing format 2. These are open questions,
 listed so that they do not close by accident.
 
 1. **Padding the envelopes.** The length of the envelope gives the length of
-   the remark, to within a few bytes. Padding to a multiple of 256 bytes would
+   the note, to within a few bytes. Padding to a multiple of 256 bytes would
    mask it, at the price of a length field in the clear and a cost in storage.
    Not specified: envelopes are not padded. If it is ever done, it is a JSON
    padding field, so no format number change.

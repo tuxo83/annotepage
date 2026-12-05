@@ -110,7 +110,7 @@ export class Params {
 }
 
 /** Reads a field, cleans it, bounds it. Over the length is a 400 GIVING the
- *  limit -- a silent truncation would drop the end of a remark unseen. */
+ *  limit -- a silent truncation would drop the end of a note unseen. */
 export function field(params, key, max, required, label, multiline = false) {
     const value = cleanText(params.get(key), multiline);
     if (value === '') {
