@@ -19,7 +19,7 @@
  *
  * ONE THING LEGITIMATELY DIFFERS, AND IT IS CHECKED RATHER THAN IGNORED.
  * Each page marks its own entry with aria-current="page" -- that is what tells
- * a screen reader which of the four you are on, and it MUST differ from page to
+ * a screen reader which of the five you are on, and it MUST differ from page to
  * page. The first version of this file compared the raw bytes and failed on a
  * healthy repository, which is the worst kind of guard: one that cries on
  * correct code teaches everyone to switch it off. So the attribute is removed
@@ -37,13 +37,14 @@
 
 import { readFileSync } from 'node:fs';
 
-/* The site: a header, a menu, the Source panel. Four pages, one block.
+/* The site: a header, a menu, the Source panel. Five pages, one block.
    The value beside each one is the href its own menu entry carries, which is
    what aria-current must sit on. */
 const PAGES = new Map([
     ['docs/index.html', '/'],
     ['docs/how-to-use-it.html', 'how-to-use-it.html'],
     ['docs/how-to-install-it.html', 'how-to-install-it.html'],
+    ['docs/embed.html', 'embed.html'],
     ['docs/questions.html', 'questions.html'],
 ]);
 
@@ -58,13 +59,13 @@ const APART = [
 
 /* CARRIES THE HEADER, BUT THE MENU DOES NOT NAME IT. A third case, between the
    two above: a real page of the site, with the shared header so a reader is not
-   stranded, yet absent from the four-entry menu on purpose -- its subject is
+   stranded, yet absent from the five-entry menu on purpose -- its subject is
    one a reader seeks out, not one the whole audience should meet in a menu that
    follows them everywhere. node.html (the Node server) is the first.
 
    It is checked like a page -- its header must match the others, byte for byte
    once aria-current is set aside -- with one difference that is verified rather
-   than forgiven: it carries aria-current on NO entry, because none of the four
+   than forgiven: it carries aria-current on NO entry, because none of the five
    is it. A day it gains a menu entry, it moves into PAGES and marks that entry;
    a day it loses its header, it moves into APART. Being in neither list is the
    one thing that is refused, for every page, which is why this list exists. */
@@ -143,7 +144,7 @@ for (const [page, block] of blocks) {
 
     if (marked.length !== 1) {
         failures.push(`${page} marks ${marked.length} menu entries with aria-current="page", `
-            + 'not one. That attribute is what tells a screen reader which of the four '
+            + 'not one. That attribute is what tells a screen reader which of the five '
             + `pages you are on.${marked.length ? ' Marked: ' + marked.join(', ') : ''}`);
         continue;
     }

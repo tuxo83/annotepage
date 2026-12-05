@@ -58,6 +58,7 @@ const bloc = (html, tag) => {
 const INTERNAL = { 'index.html': '/',
                    'how-to-install-it.html': 'how-to-install-it.html',
                    'how-to-use-it.html': 'how-to-use-it.html',
+                   'embed.html': 'embed.html',
                    'questions.html': 'questions.html' };
 
 /* THE MENU IS COMPARED. It used to be replaced by an empty tag before the
@@ -79,7 +80,7 @@ const INTERNAL = { 'index.html': '/',
    to itself, and none of the three needs an exception. */
 /* ONE ATTRIBUTE IS TAKEN OUT BEFORE COMPARING, AND IT IS CHECKED SEPARATELY
    RATHER THAN FORGIVEN. `aria-current="page"` is per-page by definition: the
-   menu names four pages, and on each of them one entry is the one you are
+   menu names five pages, and on each of them one entry is the one you are
    already on. Removing it here without looking would be the mistake this file
    was rewritten to undo -- so the loop further down asserts that it sits on the
    right entry, on every page, and nowhere else. Normalising and verifying are
