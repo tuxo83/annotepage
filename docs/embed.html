@@ -217,20 +217,19 @@ code:not(pre code) {
 <main>
     <div class="wrap">
         <h1>Embed annotepage in your app</h1>
-        <p class="lead">Four options let the tool sit inside a component you already have, rather than float over a whole page. Each is <strong>off by default</strong>: without it, the tool behaves exactly as it does today &mdash; same tag, same attributes, same format.</p>
-        <p class="dev-note">The developer page for putting annotepage inside an application or a component. Not what you came for?</p>
+        <p class="lead">Four options let the tool sit inside a component you already have, instead of floating over the page. Each is <strong>off by default</strong>.</p>
+        <p class="dev-note">The developer page for embedding annotepage in your app. Not what you came for?</p>
         <p class="see-out">
             <a class="more" href="/">What annotepage is<span class="arrow" aria-hidden="true">&rarr;</span></a>
         </p>
 
         <h2>One object, before the tag</h2>
-        <p class="part-intro">Two of the four options carry a live value &mdash; an element, a function &mdash; that a <code>data-</code> attribute cannot hold. They live in <code>window.annotepageConfig</code>, declared before the client loads, and never on a tag.</p>
+        <p class="part-intro"><code>frame</code> and <code>onChange</code> carry a live value &mdash; an element, a function &mdash; that a tag cannot hold, so they go in <code>window.annotepageConfig</code>, before the client loads.</p>
         <ol class="use-steps">
             <li>
                 <div>
                     <p class="cap">Declare it</p>
-                    <p class="say">The names are the attributes without <code>data-</code>.</p>
-                    <p class="say"><code>server</code> is <strong>required</strong> here: with no tag there is no file address to deduce one from.</p>
+                    <p class="say">The names are the attributes without <code>data-</code>. <code>server</code> is <strong>required</strong> here &mdash; there is no tag to deduce it from.</p>
                 </div>
                 <div>
                     <div class="snip">
@@ -248,10 +247,10 @@ code:not(pre code) {
                 </div>
             </li>
         </ol>
-        <p class="note">A page may carry both a tag and the object. They must then say the same thing &mdash; every setting the object writes has to be written on the tag, with the same value &mdash; or it is refused and the setting they disagree about is named. <code>frame</code> and <code>onChange</code> carry a live value and so live in the object <strong>alone</strong>; they are page wiring, not a statement about which project runs here, so they take no part in the <a href="questions.html#one-per-page">one&#8209;tool&#8209;per&#8209;page rule</a>.</p>
+        <p class="note">A page may carry both a tag and the object; they must then agree, or it is refused with the setting named. <code>frame</code> and <code>onChange</code> live in the object alone, and take no part in the <a href="questions.html#one-per-page">one&#8209;tool&#8209;per&#8209;page rule</a>.</p>
 
         <h2>Fix the signature &mdash; <code>author</code></h2>
-        <p class="part-intro">The signature, given once by the host. The &ldquo;your name&rdquo; field is then never shown, and every remark and reply is signed with this name. Left out, the name is asked for once and remembered, as before.</p>
+        <p class="part-intro">The host gives the name once. The &ldquo;your name&rdquo; field disappears, and every remark and reply is signed with it.</p>
         <ol class="use-steps">
             <li>
                 <div>
@@ -271,12 +270,12 @@ code:not(pre code) {
         </ol>
 
         <h2>Draw the panel in your element &mdash; <code>container</code></h2>
-        <p class="part-intro">Where the panel is drawn: a CSS selector (<code>data-container</code>, or <code>container</code>), or &mdash; in the object only &mdash; the <strong>element itself</strong>. The panel fills that element instead of floating, and there is <strong>no floating button</strong>: the host opens and closes annotation mode.</p>
+        <p class="part-intro">The panel fills an element of yours instead of floating, and there is <strong>no floating button</strong>: the host opens and closes annotation mode.</p>
         <ol class="use-steps">
             <li>
                 <div>
                     <p class="cap">Point it at an element</p>
-                    <p class="say">The panel is drawn inside it, at the element&rsquo;s own width.</p>
+                    <p class="say">A CSS selector (<code>data-container</code> or <code>container</code>), or &mdash; in the object &mdash; the element itself.</p>
                 </div>
                 <div>
                     <div class="snip">
@@ -292,8 +291,7 @@ code:not(pre code) {
             <li>
                 <div>
                     <p class="cap">Open and close it</p>
-                    <p class="say">When the tool is ready it sets a controller on the element and raises <code>annotepage:ready</code> on it.</p>
-                    <p class="say"><code>el.annotepage</code> carries <code>open()</code>, <code>close()</code>, <code>toggle()</code> and <code>isOpen</code>.</p>
+                    <p class="say">On <code>annotepage:ready</code>, the element gets a controller: <code>open()</code>, <code>close()</code>, <code>toggle()</code>, <code>isOpen</code>.</p>
                 </div>
                 <div>
                     <div class="snip">
@@ -308,14 +306,13 @@ box.<span class="at">addEventListener</span>(<span class="st">'annotepage:ready'
         </ol>
 
         <h2>Annotate a page in a sealed iframe &mdash; <code>frame</code></h2>
-        <p class="part-intro">An <code>&lt;iframe&gt;</code> (object only) whose page is annotated instead of this one. The tool splits in two: a <strong>head</strong> in the host page &mdash; the panel, the key, the crypto and the server &mdash; and a small companion, the <strong>hands</strong>, loaded inside the iframe, which does only the pointing, the numbers, the highlight, the scrolling and the anchoring.</p>
+        <p class="part-intro">An <code>&lt;iframe&gt;</code> (object only) whose page is annotated instead of this one. The tool splits: a <strong>head</strong> in the host page (panel, key, crypto, server) and a companion, the <strong>hands</strong>, inside the iframe (pointing, numbers, highlight, scroll, anchoring).</p>
         <ol class="use-steps">
             <li>
                 <div>
                     <p class="cap">The host page</p>
-                    <p class="say">The iframe is <strong>sealed</strong>: <code>sandbox="allow-scripts"</code>, <strong>without</strong> <code>allow-same-origin</code>.</p>
-                    <p class="say">So it reaches no network and no storage, and the host cannot touch its DOM.</p>
-                    <p class="say">The panel is drawn in <code>container</code>; the page path comes from <code>page</code>.</p>
+                    <p class="say">The iframe is <strong>sealed</strong>: <code>sandbox="allow-scripts"</code>, <strong>without</strong> <code>allow-same-origin</code> &mdash; no network, no storage, no reach into its DOM.</p>
+                    <p class="say">The panel draws in <code>container</code>; the page path comes from <code>page</code>, never from the iframe&rsquo;s URL.</p>
                 </div>
                 <div>
                     <div class="snip">
@@ -340,8 +337,7 @@ box.<span class="at">addEventListener</span>(<span class="st">'annotepage:ready'
             <li>
                 <div>
                     <p class="cap">Inside the iframe</p>
-                    <p class="say">The sandbox is sealed, so the companion cannot be injected &mdash; it has to be in that page&rsquo;s own HTML.</p>
-                    <p class="say">It holds no key and no note text.</p>
+                    <p class="say">The sealed sandbox can&rsquo;t be injected, so the companion sits in that page&rsquo;s own HTML.</p>
                 </div>
                 <div>
                     <div class="snip">
@@ -352,12 +348,11 @@ box.<span class="at">addEventListener</span>(<span class="st">'annotepage:ready'
                 </div>
             </li>
         </ol>
-        <p class="note"><strong>The key and the note text never enter the iframe.</strong> The head holds the key, the crypto and the server, in the host page; the hands only point, number, highlight, scroll and anchor. The two speak over one <code>postMessage</code> channel, each message namespaced and checked by the window it came from.</p>
-        <p class="note"><code>annotepage-frame.js</code> ships beside the client, in the same <a href="https://www.npmjs.com/package/annotepage-client" target="_blank" rel="noopener">annotepage-client</a> package and on the CDN. Serve it the way you serve <code>annotepage.js</code> &mdash; from your own origin, or pinned to a version on the CDN.</p>
-        <p class="note"><strong>The page path is yours to state, not the iframe&rsquo;s to reveal.</strong> The blind index &mdash; which page a remark belongs to &mdash; comes from the <code>page</code> option on the host side, never from the iframe&rsquo;s URL. Write it like a path: a single leading <code>/</code>, no space, no <code>..</code>.</p>
+        <p class="note"><strong>The key and the note text never enter the iframe.</strong> Head and hands speak over one <code>postMessage</code> channel, each message namespaced and checked by the window it came from.</p>
+        <p class="note"><code>annotepage-frame.js</code> ships in the <a href="https://www.npmjs.com/package/annotepage-client" target="_blank" rel="noopener">annotepage-client</a> package and on the CDN; serve it like <code>annotepage.js</code>.</p>
 
         <h2>React to a change &mdash; <code>onChange</code></h2>
-        <p class="part-intro">A function (object only), called when a remark is <strong>added, resolved or reopened</strong>, with <code>{ type, id, title, open, total }</code>: <code>type</code> is which of the three happened, <code>id</code> and <code>title</code> name the remark, and <code>open</code> and <code>total</code> are the counts the panel shows. The tool notifies nothing else; without it, nothing happens.</p>
+        <p class="part-intro">A function (object only), called when a remark is <strong>added, resolved or reopened</strong>, with <code>{ type, id, title, open, total }</code> &mdash; the event, the remark, and the panel&rsquo;s open and total counts. Nothing else is notified.</p>
         <ol class="use-steps">
             <li>
                 <div>
