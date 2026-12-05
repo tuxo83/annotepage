@@ -275,7 +275,23 @@ function proceed(first, run, index) {
            bridge to them now that the panel exists. The hands announce
            themselves (`ready`) when they boot, and the head catches them up
            then (startHeadBridge). Nothing here touches the iframe's DOM. */
-        if (ROLE === 'head' && FRAME_EL) startHeadBridge(FRAME_EL.contentWindow);
+        if (ROLE === 'head' && FRAME_EL) {
+            /* The seal is the integrator's to set, and the tool cannot enforce
+               it -- it did not create the iframe. But the one misconfiguration
+               that quietly undoes end-to-end safety is worth a word: a sandbox
+               granting allow-same-origin lets the hands reach storage and the
+               host, and no sandbox at all is no seal. A warning, not a refusal. */
+            const sandbox = (FRAME_EL.getAttribute && FRAME_EL.getAttribute('sandbox')) || '';
+            if (!sandbox) {
+                complain('the frame has no sandbox attribute; annotate only '
+                    + 'content you trust, or seal it with sandbox="allow-scripts".');
+            } else if (/(^|\s)allow-same-origin(\s|$)/.test(sandbox)) {
+                complain('the frame\'s sandbox grants allow-same-origin, which '
+                    + 'unseals it: the companion could then reach storage and the '
+                    + 'host. Remove allow-same-origin.');
+            }
+            startHeadBridge(FRAME_EL.contentWindow);
+        }
         if (first.ok) {
             totals = readTotals(first.data);
             retention = readRetention(first.data);

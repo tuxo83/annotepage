@@ -14,7 +14,6 @@
 import { readFileSync, writeFileSync, copyFileSync, rmSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { artifactAt } from './sri-context.mjs';
 
 const [pkg, version] = process.argv.slice(2);
 
@@ -66,10 +65,17 @@ if (pkg === 'mcp' && /^\d+\.\d+\.\d+$/.test(version)) {
 
 if (pkg === 'client') {
     /* Read BEFORE rebuilding: afterwards the file describes the new bundle, and
-       comparing it would be comparing the new digest with itself. */
-    const digestBefore = existsSync('client/dist/HASHES.txt')
-        ? readFileSync('client/dist/HASHES.txt', 'utf8').match(/sha384-[A-Za-z0-9+/=]+/)?.[0]
-        : null;
+       comparing it would be comparing the new digest with itself. BOTH old
+       digests -- the bundle's (first line) and the companion's (the "<prev>
+       frame" line) -- because the rewrite below replaces each by VALUE: a tag
+       carrying the old bundle digest is a bundle tag, one carrying the old
+       companion digest is a companion tag, and nothing has to be guessed from
+       the words around it. That determinism is the point (see the rewrite). */
+    const hashesBefore = existsSync('client/dist/HASHES.txt')
+        ? readFileSync('client/dist/HASHES.txt', 'utf8').split('\n') : [];
+    const digestBefore = (hashesBefore[0] || '').match(/sha384-[A-Za-z0-9+/=]+/)?.[0] || null;
+    const frameDigestBefore = (hashesBefore.find((l) => l.startsWith(previous + '  frame  ')) || '')
+        .match(/sha384-[A-Za-z0-9+/=]+/)?.[0] || null;
 
     /* The bundle carries the version, so it must be rebuilt BEFORE anything
        computes a digest from it. One build emits BOTH served files -- the full
@@ -87,11 +93,22 @@ if (pkg === 'client') {
     const frameDigest = 'sha384-' + createHash('sha384').update(frameBundle).digest('base64');
     console.log(`  rebuilt  companion ${frameBundle.length} bytes  ${frameDigest.slice(0, 22)}...`);
 
-    /* Which digest a line wants, from the artifact token nearest to it -- the
-       same reading check-sri does (artifactAt, tools/sri-context.mjs), so the
-       rewrite and the check agree on what each digest describes. */
-    const digestAround = (text, index) =>
-        artifactAt(text, index) === 'frame' ? frameDigest : digest;
+    /* THE REWRITE IS BY VALUE, NOT BY GUESS. A digest already in the tree is
+       replaced by the new digest of THE SAME FILE: the old bundle digest
+       becomes the new bundle digest, the old companion digest becomes the new
+       companion one. Nothing is inferred from the words around a digest.
+
+       This is deliberate, and it is the safety property: check-sri DOES read the
+       words around a digest (artifactAt) to decide which file it should match,
+       and if that reading were ever wrong AND the release had written by the
+       same reading, the two would agree on the wrong answer and the browser
+       would refuse the script in silence -- the project's cheapest catastrophe.
+       By rewriting on the value instead, a misreading in check-sri can only make
+       the CHECK fail loudly, never pass on a broken pin. A digest that matches
+       neither old value is left untouched, and check-sri then flags it. */
+    const rollDigest = (m) => m === digestBefore ? digest
+        : (frameDigestBefore && m === frameDigestBefore) ? frameDigest
+        : m;
 
     /* THE BROWSER PROOF, ON THE BUNDLE THAT IS ABOUT TO BE COPIED AND DIGESTED
        -- before anything else is written, so a refusal leaves only the version
@@ -175,13 +192,11 @@ if (pkg === 'client') {
         let text;
         try { text = readFileSync(file, 'utf8'); } catch { continue; }
         const before = text;
-        /* Each digest becomes the one for the file it names -- bundle or
-           companion -- read the same way check-sri reads it. A blind global
-           replace would stamp the bundle's digest onto a companion tag and
-           break it in silence. Digests are the same length, so rewriting one
-           does not shift the offsets the next is read at. */
-        text = text.replace(/sha384-[A-Za-z0-9+/=]+/g,
-            (_m, off) => digestAround(text, off));
+        /* Each digest is rolled from its OLD value to the new one of the same
+           file (rollDigest): the bundle's to the bundle's, the companion's to
+           the companion's. A blind global replace would stamp the bundle's
+           digest onto a companion tag and break it in silence. */
+        text = text.replace(/sha384-[A-Za-z0-9+/=]+/g, rollDigest);
         text = text.split(`annotepage-client-frame-${previous}.js`)
                    .join(`annotepage-client-frame-${version}.js`);
         text = text.split(`annotepage-client-${previous}.js`)

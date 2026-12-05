@@ -388,6 +388,7 @@ const main = async () => {
        about which project runs here. */
     const EMB_TAG = SITE + '/js/annotepage.js';
     const anElement = { nodeType: 1 };
+    const anIframe = { nodeType: 1, tagName: 'IFRAME' };
     const aFunction = function () {};
     check('author and container are read from a tag',
         (() => { const r = settingsOf({ src: EMB_TAG,
@@ -404,22 +405,26 @@ const main = async () => {
         (() => { const r = settingsOf({ global: { server: API, key: VECTOR_SALT, container: anElement } });
             return refusal(r) + '|' + r.got.CONTAINER_EL + '|' + JSON.stringify(r.got.CONTAINER); })(),
         'none|true|""');
-    check('frame takes an element and onChange a function, both handles',
+    check('frame takes an <iframe> and onChange a function, both handles',
         (() => { const r = settingsOf({ global: { server: API, key: VECTOR_SALT,
-            frame: anElement, onChange: aFunction } });
+            frame: anIframe, onChange: aFunction } });
             return refusal(r) + '|' + r.got.FRAME_EL + '|' + r.got.ON_CHANGE; })(),
         'none|true|true');
     check('a frame that is not an element is refused, by name',
         refusal(settingsOf({ global: { server: API, key: VECTOR_SALT, frame: '#f' } })),
+        'tag.config_element:frame');
+    check('a frame that is an element but NOT an <iframe> is refused, by name',
+        refusal(settingsOf({ global: { server: API, key: VECTOR_SALT,
+            frame: { nodeType: 1, tagName: 'DIV' } } })),
         'tag.config_element:frame');
     check('an onChange that is not a function is refused, by name',
         refusal(settingsOf({ global: { server: API, key: VECTOR_SALT, onChange: 'go' } })),
         'tag.config_function:onChange');
     check('an object-only option beside a configuring tag is not a disagreement',
         refusal(settingsOf({ src: EMB_TAG, dataset: { server: API, key: VECTOR_SALT },
-            global: { onChange: aFunction, frame: anElement } })), 'none');
+            global: { onChange: aFunction, frame: anIframe } })), 'none');
     check('frame and onChange added to a config do not change its identity',
-        settingsOf({ global: { server: API, project: ID, onChange: aFunction, frame: anElement } }).got.IDENTITY
+        settingsOf({ global: { server: API, project: ID, onChange: aFunction, frame: anIframe } }).got.IDENTITY
             === settingsOf({ global: { server: API, project: ID } }).got.IDENTITY, true);
     check('a container element does not change it either',
         settingsOf({ global: { server: API, project: ID, container: anElement } }).got.IDENTITY

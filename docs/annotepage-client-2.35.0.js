@@ -451,10 +451,18 @@
                     '"onChange" in window.annotepageConfig has to be a function. '
                     + 'Nothing was read from it.');
             } else if (name === 'frame') {
-                if (isElement(value)) pageHandles.frame = value;
+                /* AN <iframe>, AND NOTHING ELSE. Any other element has no
+                   contentWindow, so the head would have no window to pair the
+                   bridge with -- and a bridge started against `undefined` pairs
+                   with the FIRST window that speaks, whichever it is. The source
+                   pin is the whole defence (a sealed frame has a null origin, so
+                   origin cannot be the check); it must not be handed a non-frame
+                   that quietly removes it. Refused by its tag name, the one thing
+                   a div cannot fake. */
+                if (isElement(value) && value.tagName === 'IFRAME') pageHandles.frame = value;
                 else refuse('tag.config_element', { name: name },
-                    '"frame" in window.annotepageConfig has to be an element, the '
-                    + '<iframe> to annotate. Nothing was read from it.');
+                    '"frame" in window.annotepageConfig has to be an <iframe> '
+                    + 'element, the frame to annotate. Nothing was read from it.');
             } else if (name === 'container' && isElement(value)) {
                 // The element form of container; its selector form falls through to
                 // the string branch below and is a setting like any other.
@@ -3725,6 +3733,17 @@
 
     /* Wires the head to the iframe's window. Called once from the boot. */
     const startHeadBridge = (frameWindow) => {
+        /* No window to pair with. An <iframe> not yet in the document has a null
+           contentWindow; starting the bridge against nothing would let it pair with
+           the FIRST window that speaks -- the very de-pinning the source check
+           exists to prevent. Say so and do not start: the head has no hands until
+           there is a real frame window. (A non-<iframe> never reaches here: it is
+           refused where the option is read, in 00-preamble.) */
+        if (!frameWindow) {
+            complain('the frame has no contentWindow (is the <iframe> in the '
+                + 'document?); the panel will not connect to it.');
+            return;
+        }
         bridgeConnect(frameWindow);
         onBridge('ready', () => {
             // The hands (re)appeared -- a reload of the iframe rebuilds them. If the
@@ -6511,7 +6530,23 @@
                bridge to them now that the panel exists. The hands announce
                themselves (`ready`) when they boot, and the head catches them up
                then (startHeadBridge). Nothing here touches the iframe's DOM. */
-            if (ROLE === 'head' && FRAME_EL) startHeadBridge(FRAME_EL.contentWindow);
+            if (ROLE === 'head' && FRAME_EL) {
+                /* The seal is the integrator's to set, and the tool cannot enforce
+                   it -- it did not create the iframe. But the one misconfiguration
+                   that quietly undoes end-to-end safety is worth a word: a sandbox
+                   granting allow-same-origin lets the hands reach storage and the
+                   host, and no sandbox at all is no seal. A warning, not a refusal. */
+                const sandbox = (FRAME_EL.getAttribute && FRAME_EL.getAttribute('sandbox')) || '';
+                if (!sandbox) {
+                    complain('the frame has no sandbox attribute; annotate only '
+                        + 'content you trust, or seal it with sandbox="allow-scripts".');
+                } else if (/(^|\s)allow-same-origin(\s|$)/.test(sandbox)) {
+                    complain('the frame\'s sandbox grants allow-same-origin, which '
+                        + 'unseals it: the companion could then reach storage and the '
+                        + 'host. Remove allow-same-origin.');
+                }
+                startHeadBridge(FRAME_EL.contentWindow);
+            }
             if (first.ok) {
                 totals = readTotals(first.data);
                 retention = readRetention(first.data);

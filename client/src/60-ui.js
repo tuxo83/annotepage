@@ -115,6 +115,17 @@ const headEscape = () => {
 
 /* Wires the head to the iframe's window. Called once from the boot. */
 const startHeadBridge = (frameWindow) => {
+    /* No window to pair with. An <iframe> not yet in the document has a null
+       contentWindow; starting the bridge against nothing would let it pair with
+       the FIRST window that speaks -- the very de-pinning the source check
+       exists to prevent. Say so and do not start: the head has no hands until
+       there is a real frame window. (A non-<iframe> never reaches here: it is
+       refused where the option is read, in 00-preamble.) */
+    if (!frameWindow) {
+        complain('the frame has no contentWindow (is the <iframe> in the '
+            + 'document?); the panel will not connect to it.');
+        return;
+    }
     bridgeConnect(frameWindow);
     onBridge('ready', () => {
         // The hands (re)appeared -- a reload of the iframe rebuilds them. If the

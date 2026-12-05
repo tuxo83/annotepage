@@ -427,10 +427,18 @@ if (HAS_CONFIG && !CONFIG_FAILURE) {
                 '"onChange" in window.annotepageConfig has to be a function. '
                 + 'Nothing was read from it.');
         } else if (name === 'frame') {
-            if (isElement(value)) pageHandles.frame = value;
+            /* AN <iframe>, AND NOTHING ELSE. Any other element has no
+               contentWindow, so the head would have no window to pair the
+               bridge with -- and a bridge started against `undefined` pairs
+               with the FIRST window that speaks, whichever it is. The source
+               pin is the whole defence (a sealed frame has a null origin, so
+               origin cannot be the check); it must not be handed a non-frame
+               that quietly removes it. Refused by its tag name, the one thing
+               a div cannot fake. */
+            if (isElement(value) && value.tagName === 'IFRAME') pageHandles.frame = value;
             else refuse('tag.config_element', { name: name },
-                '"frame" in window.annotepageConfig has to be an element, the '
-                + '<iframe> to annotate. Nothing was read from it.');
+                '"frame" in window.annotepageConfig has to be an <iframe> '
+                + 'element, the frame to annotate. Nothing was read from it.');
         } else if (name === 'container' && isElement(value)) {
             // The element form of container; its selector form falls through to
             // the string branch below and is a setting like any other.
