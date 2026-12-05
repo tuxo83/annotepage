@@ -219,8 +219,13 @@ if (pkg === 'client') {
        served by a CDN learns that a newer one exists. Nothing wrote it: it said
        2.2.0 while the client was 2.14.1, so the mechanism had been inert for
        twelve minor versions -- a client compares three numbers, sees an older
-       one, and stays silent. It is written here, with everything else. */
-    if (pkg === 'client') {
+       one, and stays silent. It is written here, with everything else.
+
+       A pre-release is NOT announced, mirroring MCP_VERSION above: the file's
+       shape is three numbers, the client refuses an announced pre-release on
+       anybody's site, and the candidate on the `next` lane must leave the
+       announcement sitting on the last stable release. */
+    if (pkg === 'client' && /^\d+\.\d+\.\d+$/.test(version)) {
         const announced = 'server/webroot/CLIENT_VERSION';
         writeFileSync(announced, version + '\n');
         console.log(`  ${announced}`);

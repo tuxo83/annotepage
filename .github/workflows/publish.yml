@@ -241,6 +241,40 @@ jobs:
         # nothing and would suggest it is what produces it.
         run: |
           set -eu
+          version="$(node -p "require('./package.json').version")"
+
+          # THE BRANCH AND THE TAG ARE ONE CONTRACT, ENFORCED HERE.
+          #
+          # The dist-tag below is derived from the version's shape, and that was
+          # the whole isolation: a plain version pushed to `next` still went to
+          # `latest` -- to every production install -- because the string had no
+          # hyphen. The two branches pointed at the same place. So the branch is
+          # held to the shape it is allowed to publish:
+          #
+          #   main  publishes ONLY stable  x.y.z        (-> latest)
+          #   next  publishes ONLY pre-releases x.y.z-* (-> next)
+          #
+          # A wrong pairing is refused here, before anything goes online, naming
+          # the cause. This fires only when there is a version to publish, so an
+          # ordinary push that changes nothing never trips it.
+          #
+          # workflow_dispatch runs with github.ref set to the branch it was
+          # launched on, so the same contract holds for a hand-forced release on
+          # main or next. Dispatched on any other branch there is no contract to
+          # apply, and the registry question below still refuses a double
+          # publish -- the safe default for the manual escape hatch.
+          case "${{ github.ref }}" in
+            refs/heads/main)
+              case "${version}" in
+                *-*) echo "::error::${version} is a pre-release; the main branch publishes only stable x.y.z (-> latest). Push pre-releases to 'next'."; exit 1 ;;
+              esac ;;
+            refs/heads/next)
+              case "${version}" in
+                *-*) : ;;
+                *) echo "::error::${version} is a stable release; the next branch publishes only pre-releases x.y.z-<pre> (-> the npm 'next' tag). Push stable releases to 'main'."; exit 1 ;;
+              esac ;;
+          esac
+
           # THE DIST-TAG IS DERIVED FROM THE VERSION, NEVER ASSUMED.
           #
           # `npm publish` with no --tag moves `latest` -- including for a
@@ -254,7 +288,6 @@ jobs:
           # last stable one -- semver ranges exclude pre-releases -- and
           # `@next` is how the beta is asked for. jsDelivr resolves npm
           # dist-tags, verified against a package that publishes both.
-          version="$(node -p "require('./package.json').version")"
           case "${version}" in
             *-*) echo "pre-release ${version}: publishing under the 'next' tag"
                  npm publish --tag next ;;

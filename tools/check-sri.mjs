@@ -148,7 +148,14 @@ for (const file of files) {
    bundle, every digest in the repository still agrees with the bundle and
    disagrees with the file being served. The page would look right and the
    script would be refused by every browser. Compare the bytes, not the name. */
-const served = files.filter(f => /^docs\/annotepage-client-[\d.]+\.js$/.test(f));
+/* The version in the filename may be a pre-release -- release.mjs writes
+   docs/annotepage-client-2.35.0-rc.1.js on the `next` lane, exactly as it names
+   the package -- so the enumeration has to admit the hyphen or the rc's served
+   copy is never counted and the check fails for the candidate it should pass.
+   Only the ENUMERATION widens: the bytes below are still compared whole. The
+   version is anchored to a leading digit so `-frame-` copies (a letter after
+   the prefix) stay out of this set and keep their own below. */
+const served = files.filter(f => /^docs\/annotepage-client-\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?\.js$/.test(f));
 for (const copy of served) {
     /* Tracked but gone from disk: exactly what a release looks like halfway
        through, once the previous version's file is removed and before the commit.
@@ -180,7 +187,7 @@ if (!existsSync(wanted)) {
    that never reports. Only when a companion is built: before it ships there is
    no served copy to want. */
 if (expectedFrame) {
-    const frameServed = files.filter(f => /^docs\/annotepage-client-frame-[\d.]+\.js$/.test(f));
+    const frameServed = files.filter(f => /^docs\/annotepage-client-frame-\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?\.js$/.test(f));
     for (const copy of frameServed) {
         if (!existsSync(copy)) continue;
         if (!readFileSync(copy).equals(readFileSync(FRAME_BUNDLE))) {
