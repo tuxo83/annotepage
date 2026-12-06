@@ -1746,9 +1746,11 @@ const main = async () => {
     /* FRAME RECONNECT: the head's 'ready' handler, with the real bridge
        (55-bridge) and a fake window. When the hands say they are ready -- a
        fresh iframe, OR the SAME iframe after the host reloaded its src with
-       nobody calling configure -- the head catches them up EXACTLY as a redraw
-       would: the markers always (the badges show outside annotation mode too),
-       and pointing only when the reader is in annotation mode. */
+       nobody calling configure -- the head puts the numbers back IF the reader
+       is in annotation mode (the only time badges show): pointing on and the
+       markers handed over. Outside mode there is nothing on the page to
+       restore, so nothing is sent. This is what makes a reloaded iframe
+       reconnect on its own, no configure() call. */
     {
         const bridgeSrc = readFileSync(join(SRC, '55-bridge.js'), 'utf8');
         const uiSrc = readFileSync(join(SRC, '60-ui.js'), 'utf8');
@@ -1777,8 +1779,8 @@ const main = async () => {
                 pointing: probe.sent.filter((m) => m.type === 'pick:on').length };
         };
         const off = onReady(false);
-        check('frame reconnect: ready outside annotation mode re-sends the markers, no pointing',
-            off.markers + ' ' + off.pointing, '1 0');
+        check('frame reconnect: ready outside annotation mode puts nothing back (no badges show then)',
+            off.markers + ' ' + off.pointing, '0 0');
         const on = onReady(true);
         check('frame reconnect: ready in annotation mode re-sends the markers AND turns pointing on',
             on.markers + ' ' + on.pointing, '1 1');

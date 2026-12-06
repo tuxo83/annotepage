@@ -128,14 +128,17 @@ const startHeadBridge = (frameWindow) => {
     }
     bridgeConnect(frameWindow);
     onBridge('ready', () => {
-        /* The hands (re)appeared. A reload of the iframe rebuilds them from
-           nothing -- and the host may reload the SAME iframe (its src changes)
-           with nobody calling configure. Catch them up EXACTLY as a redraw
-           would: the markers ALWAYS -- the badges show outside annotation mode
-           too, so a reconnect that sent nothing would drop the numbers -- and
-           pointing only if the reader is in annotation mode. */
-        sendMarkers();
-        if (mode) bridgeSend('pick:on', pickPayload());
+        /* The hands (re)appeared -- a reload of the iframe rebuilds them from
+           nothing, and the host may reload the SAME iframe (its src changes)
+           with nobody calling configure. The badges only ever show in
+           annotation mode (drawMarkers, 58-hands), so that is exactly when a
+           reconnect has numbers to put back: turn pointing on and hand over the
+           current markers. Outside mode there is nothing on the page to
+           restore, and nothing is sent. */
+        if (mode) {
+            bridgeSend('pick:on', pickPayload());
+            sendMarkers();
+        }
     });
     onBridge('picked', (d) => headPicked(d));
     onBridge('tapped', (d) => headTapped(d));

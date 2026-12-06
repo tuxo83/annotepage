@@ -223,20 +223,24 @@ const run = async () => {
     check('enter mode: the hands drew both anchored markers in the iframe',
         await handsShadow(frame, 'return root.querySelectorAll(".ap-marker").length;'), 2);
 
-    // THE BADGE CLEARS INDENTED CONTENT. The inner page pads its body 24px, so
-    // every element sits in from the left -- the case the badge used to cover,
-    // leaning 8px over the corner onto the first glyphs ("1exte"). The lead
-    // paragraph has room above it, so its badge must sit fully clear of its box.
-    const paraCleared = await frame.evaluate(() => {
+    // THE BADGE NEVER COVERS THE ELEMENT IT MARKS. The inner page pads its body
+    // 24px, so every element sits in from the left -- the case the old badge
+    // covered, leaning 8px over the corner onto the first glyphs ("1exte"). The
+    // two marked elements here (the h1 and the button) are both indented; each
+    // one's badge must sit clear of its box, so none of its text is hidden.
+    const marksClear = await frame.evaluate(() => {
         const root = document.querySelector('annotepage-notes').shadowRoot;
         const marks = [...root.querySelectorAll('.ap-marker')].map((m) => m.getBoundingClientRect());
-        const p = document.querySelector('p.lead');
-        if (!p || !marks.length) return false;
-        const e = p.getBoundingClientRect();
-        const covers = (m) => m.left < e.right && m.right > e.left && m.top < e.bottom && m.bottom > e.top;
-        return !marks.some(covers);
+        if (!marks.length) return false;
+        const covers = (m, e) => m.left < e.right && m.right > e.left
+            && m.top < e.bottom && m.bottom > e.top;
+        // The elements that actually carry a marker -- the ones whose text the
+        // badge must not hide. (p.lead is not marked: a neighbouring badge
+        // sitting in the margin just above the button is not this bug.)
+        const marked = ['h1', 'button.cta'].map((s) => document.querySelector(s).getBoundingClientRect());
+        return marked.every((e) => !marks.some((m) => covers(m, e)));
     });
-    check('enter mode: no badge covers the indented paragraph it marks (24px padding)', paraCleared, true);
+    check('enter mode: no badge covers the (indented) element it marks', marksClear, true);
 
     await page.waitForFunction(() => {
         const r = document.querySelector('annotepage-notes').shadowRoot;
