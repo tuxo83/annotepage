@@ -674,7 +674,12 @@ const PATH_PREFIX = read('path');
 /* The page this document says it is, or '' when it says nothing and the
    address answers (see THE PAGE, above, where it was judged). One reader:
    pagePath() in 20-crypto, which is the only place a page comes from. */
-const DECLARED_PAGE = read('page');
+/* `let`, not `const`: box.annotepage.configure({ page }) sets it again while the
+   page stays open (90-boot), which is how a single-page app points the tool at
+   the document it just opened. pagePath() returns it whenever it is set, so the
+   configured page is kept the way a declared one is -- a later URL change does
+   not fight it. */
+let DECLARED_PAGE = read('page');
 
 /* The project origins. The real lock is the server's (FORMAT.md section
    6.2); this one only avoids talking to a server that is going to say no,
@@ -754,7 +759,11 @@ let ROLE = FRAME_EL ? 'head' : 'full';
    The viewport size is read AT SEND TIME and not here: the person may have
    resized, or flipped their phone, between the page load and the note.
    What counts is the size they had in front of them. */
-const SITE_VERSION = read('version');
+/* `let`, not `const`: box.annotepage.configure({ version }) sets it again while
+   the page stays open (90-boot). It is a label on the notes and decides which
+   resolved ones count as deployed (alreadyDeployed, 60-ui); nothing else reads
+   it, so changing it moves notes between open and history and no more. */
+let SITE_VERSION = read('version');
 const ENVIRONMENT = read('environment');
 const currentViewport = () =>
     String(window.innerWidth || 0) + 'x' + String(window.innerHeight || 0);

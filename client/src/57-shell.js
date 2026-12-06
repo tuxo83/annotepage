@@ -273,14 +273,26 @@ const buildUi = () => {
     };
 
     if (ROLE !== 'hands') applySide();
-    if (dockEl) publishController();
+    if (ROLE !== 'hands') publishController();
 };
 
-/* THE HOST PAGE'S HANDLE ON A DOCKED TOOL. With no floating button, the page is
-   what opens and closes annotation mode, so the tool hands it a small controller
-   ON THE CONTAINER ELEMENT and raises a `ready` event on it. The event may be
-   missed by a listener attached too late; the handle is a property as well, so
-   the page can either wait for the event or read `el.annotepage` when it likes.
+/* THE HOST PAGE'S HANDLE ON THE TOOL. The page is handed a small controller to
+   open and close annotation mode, point the tool at another page or version,
+   and take it down -- and a `ready` event is raised when it is there. The event
+   may be missed by a listener attached too late; the handle is a property as
+   well, so the page can either wait for the event or read `.annotepage` when it
+   likes.
+
+   ON THE ELEMENT THE TOOL CREATES, in every mode. A single-page app then always
+   has one way in -- the `<annotepage-notes>` element the tool appends -- whether
+   the tool floats or is docked:
+
+       const box = document.querySelector('annotepage-notes');
+       box.annotepage.configure({ page: '/docs/budget.html' });
+
+   AND ON THE CONTAINER TOO, when the page handed one over (the container
+   option): a page that passed its own element reads the handle on it, which is
+   what the docs have always shown.
 
        const box = document.querySelector('#notes');
        const wire = () => myButton.onclick = () => box.annotepage.toggle();
@@ -288,25 +300,33 @@ const buildUi = () => {
 
    Nothing here reaches into the page; the page reaches into nothing of ours. */
 const publishController = () => {
-    if (!dockEl) return;
     const controller = {
         open: () => { if (!mode) enterMode(); },
         close: () => { if (mode) leaveMode(); },
         toggle: () => toggleMode(),
-        get isOpen() { return mode; }
+        get isOpen() { return mode; },
+        configure: (options) => reconfigure(options),
+        destroy: () => teardown()
     };
-    try {
-        dockEl.annotepage = controller;
-    } catch (e) {
-        // A frozen or exotic element we cannot write a property on: the event
-        // below still fires, and the page can keep its own reference from it.
-    }
-    try {
-        dockEl.dispatchEvent(new CustomEvent('annotepage:ready', {
-            detail: { annotepage: controller }
-        }));
-    } catch (e) {
-        // CustomEvent absent (it is everywhere the tool runs) or dispatch
-        // refused: the property above remains the way in.
-    }
+    // The host is the one element always present; the container, when there is
+    // one, carries the handle too and is not the host.
+    const targets = [host];
+    if (dockEl && dockEl !== host) targets.push(dockEl);
+    targets.forEach((el) => {
+        if (!el) return;
+        try {
+            el.annotepage = controller;
+        } catch (e) {
+            // A frozen or exotic element we cannot write a property on: the
+            // event below still fires, and the page keeps its reference from it.
+        }
+        try {
+            el.dispatchEvent(new CustomEvent('annotepage:ready', {
+                detail: { annotepage: controller }
+            }));
+        } catch (e) {
+            // CustomEvent absent (it is everywhere the tool runs) or dispatch
+            // refused: the property above remains the way in.
+        }
+    });
 };

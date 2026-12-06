@@ -128,6 +128,64 @@ const withdraw = () => {
     ui = null;
 };
 
+/* box.annotepage.destroy(): take the tool down and GIVE THE DOCUMENT BACK.
+   withdraw() already drops everything this copy holds -- the element, the
+   annotation-mode listeners, the repeating timer, the host watcher. Clearing
+   the slot is the rest: the page listeners installed once per document go quiet
+   with it (they read the slot when they fire, 85-pages), and a later boot -- a
+   new tag, or configure() -- can claim the document again. Idempotent: a second
+   call withdraws nothing and clears an already-clear slot. */
+const teardown = () => {
+    // A boot still on the network belongs to the tool that is leaving.
+    bootRun += 1;
+    withdraw();
+    slotOf(document).copy = null;
+};
+
+/* box.annotepage.configure(options): point the running tool at another PAGE, or
+   stamp its notes with another VERSION, without a reload -- for a single-page
+   app that opens one document after another in the same window. Only the keys
+   given change; the rest stays. Returns a promise that settles when the change
+   has taken, so the caller can await the new page's list.
+
+   `key` (another project) and `frame` (another iframe) touch the identity, the
+   key derivation and the bridge to the iframe -- the most delicate code here --
+   and are a second pass. They are REFUSED rather than half-applied, so a call
+   that names one changes nothing. */
+const reconfigure = (options) => {
+    const opts = (options && typeof options === 'object') ? options : {};
+    if ('key' in opts || 'frame' in opts) {
+        return Promise.reject(new Error(
+            'annotepage.configure: "key" and "frame" are not supported yet; '
+            + 'for now configure() changes "page" and "version".'));
+    }
+    if ('version' in opts) {
+        SITE_VERSION = String(opts.version);
+        // Nothing is re-fetched: the notes are the same. What changes is which
+        // resolved ones count as deployed, and so which sit in the history
+        // (alreadyDeployed, 60-ui). A redraw re-reads exactly that.
+        if (ui) redraw();
+    }
+    if ('page' in opts) {
+        const page = String(opts.page);
+        // The shape a declared page must have, and no prefix: an explicit call
+        // is the intent itself, not a template shared across a path.
+        if (pageProblem(page, '')) {
+            return Promise.reject(new Error(
+                'annotepage.configure: "page" is not a page path (a single '
+                + 'leading slash, no "..", ' + MAX_PAGE + ' characters at most).'));
+        }
+        DECLARED_PAGE = page;
+        PAGE_PATH = pagePath();
+        // Running: re-list for the new page through the very path a router's
+        // pushState takes (changePage, 85-pages) -- old notes cleared before the
+        // new ones arrive, a half-written note dropped, the panel kept open. Not
+        // running yet: the declared page is set, and the boot to come reads it.
+        if (keys && ui) return changePage();
+    }
+    return Promise.resolve();
+};
+
 /** The one reading of bootIsStale (85-pages) this file makes, against the
     boot and the page as they are now. */
 const staleBoot = (run, index) => bootIsStale({

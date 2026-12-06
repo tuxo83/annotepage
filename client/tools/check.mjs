@@ -1105,6 +1105,13 @@ const main = async () => {
             const clearLayer = () => { if (root) ui = null; };
             const openTagScreen = () => {}, openSaltScreen = () => {}, openSetupScreen = () => {},
                 openContextScreen = () => {};
+            // configure({ page }) reads these from 00-preamble in the build; the
+            // harness does not load it, so they are stubbed to just what the
+            // page branch of reconfigure() needs.
+            let DECLARED_PAGE = '';
+            const MAX_PAGE = 300;
+            const pageProblem = (page) => (page.length > MAX_PAGE
+                || page.indexOf('..') !== -1 || page.charAt(0) !== '/') ? 'shape' : '';
         `;
         const run = new Function('window', 'document', 'h', 'Date', 'FORMAT', 'TOOL_VERSION', 'SITE_VERSION',
             ['\'use strict\';', stubs, read('10-utils.js'), read('30-state.js'), read('80-upgrade.js'),
@@ -1203,6 +1210,125 @@ const main = async () => {
         b.fn('stepAside')();
         check('start() and stepAside() each raise the run', (afterStart - before) + ' ' + (b.run('bootRun') - afterStart),
             '1 1');
+    }
+
+    /* -- configure() and destroy(): the single-page-app controller ----------
+       box.annotepage.configure/destroy run through the same boot and navigation
+       machinery as everything above -- no second engine. Reviewed for data left
+       behind (Thomas), inertness when uncalled (Victor) and reuse (Paul). */
+
+    // destroy(): the tool leaves and the document is handed back. withdraw()
+    // takes the element and the listeners down; clearing the slot is what lets
+    // a later boot claim the page again.
+    {
+        const b = bootHarness();
+        b.fn('buildHost')();
+        b.run('ui = {}; mode = true');
+        b.run('slotOf(document).copy = { identity: "harness" }');
+        const before = b.run('bootRun');
+        b.fn('teardown')();
+        check('destroy: the host is gone, the slot is freed, a boot in flight is made stale',
+            [b.run('host') === null, b.run('slotOf(document).copy') === null,
+                b.run('bootRun') - before].join(' '),
+            'true true 1');
+    }
+    {
+        const b = bootHarness();
+        b.fn('buildHost')();
+        b.run('ui = {}; mode = true');
+        b.fn('teardown')();
+        let threw = '';
+        try { b.fn('teardown')(); } catch (e) { threw = e.message; }
+        check('destroy: a second call is harmless', (b.run('host') === null) + ' ' + threw, 'true ');
+    }
+
+    // configure({ version }): the label is set and the panel redrawn -- the
+    // resolved-by-version standing re-read -- with NOTHING asked of the network.
+    {
+        const b = bootHarness();
+        b.run('ui = {}');
+        let drew = false;
+        b.h.onDraw = () => { drew = true; };
+        const r = outcome(b.fn('reconfigure')({ version: '3.2.0' }));
+        await flush();
+        check('configure({version}): the label changes, the panel is redrawn live, no list is fetched',
+            [b.run('SITE_VERSION'), drew, b.h.waiting('call:list'), r.state].join(' '),
+            '3.2.0 true 0 resolved');
+    }
+
+    // configure({ page }): a running tool re-lists for the new page through
+    // changePage -- the router's own path -- clearing the old notes first.
+    {
+        const b = bootHarness();
+        b.run('keys = { indexKey: 1 }; ui = {}; notes = [{ id: "old" }]; PAGE_INDEX = "I"');
+        const r = outcome(b.fn('reconfigure')({ page: '/other.html' }));
+        await flush();
+        check('configure({page}): the old notes are dropped and the new index is awaited',
+            [b.run('notes.length'), JSON.stringify(b.run('PAGE_INDEX')), b.h.waiting('index')].join(' '),
+            '0 "" 1');
+        b.h.land('index', 'J');
+        await flush();
+        check('configure({page}): once the index lands it asks for the new page\'s list',
+            b.h.waiting('call:list') >= 1 ? 'listing' : 'not', 'listing');
+        b.h.land('call:list', { ok: true, data: {} });
+        await flush();
+        b.h.land('decrypt', []);
+        await flush();
+        check('configure({page}): the promise settles on the new list', r.state, 'resolved');
+    }
+
+    // configure({ key }) / configure({ frame }): the delicate half, refused for
+    // now rather than half-applied -- a call naming one changes nothing at all.
+    {
+        const b = bootHarness();
+        b.run('ui = {}');
+        const r = outcome(b.fn('reconfigure')({ key: 'another', page: '/x.html' }));
+        await flush();
+        check('configure({key}) is refused, and the page in the same call is not applied either',
+            (r.state.indexOf('rejected') === 0) + ' ' + b.run('DECLARED_PAGE === ""'),
+            'true true');
+    }
+
+    // Inert when nobody calls it right: an empty call touches nothing.
+    {
+        const b = bootHarness();
+        b.run('ui = {}; notes = [{ id: "kept" }]; SITE_VERSION = "1"');
+        const r = outcome(b.fn('reconfigure')({}));
+        await flush();
+        check('configure({}): an empty call changes nothing and resolves',
+            [b.run('notes.length'), b.run('SITE_VERSION'), b.h.waiting('index'), r.state].join(' '),
+            '1 1 0 resolved');
+    }
+
+    // A malformed page is refused clearly, not applied by halves.
+    {
+        const b = bootHarness();
+        b.run('keys = { indexKey: 1 }; ui = {}');
+        const r = outcome(b.fn('reconfigure')({ page: '../secret' }));
+        await flush();
+        check('configure({page}) with a malformed page is refused, and nothing changes',
+            [(r.state.indexOf('rejected') === 0), b.run('DECLARED_PAGE === ""'),
+                b.h.waiting('index')].join(' '),
+            'true true 0');
+    }
+
+    // destroy() is a reset: a list already on the network must not repaint once
+    // the tool is gone. withdraw() drops the panel; redraw then draws nothing.
+    {
+        const b = bootHarness();
+        b.fn('buildHost')();
+        b.run('keys = { indexKey: 1 }; ui = {}; PAGE_INDEX = "I"');
+        const listing = outcome(b.fn('reload')());
+        await flush();
+        let drew = false;
+        b.h.onDraw = () => { drew = true; };
+        b.fn('teardown')();
+        b.h.land('call:list', { ok: true, data: {} });
+        await flush();
+        b.h.land('decrypt', [{ id: 'late' }]);
+        await flush();
+        check('destroy: a list already in flight does not redraw after the tool is gone',
+            drew + ' ' + (b.run('host') === null) + ' ' + listing.state, 'false true resolved');
     }
 
     /* keepHostAttached, against the two sites the second review described. */
