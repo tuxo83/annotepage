@@ -51,6 +51,23 @@ test('every store method api.php calls exists on the Node store', { skip: !haveP
         'api.php calls store methods the Node store does not have: ' + missing.join(', '));
 });
 
+test('api.php refuses an undeclared project before dispatching the action', { skip: !havePhp && 'PHP source not beside the package' }, () => {
+    const php = readFileSync(apiPhp, 'utf8');
+    // The non-list refusal: "Project unknown to this server:" + a 404. (The
+    // list case ends in a period, not a colon, and keeps quiet instead.)
+    const refusal = php.indexOf('Project unknown to this server:');
+    assert.ok(refusal !== -1, 'api.php has no undeclared-project refusal');
+    assert.match(php.slice(refusal, refusal + 200), /404/,
+        'the undeclared-project refusal must be a 404');
+    // It must guard BEFORE the action switch -- otherwise an action would run
+    // for a project the instance does not declare. This is the PHP side of the
+    // isolation the Node handler tests cover action by action.
+    const dispatch = php.indexOf('switch ($action)');
+    assert.ok(dispatch !== -1, 'could not find the action switch in api.php');
+    assert.ok(refusal < dispatch,
+        'the undeclared-project refusal must precede the action switch in api.php');
+});
+
 test('the known actions match api.php (update excepted, which is not ported)', { skip: !havePhp && 'PHP source not beside the package' }, async () => {
     const php = readFileSync(apiPhp, 'utf8');
     const m = /\$actions = array\(([^)]*)\)/.exec(php);

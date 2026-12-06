@@ -65,11 +65,59 @@ test('diagnostic off makes the action not exist', async () => {
     assert.match(await res.text(), /Unknown action/);
 });
 
+const UNKNOWN = 'ZZZ1kZ3xNvA9dLpEqKf2Zt';
+
 test('list of an unknown project is a quiet 200 inactive', async () => {
-    const res = await get(server(), `action=list&project=ZZZ1kZ3xNvA9dLpEqKf2Zt&index=${IDX}`);
+    const res = await get(server(), `action=list&project=${UNKNOWN}&index=${IDX}`);
     assert.equal(res.status, 200);
     const body = await json(res);
     assert.deepEqual([body.ok, body.active], [false, false]);
+});
+
+// PROJECT ISOLATION, ACTION BY ACTION. An instance serves only the projects it
+// declares; for any other, `list` keeps quiet (above) and every writing or
+// reading action refuses with a 404. Only `list` was covered before -- the four
+// below close that gap, so one instance can never be made to serve another's
+// project through add, resolve, title or export. (Reviewed by Thomas, isolation.)
+test('add to an unknown project is refused with 404', async () => {
+    const res = await post(server(), 'action=add', {
+        project: UNKNOWN, mode: 'plain', index: IDX,
+        page: '/en/contact.html', author: 'Reviewer', text: 'x',
+    });
+    assert.equal(res.status, 404);
+    assert.match(await res.text(), /Project unknown to this server/);
+});
+
+test('resolve on an unknown project is refused with 404', async () => {
+    const res = await post(server(), 'action=resolve', {
+        project: UNKNOWN, id: '1', resolved: '1',
+    });
+    assert.equal(res.status, 404);
+    assert.match(await res.text(), /Project unknown to this server/);
+});
+
+test('title on an unknown project is refused with 404', async () => {
+    const res = await post(server(), 'action=title', {
+        project: UNKNOWN, id: '1', title: 'x',
+    });
+    assert.equal(res.status, 404);
+    assert.match(await res.text(), /Project unknown to this server/);
+});
+
+test('text export of an unknown project is refused with 404', async () => {
+    const res = await get(server(), `action=text&project=${UNKNOWN}`);
+    assert.equal(res.status, 404);
+    assert.match(await res.text(), /Project unknown to this server/);
+});
+
+// The one exception, and it is deliberate: diagnostic is NOT project-scoped --
+// it is what you question when nothing is configured, so it answers even for a
+// project the instance does not declare. Locked so it stays that way.
+// (Reviewed by Victor, retrocompat.)
+test('diagnostic ignores the project and answers even for an unknown one', async () => {
+    const res = await get(server(), `action=diagnostic&project=${UNKNOWN}`);
+    assert.equal(res.status, 200);
+    assert.match(await res.text(), /tool annotepage/);
 });
 
 test('list of a known empty project is ok with the envelope and totals', async () => {
