@@ -10,4 +10,4 @@ Chacun son domaine, sur les pages et sur le code. Ils ne jugent pas l'allure gé
 | Thomas | Sécurité et données | [thomas.md](thomas.md) |
 | Victor | Rétrocompatibilité | [victor.md](victor.md) |
 | Rose | Voix éditoriale | [rose.md](rose.md) |
-| Karim | Publication et intégrité | [karim.md](karim.md) |
+| Olivier | Publication et intégrité | [olivier.md](olivier.md) |

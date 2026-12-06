@@ -8,7 +8,7 @@ _Revue demandée après l'échec des vérifications sur le réalignement de `nex
 - Confirmé par l'API GitHub : ce commit **n'a jamais atteint GitHub**. Le même arbre sur `main` (`7c185b7`) est passé côté appareil **et** sur GitHub Actions (`check` + `browser`).
 - Même code, deux verdicts : c'est un échec **non déterministe**, donc une **instabilité**, pas une régression.
 
-## Ce qui est instable — Karim (publication et intégrité)
+## Ce qui est instable — Olivier (publication et intégrité)
 
 - `tools/check-navigation-browser.mjs` contient **28 `await sleep(N)` à durée fixe** (800, 1200, 2500, 4000, 4500 ms…) suivis d'une assertion, et **deux délais durs « frozen »** : `Promise.race([ page.evaluate(...), sleep(5000).then(() => 'frozen') ])` (lignes 838-841 et 858-861).
 - Ces budgets sont calibrés pour une machine **au repos**. L'appareil travaille en parallèle (parley, git, autres vérifications). Un `page.evaluate` pourtant trivial qui dépasse 5 s **sous charge** renvoie « frozen » et fait échouer un test alors que rien n'est gelé ; un `sleep(4000)` qui ne suffit pas à laisser l'état se stabiliser fait échouer une assertion alors que le comportement est juste.
