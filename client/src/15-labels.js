@@ -96,6 +96,7 @@ ns.defaultLabels = {
         'This server keeps a thread for {n} days after its last message, then '
         + 'removes it. Nobody chooses which.',
     'panel.escape': 'Press Escape to stop.',
+    'panel.escape_touch': 'Press {close} to stop.',
     /* -- The zone the site opened to notes (data-zone) -----------------
        Said where the reviewer acts: the instruction names the frames, and a
        click outside them says why nothing opened. Two refusals, because they

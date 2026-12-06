@@ -2696,8 +2696,8 @@ return array(
        reads the version standing beside every digest in the repository, and
        refuses either one going stale. Fetched to confirm before this was
        written: the address below answers 200 and hashes to this value. */
-    var CLIENT_VERSION = '2.38.0';
-    var CLIENT_SRI = 'sha384-Tpe286a8JxpL76YA4LioeaoLqauP3hAq1cZhc6Jl3nN957K/AT5rOdUh3HORnQoz';
+    var CLIENT_VERSION = '2.38.1';
+    var CLIENT_SRI = 'sha384-RhRyE/L3r6Ddaykv+osRZyPwQZEejLkZknFboRLZcmyYPiJz5MZShuwa6orXbE9M';
 
     /* It must stop rather than half-run: a generator wired to elements the
        page no longer has would leave the placeholder sitting in the tag,
@@ -3190,7 +3190,7 @@ return array(
      attribute by attribute into a live <script>, which is what makes it run:
      the same file, the same key, the same data-version, and
      tools/check-sri.mjs still reads them where they have always been. -->
-<template id="annotepage-tool"><script src="/annotepage-client-2.38.0.js"
+<template id="annotepage-tool"><script src="/annotepage-client-2.38.1.js"
         data-server="https://api.annotepage.com/api.php"
         data-key="GuXIs4rDgkg-QMOOJ4St3ovNTofRiIYQqhodxtbF63s"
         data-version="2026.9.31"

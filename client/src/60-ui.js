@@ -1612,16 +1612,25 @@ const openForm = (source, existingText) => {
             }
             writeAuthor(writer);
             closeForm();
+            // The new note's id comes from the server's OWN answer to 'add':
+            // it returns the note it just created, so the id is always present
+            // and is the one the note is fetched by. The host hook (onChange)
+            // must never be handed a null id -- an assistant reads the note
+            // back by it. The pre/post reload diff stays only as a fallback,
+            // and the title is kept as the element's excerpt, in the clear:
+            // never the encrypted column the answer may carry in that mode.
+            const saved = (r.data && r.data.note) || null;
+            const savedId = saved && saved.id !== undefined && saved.id !== null
+                ? saved.id : null;
             const done = reload();
-            // The host hears "added" once the new note is on the list, named
-            // by the note the reload brought back that was not there before.
-            // Nothing fires without a hook (notifyChange).
             if (ON_CHANGE) done.then(() => {
-                let added = null;
-                for (let i = 0; i < notes.length; i += 1) {
-                    if (before.indexOf(notes[i].id) === -1) { added = notes[i]; break; }
+                let id = savedId;
+                if (id === null) {
+                    for (let i = 0; i < notes.length; i += 1) {
+                        if (before.indexOf(notes[i].id) === -1) { id = notes[i].id; break; }
+                    }
                 }
-                notifyChange('added', added || { id: null, title: excerpt });
+                notifyChange('added', { id: id, title: excerpt });
             });
         }, () => {
             send.disabled = false;

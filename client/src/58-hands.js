@@ -106,10 +106,10 @@ const hideHighlight = () => {
 
    THE RULE: a badge never covers the element's own text. It sits in the margin
    just OUTSIDE the element -- ABOVE it by preference (the badge's bottom meeting
-   the element's top, its horizontal place kept), and to its LEFT when the
-   element is against the top of the page with no room above (the badge's right
-   meeting the element's left). A true top-left corner, with room on neither
-   side, falls back to the pinned position -- there is nowhere clear to go.
+   the element's top, its horizontal place kept), then to its LEFT (the badge's
+   right meeting the element's left), then to its RIGHT, then BELOW -- the first
+   of those with room for the badge. Only an element filling a corner of a small
+   screen, with room on no side, falls back to the pinned position.
 
    THIS CHANGED, and every page with badges will show it. The tool used to draw
    the badge 8px up and to the left of the element's corner, leaning over it into
@@ -126,19 +126,27 @@ const hideHighlight = () => {
    -- it falls back to the clamped pinned position. */
 const badgePosition = (r, vw, vh) => {
     const BADGE = 28;
-    // Pinned to the element's top-left, kept on screen: the fallback for a
-    // top-left corner, where no margin can clear the text.
+    // Pinned to the element's top-left, kept on screen: the last resort, for an
+    // element that fills a corner of a small screen with no clear margin at all.
     const left = Math.max(2, Math.min(r.left - 8, vw - 30));
     const top = Math.max(2, Math.min(r.top - 8, vh - 30));
-    // Clear the text. Lift into the margin ABOVE when the element has room over
-    // it -- the badge's bottom meets the element's top, its horizontal place
-    // unchanged. Failing that, the element is against the top of the page: put
-    // the badge in the margin to the LEFT, its right meeting the element's left.
+    // Clear the element's OWN text by taking the nearest margin with room for
+    // the badge: ABOVE first (its bottom meeting the element's top, horizontal
+    // place kept), then LEFT (its right meeting the element's left), then RIGHT,
+    // then BELOW. On a narrow screen a heading near the top-left has no room
+    // above or to its left -- the badge used to lean over the first glyph
+    // ("1exte"); now it takes the room to the right or below instead.
     if (r.top >= BADGE + 2) {
         return { left, top: Math.max(2, r.top - BADGE) };
     }
     if (r.left >= BADGE + 2) {
         return { left: Math.max(2, r.left - BADGE), top };
+    }
+    if (vw - r.right >= BADGE + 2) {
+        return { left: Math.min(r.right + 2, vw - 30), top };
+    }
+    if (vh - r.bottom >= BADGE + 2) {
+        return { left, top: Math.min(r.bottom + 2, vh - 30) };
     }
     return { left, top };
 };

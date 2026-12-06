@@ -270,6 +270,8 @@ const run = async () => {
     await page.waitForFunction('window.__changes.length >= 1', { timeout: 20000 });
     const added = await page.evaluate('window.__changes[0]');
     check('onChange fired type "added" for the cross-frame note', added.type, 'added');
+    check('onChange "added" carries a usable note id (a positive number, never null)',
+        typeof added.id === 'number' && added.id > 0, true);
     const addPost = posts.find((p) => p.action === 'add');
     check('the add POST carries the anchor the hands computed (h1)',
         addPost ? addPost.params.get('selector') : '(no add)', 'h1:nth-of-type(1)');

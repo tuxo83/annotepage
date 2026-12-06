@@ -225,7 +225,18 @@ const buildUi = () => {
            reviewer first tries to click. */
         instructions.appendChild(create('div', null,
             T(judgeZone().declared ? 'panel.instructions_zone' : 'panel.instructions')));
-        instructions.appendChild(create('div', null, T('panel.escape')));
+        /* "Press Escape" says nothing without a keyboard. Only when we can
+           CONFIRM there is no fine pointer -- a touchscreen phone -- does the
+           hint name the Close button instead; absent matchMedia (or any window,
+           as when this builds outside a browser) it keeps the Escape wording.
+           any-pointer, not pointer, so a hybrid laptop (a finger AND the Escape
+           key) still reads as having one. */
+        const noFinePointer = typeof window !== 'undefined'
+            && typeof window.matchMedia === 'function'
+            && !window.matchMedia('(any-pointer: fine)').matches;
+        instructions.appendChild(create('div', null, noFinePointer
+            ? T('panel.escape_touch', { close: T('panel.close') })
+            : T('panel.escape')));
         /* HOW LONG THIS SERVER KEEPS A THREAD, AND ONLY WHERE IT KEEPS ONE FOR A
            WHILE. "Nothing is ever deleted" is what this tool promises and what it
            does everywhere except on a server whose operator set an age -- and

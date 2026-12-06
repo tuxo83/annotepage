@@ -1736,11 +1736,30 @@ const main = async () => {
         check('its right meeting the element\'s left',
             JSON.stringify(pt), JSON.stringify({ left: 400 - BADGE, top: 2 }));
 
-        // The true top-left corner: no margin has room for the badge, so it
-        // falls back to the clamped pinned position -- a slight, unavoidable lean.
+        // A small element in the top-left corner: no room above or to the left,
+        // but room to the RIGHT -- the badge takes it, clear of the text, rather
+        // than leaning over the first glyph as it used to.
         const corner = { left: 10, top: 8, right: 300, bottom: 48 };
-        check('top-left corner: falls back to the clamped pinned position',
-            JSON.stringify(badgePosition(corner, VW, VH)), JSON.stringify({ left: 2, top: 2 }));
+        const pc = badgePosition(corner, VW, VH);
+        check('top-left corner with room to the right: cleared to the right, not over the text',
+            overlaps(pc, corner), false);
+        check('its left just past the element\'s right',
+            JSON.stringify(pc), JSON.stringify({ left: 300 + 2, top: 2 }));
+
+        // A full-width element against the top -- the phone case the report is
+        // about: no room above, left or right, so the badge drops just BELOW it.
+        const topWide = { left: 16, top: 8, right: VW - 16, bottom: 48 };
+        const pw = badgePosition(topWide, VW, VH);
+        check('full-width top element: cleared to just below it, off its text',
+            overlaps(pw, topWide), false);
+        check('its top just below the element\'s bottom',
+            JSON.stringify(pw), JSON.stringify({ left: 8, top: 48 + 2 }));
+
+        // The true last resort: an element filling the screen, no margin on any
+        // side -- the badge pins to the clamped top-left, an unavoidable lean.
+        const fills = { left: 4, top: 4, right: VW - 4, bottom: VH - 4 };
+        check('no room on any side: falls back to the clamped pinned position',
+            JSON.stringify(badgePosition(fills, VW, VH)), JSON.stringify({ left: 2, top: 2 }));
     }
 
     /* FRAME RECONNECT: the head's 'ready' handler, with the real bridge
