@@ -155,6 +155,43 @@ code:not(pre code) {
 }
 
 .use-steps + .see-out { margin-top: clamp(2.4rem, 6vw, 3.6rem); }
+
+/* -- WORDPRESS PAGE: a download button and two drawn admin crops -----------
+   The site keeps no screenshots -- every "capture" is drawn furniture
+   (.frame + .bar-line, base.css) with the one real element shown. These follow
+   that: the plugin download (not on wordpress.org yet), the Upload-Plugin
+   screen with Install Now ringed, and the visibility radios, the first chosen. */
+.get-wrap { margin: 0; }
+.get {
+    display: inline-flex; align-items: center; gap: .7rem;
+    padding: .7rem 1.1rem; border-radius: 10px;
+    background: var(--accent); color: var(--on-accent);
+    text-decoration: none; font-weight: 650; line-height: 1.2;
+}
+.get:hover { text-decoration: none; filter: brightness(1.06); }
+.get:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.get-ico { font-size: 1.2em; line-height: 1; }
+.get-txt { display: flex; flex-direction: column; }
+.get-sub { font-family: var(--mono); font-size: .72rem; font-weight: 400; opacity: .85; margin-top: .18rem; overflow-wrap: anywhere; }
+
+.wp-up { display: flex; align-items: center; gap: .7rem; margin: 1rem 0 0; }
+.wp-drop {
+    flex: 1; min-width: 0; padding: .5rem .6rem;
+    border: 1px dashed var(--line); border-radius: 6px;
+    font-family: var(--mono); font-size: .72rem; color: var(--dim);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.wp-btn {
+    flex: none; padding: .4rem .7rem; border-radius: 6px;
+    background: var(--accent); color: var(--on-accent);
+    font-size: .74rem; font-weight: 650;
+}
+
+.opt-frame .opts { list-style: none; margin: .3rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
+.opt-frame .opts li { display: flex; align-items: center; gap: .55rem; }
+.opt-frame .opts .bar-line { margin: 0; }
+.opt-frame .rad { width: .72rem; height: .72rem; border-radius: 50%; border: 1.5px solid var(--line); flex: none; }
+.opt-frame .opts li.on .rad { border-color: var(--accent); background: radial-gradient(circle at center, var(--accent) 42%, transparent 46%); }
 </style>
 </head>
 <body>
@@ -217,20 +254,89 @@ code:not(pre code) {
 <main>
     <div class="wrap">
         <h1>The plugin, for WordPress</h1>
-        <p class="lead">Running WordPress? Activate the plugin and it works &mdash; for administrators only, until you widen it. The tool ships inside the plugin and is served from your own site.</p>
+        <p class="lead">Running WordPress? Install the plugin, activate it, open any page: the tool is there &mdash; for administrators only, until you widen it. It ships inside the plugin and is served from your own site.</p>
         <p class="dev-note">The WordPress page for annotepage. Not what you came for?</p>
         <p class="see-out">
             <a class="more" href="/">What annotepage is<span class="arrow" aria-hidden="true">&rarr;</span></a>
         </p>
 
         <h2>Install it</h2>
-        <p class="part-intro">Upload the plugin, activate it, open any page: the button is at the bottom right. Nothing to fill in first.</p>
-        <p>Download <a href="/annotepage-wordpress-1.0.2.zip">the plugin zip</a> and add it in <b>wp-admin &rarr; Plugins &rarr; Add New &rarr; Upload Plugin</b>, then activate it. It will be on wordpress.org soon, for a one-click install.</p>
-        <p>Activation draws a key, points at the shared relay &mdash; or at <a href="how-to-install-it.html">your own server</a> &mdash; and shows the tool to administrators and nobody else. There is no dashboard of notes, no new role, no shortcode: the notes live in the annotation panel on the page itself, where the element being discussed is.</p>
+        <p class="part-intro">Three steps, and nothing to fill in first.</p>
+        <ol class="use-steps">
+            <li>
+                <div>
+                    <p class="cap">Get the plugin</p>
+                    <p class="say">It is not on wordpress.org yet, so download it here. A one-click install from the directory will follow.</p>
+                </div>
+                <div>
+                    <p class="get-wrap">
+                        <a class="get" href="/annotepage-wordpress-1.0.2.zip" download>
+                            <span class="get-ico" aria-hidden="true">&darr;</span>
+                            <span class="get-txt">Download the plugin<span class="get-sub">annotepage-wordpress-1.0.2.zip</span></span>
+                        </a>
+                    </p>
+                </div>
+            </li>
+            <li>
+                <div>
+                    <p class="cap">Add it in wp-admin</p>
+                    <p class="say"><b>Plugins &rarr; Add New &rarr; Upload Plugin</b>, choose the zip, <b>Install Now</b>, then <b>Activate</b>.</p>
+                    <p class="say">Activation draws a key and points at the shared relay &mdash; or at <a href="how-to-install-it.html">your own server</a>.</p>
+                </div>
+                <div>
+                    <div class="frame" aria-hidden="true">
+                        <div class="bar-line head"></div>
+                        <div class="bar-line w70"></div>
+                        <div class="wp-up">
+                            <span class="wp-drop">annotepage-wordpress-1.0.2.zip</span>
+                            <span class="target"><span class="wp-btn">Install Now</span></span>
+                        </div>
+                        <div class="bar-line w45 below"></div>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <div>
+                    <p class="cap">Open any page</p>
+                    <p class="say">The button is at the bottom right, for administrators and nobody else. No dashboard, no new role, no shortcode: a note lives in the panel on the page itself, beside the thing it is about.</p>
+                </div>
+                <div>
+                    <div class="frame" aria-hidden="true">
+                        <div class="bar-line head"></div>
+                        <div class="bar-line w85"></div>
+                        <div class="bar-line w70"></div>
+                        <div class="bar-line w45"></div>
+                        <div class="bar-line w70 below"></div>
+                        <div class="bar-line w85"></div>
+                        <div class="bar-line w45"></div>
+                        <span class="pill"><span class="dot"></span>Annotate</span>
+                    </div>
+                </div>
+            </li>
+        </ol>
 
         <h2>Who sees it</h2>
         <p class="part-intro">A fresh install shows the tool to administrators only.</p>
-        <p>One radio button on the settings screen widens that: to everybody signed in, to chosen roles and named people, or to everyone including visitors &mdash; and the screen says what each one costs before you choose it. Everyone it is shown to also gets a toolbar switch that turns it off <b>for them alone</b>, changing nothing for anybody else.</p>
+        <ol class="use-steps">
+            <li>
+                <div>
+                    <p class="cap">Widen it when you are ready</p>
+                    <p class="say">One radio on the settings screen widens who sees the tool &mdash; everybody signed in, chosen roles and named people, or everyone including visitors &mdash; and the screen says what each one costs before you pick it.</p>
+                    <p class="say">Everyone it is shown to also gets a switch that turns it off <b>for them alone</b>, changing nothing for anybody else.</p>
+                </div>
+                <div>
+                    <div class="frame opt-frame" aria-hidden="true">
+                        <div class="bar-line head"></div>
+                        <ul class="opts">
+                            <li class="on"><span class="rad"></span><span class="bar-line w70"></span></li>
+                            <li><span class="rad"></span><span class="bar-line w85"></span></li>
+                            <li><span class="rad"></span><span class="bar-line w70"></span></li>
+                            <li><span class="rad"></span><span class="bar-line w45"></span></li>
+                        </ul>
+                    </div>
+                </div>
+            </li>
+        </ol>
 
         <h2>The key, and your other environments</h2>
         <p class="part-intro">The same key on two sites is one set of notes.</p>
