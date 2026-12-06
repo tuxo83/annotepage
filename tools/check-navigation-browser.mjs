@@ -674,10 +674,15 @@ const NONE = 'No part of this page is open to notes.';
     const badgeOnFooter = await page.evaluate(() => {
         const h = [...document.querySelectorAll('annotepage-notes')].find((x) => x.shadowRoot && x.isConnected);
         const m = h.shadowRoot.querySelector('.ap-marker');
+        if (!m) return false;
         const f = document.getElementById('foot-text').getBoundingClientRect();
-        return !!m && Math.abs(parseFloat(m.style.top) - (f.top - 8)) < 2 && Math.abs(parseFloat(m.style.left) - (f.left - 8)) < 2;
+        const b = m.getBoundingClientRect();
+        // The badge marks the footer paragraph without covering its text: it
+        // sits fully ABOVE it, or fully to its LEFT. (It used to lean 8px over
+        // the corner, onto the first glyphs of an indented element.)
+        return (b.bottom <= f.top + 1 || b.right <= f.left + 1);
     });
-    record('zone "article": the footer note is still listed, and its badge sits on the footer paragraph', { z, badgeOnFooter },
+    record('zone "article": the footer note is still listed, and its badge clears the footer paragraph without covering it', { z, badgeOnFooter },
         z.rows === FOOTER_TEXT && z.markers === 1 && badgeOnFooter);
     record('zone "article": no page error or console warning', errors, errors.length === 0);
     await page.close();

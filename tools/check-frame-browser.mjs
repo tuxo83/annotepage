@@ -223,6 +223,21 @@ const run = async () => {
     check('enter mode: the hands drew both anchored markers in the iframe',
         await handsShadow(frame, 'return root.querySelectorAll(".ap-marker").length;'), 2);
 
+    // THE BADGE CLEARS INDENTED CONTENT. The inner page pads its body 24px, so
+    // every element sits in from the left -- the case the badge used to cover,
+    // leaning 8px over the corner onto the first glyphs ("1exte"). The lead
+    // paragraph has room above it, so its badge must sit fully clear of its box.
+    const paraCleared = await frame.evaluate(() => {
+        const root = document.querySelector('annotepage-notes').shadowRoot;
+        const marks = [...root.querySelectorAll('.ap-marker')].map((m) => m.getBoundingClientRect());
+        const p = document.querySelector('p.lead');
+        if (!p || !marks.length) return false;
+        const e = p.getBoundingClientRect();
+        const covers = (m) => m.left < e.right && m.right > e.left && m.top < e.bottom && m.bottom > e.top;
+        return !marks.some(covers);
+    });
+    check('enter mode: no badge covers the indented paragraph it marks (24px padding)', paraCleared, true);
+
     await page.waitForFunction(() => {
         const r = document.querySelector('annotepage-notes').shadowRoot;
         return r && /no longer exists|element has changed|A removed section/i.test(r.textContent);

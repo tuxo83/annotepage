@@ -1496,8 +1496,11 @@ const main = async () => {
             badge('encrypted', false, false), 'ap-mode ap-mode-secure');
     }
 
-    /* FIX 3: the badge clears the element at the left and top edges, and sits
-       exactly where it always did everywhere else. */
+    /* FIX 3: the badge never covers the element's text. It sits in the margin
+       just outside the element -- above by preference, to the left when the
+       element is against the top of the page, clamped only in the top-left
+       corner where no margin has room. It used to lean 8px over the corner,
+       onto the first glyphs of anything not flush to the left edge. */
     {
         const hands = readFileSync(join(SRC, '58-hands.js'), 'utf8');
         const from = hands.indexOf('const badgePosition = (r, vw, vh) => {');
@@ -1510,27 +1513,43 @@ const main = async () => {
         const overlaps = (p, r) => p.left < r.right && p.left + BADGE > r.left
             && p.top < r.bottom && p.top + BADGE > r.top;
 
+        // Away from the top edge: lifted into the margin ABOVE, its bottom
+        // meeting the element's top, its horizontal place unchanged.
         const mid = { left: 400, top: 300, right: 500, bottom: 340 };
-        check('away from any edge: 8px up and left, exactly as before',
-            JSON.stringify(badgePosition(mid, VW, VH)), JSON.stringify({ left: 392, top: 292 }));
+        const pm = badgePosition(mid, VW, VH);
+        check('away from the top edge: lifted clear above the element, not over its text',
+            overlaps(pm, mid), false);
+        check('above the element, its bottom meeting the element\'s top',
+            JSON.stringify(pm), JSON.stringify({ left: 392, top: 300 - BADGE }));
 
+        // Indented from the left but with room above -- a paragraph in from the
+        // margin, or any element of a padded iframe: the reported case.
+        const indented = { left: 24, top: 300, right: 600, bottom: 340 };
+        check('indented from the left: the badge clears the first glyphs',
+            overlaps(badgePosition(indented, VW, VH), indented), false);
+
+        // Flush to the left edge, room above: lifted above, hard to the left.
         const leftEdge = { left: 0, top: 300, right: 120, bottom: 340 };
         const pl = badgePosition(leftEdge, VW, VH);
         check('flush to the left edge: the badge no longer covers the first glyphs',
             overlaps(pl, leftEdge), false);
-        check('it is lifted just above the element, not clamped onto its text at x=2',
+        check('lifted just above the element, at the far left',
             JSON.stringify(pl), JSON.stringify({ left: 2, top: 300 - BADGE }));
 
+        // Against the top of the page, with room at the left: shifted into the
+        // left margin instead, its right meeting the element's left.
         const topEdge = { left: 400, top: 0, right: 500, bottom: 40 };
         const pt = badgePosition(topEdge, VW, VH);
-        check('flush to the top edge: cleared the same way, to the element\'s left',
+        check('against the top edge: cleared to the element\'s left instead',
             overlaps(pt, topEdge), false);
         check('its right meeting the element\'s left',
             JSON.stringify(pt), JSON.stringify({ left: 400 - BADGE, top: 2 }));
 
-        const far = { left: VW - 5, top: VH - 5, right: VW, bottom: VH };
-        check('the right/bottom clamp is the other edge, and it is left exactly as it was',
-            JSON.stringify(badgePosition(far, VW, VH)), JSON.stringify({ left: VW - 30, top: VH - 30 }));
+        // The true top-left corner: no margin has room for the badge, so it
+        // falls back to the clamped pinned position -- a slight, unavoidable lean.
+        const corner = { left: 10, top: 8, right: 300, bottom: 48 };
+        check('top-left corner: falls back to the clamped pinned position',
+            JSON.stringify(badgePosition(corner, VW, VH)), JSON.stringify({ left: 2, top: 2 }));
     }
 
     process.stdout.write(failures ? '\n' + failures + ' failure(s)\n' : '\neverything conforms\n');
