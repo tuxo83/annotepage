@@ -16,7 +16,7 @@ _Mise en place sur le site du menu validé en maquette : « Installer » ouvre t
 
 - « Est-ce pour moi ? » répondu par les trois chemins nommés. Plus direct que l'ancienne page « Installer » unique où le Node était glissé à l'intérieur.
 
-## Karim (publication et intégrité)
+## Olivier (publication et intégrité)
 
 - Deux gardes veillent sur l'en-tête : `check-site-header.mjs` (identité octet pour octet + `aria-current`) et `check-shell.mjs` (même menu, une seule entrée courante, pas de lien mort vers soi-même). `node.html` étant lié **deux fois** (menu Installer + panneau Source), le marquer casserait la règle « une seule entrée courante » ; c'est pourquoi Node et WordPress ne marquent rien et restent dans la liste UNLISTED (où `node.html` était déjà). Les deux vérifs passent, en-tête identique sur les 7 pages.
 

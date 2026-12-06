@@ -78,7 +78,7 @@ test('list of an unknown project is a quiet 200 inactive', async () => {
 // declares; for any other, `list` keeps quiet (above) and every writing or
 // reading action refuses with a 404. Only `list` was covered before -- the four
 // below close that gap, so one instance can never be made to serve another's
-// project through add, resolve, title or export. (Reviewed by Thomas, isolation.)
+// project through add, resolve, title or export.
 test('add to an unknown project is refused with 404', async () => {
     const res = await post(server(), 'action=add', {
         project: UNKNOWN, mode: 'plain', index: IDX,
@@ -113,7 +113,6 @@ test('text export of an unknown project is refused with 404', async () => {
 // The one exception, and it is deliberate: diagnostic is NOT project-scoped --
 // it is what you question when nothing is configured, so it answers even for a
 // project the instance does not declare. Locked so it stays that way.
-// (Reviewed by Victor, retrocompat.)
 test('diagnostic ignores the project and answers even for an unknown one', async () => {
     const res = await get(server(), `action=diagnostic&project=${UNKNOWN}`);
     assert.equal(res.status, 200);

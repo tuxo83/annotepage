@@ -23,7 +23,7 @@ Mais **le corps n'utilise rien de tout ça**. Là où `node.html` et la page d'i
 - Benoît (PME) arrive de WordPress : il veut **les gestes**, numérotés, pas un paragraphe à lire. « Où je clique ensuite » doit sauter aux yeux.
 - Le ton actuel donne « page secondaire » ; or pour lui, WordPress **est** le chemin principal.
 
-## Karim (intégrité)
+## Olivier (intégrité)
 
 - Bonne nouvelle : la grille et les composants sont déjà dans le `<head>` de la page (hérités de `node.html`), donc la remise en forme ne touche **que le corps** — en-tête inchangé, les deux gardes restent vertes.
 

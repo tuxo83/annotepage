@@ -20,7 +20,7 @@ _Les mots « Installer » et « Source » ouvrent un panneau au survol / au focu
 - Mais une flèche n'est pas un ornement : c'est un **signal fonctionnel**. Elle l'accepte **à condition** qu'elle reste discrète — petite, de la couleur atténuée des mots, sans animation. Rien de clinquant.
 - **Neutre à favorable** : d'accord si c'est quiet ; reconnaît que l'absence actuelle se défend.
 
-## Karim (publication et intégrité)
+## Olivier (publication et intégrité)
 
 - L'en-tête est identique octet pour octet sur les 7 pages (garde `check-site-header.mjs`). Donc la flèche se fait **dans le style**, en une seule règle sur `.drop-word`, appliquée aux **deux** menus — **zéro changement dans le HTML** des en-têtes. Les deux gardes restent vertes, pas de dérive page à page.
 - Si on la mettait en balise dans chaque page, risque de divergence. Donc : CSS uniquement.
@@ -32,7 +32,7 @@ _Les mots « Installer » et « Source » ouvrent un panneau au survol / au focu
 
 1. **Petite et discrète**, couleur atténuée, pas d'animation (Rose).
 2. Sur les **deux** menus (Installer *et* Source), pour la cohérence.
-3. En **une règle de style** sur `.drop-word`, en `::after`, sans toucher le HTML des en-têtes → les deux gardes restent vertes (Karim), et sans décaler le mot de la rangée (Élise).
+3. En **une règle de style** sur `.drop-word`, en `::after`, sans toucher le HTML des en-têtes → les deux gardes restent vertes (Olivier), et sans décaler le mot de la rangée (Élise).
 4. `aria-hidden` sur la flèche ; **bonus** : `aria-haspopup` sur les deux boutons pour les lecteurs d'écran (Élise).
 
 Seul bémol : cela renverse la note « pas de caret » écrite dans le style — à réécrire pour refléter la nouvelle raison (découverte / tactile l'emporte sur « le survol l'annonce »).

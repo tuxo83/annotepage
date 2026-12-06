@@ -1221,7 +1221,7 @@ const main = async () => {
     /* -- configure() and destroy(): the single-page-app controller ----------
        box.annotepage.configure/destroy run through the same boot and navigation
        machinery as everything above -- no second engine. Reviewed for data left
-       behind (Thomas), inertness when uncalled (Victor) and reuse (Paul). */
+       behind, inertness when uncalled, and reuse. */
 
     // destroy(): the tool leaves and the document is handed back. withdraw()
     // takes the element and the listeners down; clearing the slot is what lets
