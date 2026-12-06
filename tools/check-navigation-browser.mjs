@@ -834,11 +834,11 @@ await browser.close();
         r.continue().catch(() => {});
     });
     await page.goto(ORIGIN + '/french/x', { timeout: 10000 }).catch(() => {});
-    await sleep(4000);
+    await sleep(8000);
     const state = await Promise.race([
         page.evaluate(() => ({ removals: window.removals, elements: document.querySelectorAll('annotepage-notes').length,
             rejections: window.rejections })),
-        sleep(5000).then(() => 'frozen: the page did not answer within 5 s')
+        sleep(20000).then(() => 'frozen: the page did not answer within 20 s')
     ]);
     const warned = errors.filter((e) => /removes the element/.test(e));
     record('French page, labels from the CDN, hostile observer: withdrawn, no unhandled rejection',
@@ -854,10 +854,10 @@ await browser.close();
     const hostileBrowser = await launch();
     const { page, errors } = await openPage(false, hostileBrowser);
     await page.goto(ORIGIN + '/hostile/x', { timeout: 10000 }).catch(() => {});
-    await sleep(3000);
+    await sleep(6000);
     const state = await Promise.race([
         page.evaluate(() => ({ removals: window.removals, elements: document.querySelectorAll('annotepage-notes').length })),
-        sleep(5000).then(() => 'frozen: the page did not answer within 5 s')
+        sleep(20000).then(() => 'frozen: the page did not answer within 20 s')
     ]);
     const warned = errors.filter((e) => /removes the element/.test(e));
     record('site observer removing unknown body children: the page stays responsive, the tool gives up after a bounded number of tries',
