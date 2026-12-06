@@ -632,8 +632,10 @@
 /* -- the one entry that opens ---------------------------------------------
    ON HOVER, IN PLACE, MOVING NOTHING. The bar keeps its five words and its
    height whatever happens; the panel is absolute, so nothing around it is
-   pushed, and it carries no caret -- a thing that appears under the pointer has
-   already announced itself.
+   pushed. The word that opens carries a small caret: on touch and at first
+   glance there is no hover to announce the panel, so it needs a visible hint.
+   The caret is drawn from borders (no glyph), so a screen reader reads nothing
+   there -- the button's role and `aria-haspopup` carry the meaning instead.
 
    THE BRIDGE IS NOT DECORATION. The panel hangs level with the bottom of the
    bar, which leaves .85rem of nothing between the word and it; a pointer
@@ -658,6 +660,17 @@
 }
 .top nav .drop-word:hover { color: var(--text); text-decoration: underline; }
 .top nav .drop-word:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* THE CARET on the word that opens -- see the note above. Borders, not a glyph,
+   so nothing is read aloud; currentColor, so it follows the word into dark mode
+   and into :hover; one rule, both words, so the header HTML stays identical. */
+.top nav .drop-word::after {
+    content: ""; display: inline-block; width: 0; height: 0;
+    margin-left: .35em; vertical-align: middle;
+    border-left: .28em solid transparent;
+    border-right: .28em solid transparent;
+    border-top: .3em solid currentColor;
+    opacity: .65;
+}
 .drop::after {
     content: ""; position: absolute; left: 0; right: 0;
     top: 100%; height: .95rem;
