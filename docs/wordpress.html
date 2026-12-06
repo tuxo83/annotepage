@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The plugin, for WordPress &mdash; annotepage</title>
+<meta name="description" content="annotepage on WordPress: activate the plugin and it works, for administrators only until you widen it. The annotation tool ships inside the plugin, served from your own site.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://annotepage.com/wordpress.html">
+<meta property="og:type"        content="article">
+<meta property="og:site_name"   content="annotepage">
+<meta property="og:url"         content="https://annotepage.com/wordpress.html">
+<meta property="og:title"       content="The plugin, for WordPress">
+<meta property="og:description" content="Activate the plugin and it works, for administrators only until you widen it. The annotation tool ships inside the plugin and is served from your own site.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b53c0'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h8' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/base.css">
+<style>
+/* annotepage.com/wordpress.html -- one hand-written page.
+   No dependency, no remote font, no third-party script, no external image.
+
+   It REUSES the site's own components and carries the same foundational block
+   every page does, so nothing here looks different from the rest: the header
+   and the menu are base.css's; the rows are the install page's .use-steps
+   (caption left, code right) with its .snip code blocks and copy button; the
+   buttons back to the site are the landing page's and the FAQ's .more. The
+   only thing this file adds is the layout of THIS page -- in two parts, the
+   server then the client, each the same install-page rows. */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+}
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -0.02em; margin: 0; }
+h1 { font-size: clamp(2rem, 7vw, 3.1rem); font-weight: 700; }
+h2 { font-size: clamp(1.4rem, 4.4vw, 1.9rem); font-weight: 650; }
+h3 { font-size: 1.05rem; font-weight: 650; }
+p  { margin: 0 0 1em; }
+p:last-child { margin-bottom: 0; }
+
+.wrap { width: 100%; max-width: 85rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2rem); }
+main .wrap > * { max-width: var(--measure); }
+main .wrap > h1 { max-width: 42rem; }
+main .wrap > .use-steps { max-width: none; }
+main .wrap > .see-out { max-width: none; }
+
+.dim { color: var(--dim); }
+.small { font-size: .875rem; line-height: 1.55; }
+.vh {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+@media (max-width: 700px) { body { font-size: 16px; } }
+
+main { padding: clamp(1.8rem, 4vw, 2.8rem) 0 clamp(3rem, 8vw, 4.5rem); }
+h1 + .lead { margin-top: 1.15rem; }
+.lead { font-size: clamp(1.02rem, 2.6vw, 1.2rem); color: var(--dim); max-width: 40em; }
+.dev-note { font-size: .95rem; color: var(--dim); margin: 1.2rem 0 0; }
+
+/* The way back to the rest of the site: the FAQ's centred row of .more. */
+.see-out { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin: 1.6rem 0 0; }
+
+/* The install page's rows: caption left, code right, folding at 62rem. No
+   counter -- these are ways, not numbered steps. .cap and .say are base.css's. */
+.use-steps { display: grid; gap: clamp(1.6rem, 3.4vw, 3.2rem); margin: 2.2rem 0 0; padding: 0; list-style: none; }
+.use-steps > li { display: grid; gap: clamp(.8rem, 3vw, 2.4rem); grid-template-columns: minmax(0, 1fr); align-items: center; }
+@media (min-width: 62rem) {
+    .use-steps > li { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); }
+}
+.use-steps .say + .say { margin-top: .55rem; }
+.use-steps .snip { margin: 0; }
+
+/* The two parts. The h2 is base.css typography; the row list under each is the
+   install page's, the same in both. The intro line is the lead's dim grey. */
+main .wrap > h2 { margin-top: clamp(2.8rem, 6vw, 4.2rem); }
+.part-intro { color: var(--dim); margin: .7rem 0 0; max-width: 40em; }
+.part-intro + .use-steps { margin-top: clamp(1.4rem, 3vw, 1.9rem); }
+
+/* The install page's code snippets -- palette, copy button, pre -- verbatim. */
+:root {
+    --code-ground:    #1a1a1a;
+    --code-edge:      #4a5058;
+    --code-text:      #e6e6e6;
+    --code-name:      #7aa2f7;
+    --code-att:       #e0af68;
+    --code-str:       #9ece6a;
+    --code-dim:       #9aa0a6;
+    --code-chip:      #262626;
+    --code-chip-line: #8a8f98;
+}
+.snip {
+    position: relative;
+    margin: 0;
+    border: 1px solid var(--code-edge);
+    border-radius: var(--radius);
+    background: var(--code-ground);
+    color: var(--code-text);
+    overflow: hidden;
+}
+.snip .tg { color: var(--code-name); }
+.snip .at { color: var(--code-att); }
+.snip .st { color: var(--code-str); }
+.snip .op { color: var(--code-dim); }
+.copy {
+    position: absolute; top: .5rem; right: .5rem; z-index: 1;
+    display: grid; place-items: center;
+    width: 1.9rem; height: 1.9rem; padding: 0;
+    color: var(--code-dim); background: var(--code-chip);
+    border: 1px solid var(--code-chip-line); border-radius: 7px;
+    cursor: pointer;
+    transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+}
+.copy svg {
+    width: 1.05rem; height: 1.05rem;
+    fill: none; stroke: currentColor; stroke-width: 1.7;
+    stroke-linecap: round; stroke-linejoin: round;
+}
+.copy .i-done { display: none; }
+.copy:hover { color: var(--code-name); border-color: var(--code-name); }
+.copy[data-state="done"] { color: var(--code-ground); background: var(--code-str); border-color: var(--code-str); }
+.copy[data-state="done"] .i-copy { display: none; }
+.copy[data-state="done"] .i-done { display: block; }
+.copy[data-state="failed"] { color: var(--code-att); border-color: var(--code-att); }
+.copy:focus-visible { outline-color: var(--code-name); }
+.snip pre {
+    margin: 0;
+    padding: .95rem 3rem .95rem 1rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.snip pre code {
+    font-family: var(--mono);
+    font-size: .8rem;
+    line-height: 1.65;
+    white-space: pre;
+    display: block;
+    min-width: 0;
+}
+code:not(pre code) {
+    font-family: var(--mono); font-size: .87em;
+    background: var(--bg-code); border: 1px solid var(--line-soft);
+    border-radius: 5px; padding: .08em .32em;
+}
+
+.use-steps + .see-out { margin-top: clamp(2.4rem, 6vw, 3.6rem); }
+</style>
+</head>
+<body>
+<header class="top">
+    <div class="wrap">
+        <a class="mark" href="/">annotepage</a>
+        <nav>
+            <a href="/">Home</a>
+            <a href="how-to-use-it.html">Use</a>
+            <span class="drop drop-left">
+                <button class="drop-word" type="button">Install</button>
+                <span class="drop-menu">
+                    <a href="how-to-install-it.html">With PHP</a>
+                    <a href="node.html">With Node</a>
+                    <a href="wordpress.html">In WordPress</a>
+                </span>
+            </span>
+            <a href="embed.html">Embed</a>
+            <a href="questions.html">FAQ</a>
+            <!-- THE SOURCE IS THREE PLACES, AND THE MENU SAYS ONE. A single
+                 link named a HOST; what exists is the repository and two
+                 published packages.
+
+                 A BUTTON, NOT A LINK, AND THAT IS THE FIX. It was a link to the
+                 repository with the panel hanging under it: fine with a mouse,
+                 useless without one -- a click or a tap followed the link and
+                 the three entries were never seen. A button goes nowhere, and
+                 focusing it is what opens the panel, so a click, a tap and a
+                 Tab all do the same thing. Clicking away blurs it and it
+                 closes. No script on any of those paths.
+
+                 EACH ENTRY SAYS WHAT IT IS AND WHERE IT LIVES. "annotepage-mcp"
+                 is a package name, and a package name does not say that it is
+                 on npm or what it is for. -->
+            <span class="drop">
+                <button class="drop-word" type="button">Source</button>
+                <span class="drop-menu">
+                    <a href="https://github.com/tuxo83/annotepage"
+                       target="_blank" rel="noopener"
+                       aria-label="The whole project on GitHub, opens in a new tab">The whole project <span class="drop-where">GitHub</span></a>
+                    <span class="drop-sep" aria-hidden="true"></span>
+                    <a href="https://www.npmjs.com/package/annotepage-client"
+                       target="_blank" rel="noopener"
+                       aria-label="The client for the site, on npm, opens in a new tab">The client, for the site <span class="drop-where">npm</span></a>
+                    <a href="https://www.npmjs.com/package/annotepage-mcp"
+                       target="_blank" rel="noopener"
+                       aria-label="The MCP for the assistant, on npm, opens in a new tab">The MCP, for the assistant <span class="drop-where">npm</span></a>
+                    <span class="drop-sep" aria-hidden="true"></span>
+                    <a href="node.html"
+                       aria-label="The library and app for Node -- the Node page">The library &amp; app, in Node <span class="drop-where">npm</span></a>
+                    <span class="drop-sep" aria-hidden="true"></span>
+                    <a href="/annotepage-wordpress-1.0.2.zip"
+                       aria-label="The plugin for WordPress, a zip to upload, soon on wordpress.org">The plugin, for WordPress <span class="drop-where">zip, wordpress.org soon</span></a>
+                </span>
+            </span>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="wrap">
+        <h1>The plugin, for WordPress</h1>
+        <p class="lead">Running WordPress? Activate the plugin and it works &mdash; for administrators only, until you widen it. The tool ships inside the plugin and is served from your own site.</p>
+        <p class="dev-note">The WordPress page for annotepage. Not what you came for?</p>
+        <p class="see-out">
+            <a class="more" href="/">What annotepage is<span class="arrow" aria-hidden="true">&rarr;</span></a>
+        </p>
+
+        <h2>Install it</h2>
+        <p class="part-intro">Upload the plugin, activate it, open any page: the button is at the bottom right. Nothing to fill in first.</p>
+        <p>Download <a href="/annotepage-wordpress-1.0.2.zip">the plugin zip</a> and add it in <b>wp-admin &rarr; Plugins &rarr; Add New &rarr; Upload Plugin</b>, then activate it. It will be on wordpress.org soon, for a one-click install.</p>
+        <p>Activation draws a key, points at the shared relay &mdash; or at <a href="how-to-install-it.html">your own server</a> &mdash; and shows the tool to administrators and nobody else. There is no dashboard of notes, no new role, no shortcode: the notes live in the annotation panel on the page itself, where the element being discussed is.</p>
+
+        <h2>Who sees it</h2>
+        <p class="part-intro">A fresh install shows the tool to administrators only.</p>
+        <p>One radio button on the settings screen widens that: to everybody signed in, to chosen roles and named people, or to everyone including visitors &mdash; and the screen says what each one costs before you choose it. Everyone it is shown to also gets a toolbar switch that turns it off <b>for them alone</b>, changing nothing for anybody else.</p>
+
+        <h2>The key, and your other environments</h2>
+        <p class="part-intro">The same key on two sites is one set of notes.</p>
+        <p>Paste your staging key into your development site and the two share every note, because a page is found by its path, not its domain. Drawing a new key starts a new project instead &mdash; nothing is deleted, and the screen says so before it happens.</p>
+        <p>Whether the key travels in the page or is asked of each reviewer once (<b>secure</b> mode) is set on the same screen, and laid out on the <a href="how-to-install-it.html#modes">install page</a>. In secure mode, losing it loses the notes: there is <a href="questions.html#no-recovery">no recovery</a>.</p>
+
+        <p class="see-out">
+            <a class="more" href="how-to-use-it.html">See a detailed usage example<span class="arrow" aria-hidden="true">&rarr;</span></a>
+            <a class="more" href="how-to-install-it.html">See every way to install it<span class="arrow" aria-hidden="true">&rarr;</span></a>
+            <a class="more" href="embed.html">Embed it in your app<span class="arrow" aria-hidden="true">&rarr;</span></a>
+        </p>
+    </div>
+</main>
+
+<span class="vh" id="copy-status" role="status" aria-live="polite"></span>
+
+<script>
+/* The copy buttons, the install page's, verbatim. The text copied is the
+   textContent of the block above, exactly, with the trailing newline removed.
+   The Clipboard API needs a secure context and a user gesture; both hold here,
+   and execCommand is the fallback for when it is refused anyway. */
+(function () {
+    'use strict';
+
+    var status = document.getElementById('copy-status');
+
+    var textOf = function (id) {
+        var target = document.getElementById(id);
+        if (!target) return null;
+        return target.textContent.replace(/\s+$/, '');
+    };
+
+    var copyByHand = function (text) {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '0';
+        area.style.left = '0';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        area.setSelectionRange(0, text.length);
+        var done = false;
+        try { done = document.execCommand('copy'); } catch (e) { done = false; }
+        document.body.removeChild(area);
+        return done;
+    };
+
+    var timers = new WeakMap();
+
+    var announce = function (button, ok) {
+        button.setAttribute('aria-label', ok ? 'Copied' : 'Select and copy');
+        button.setAttribute('data-state', ok ? 'done' : 'failed');
+        status.textContent = ok
+            ? 'Copied to the clipboard.'
+            : 'Copying was refused: select the block and copy it by hand.';
+
+        clearTimeout(timers.get(button));
+        timers.set(button, setTimeout(function () {
+            button.setAttribute('aria-label', 'Copy');
+            button.removeAttribute('data-state');
+            status.textContent = '';
+        }, ok ? 1800 : 4000));
+    };
+
+    var buttons = document.querySelectorAll('button[data-copy]');
+    for (var i = 0; i < buttons.length; i++) {
+        (function (button) {
+            var id = button.getAttribute('data-copy');
+            if (textOf(id) === null) { button.hidden = true; return; }
+
+            button.addEventListener('click', function () {
+                var text = textOf(id);
+                if (text === null) { announce(button, false); return; }
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(function () {
+                        announce(button, true);
+                    }, function () {
+                        announce(button, copyByHand(text));
+                    });
+                } else {
+                    announce(button, copyByHand(text));
+                }
+            });
+        }(buttons[i]));
+    }
+}());
+</script>
+</body>
+</html>

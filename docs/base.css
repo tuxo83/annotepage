@@ -671,6 +671,11 @@
 }
 .drop:hover .drop-menu,
 .drop:focus-within .drop-menu { display: flex; }
+/* A WORD THAT IS NOT THE LAST ONE OPENS FROM ITS LEFT EDGE. The panel is
+   anchored right by default, which is what the rightmost word (Source) wants;
+   a word earlier in the row (Install) would throw its panel back across the
+   words before it. This turns the anchor around for those. */
+.top nav .drop-left .drop-menu { right: auto; left: 0; }
 .top nav .drop-menu a {
     display: flex; align-items: baseline; gap: .5rem;
     padding: .35rem .55rem; border-radius: 6px;

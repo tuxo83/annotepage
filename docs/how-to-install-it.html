@@ -1119,7 +1119,14 @@ a.lp-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; 
         <nav>
             <a href="/">Home</a>
             <a href="how-to-use-it.html">Use</a>
-            <a href="how-to-install-it.html" aria-current="page">Install</a>
+            <span class="drop drop-left">
+                <button class="drop-word" type="button">Install</button>
+                <span class="drop-menu">
+                    <a href="how-to-install-it.html" aria-current="page">With PHP</a>
+                    <a href="node.html">With Node</a>
+                    <a href="wordpress.html">In WordPress</a>
+                </span>
+            </span>
             <a href="embed.html">Embed</a>
             <a href="questions.html">FAQ</a>
             <!-- THE SOURCE IS THREE PLACES, AND THE MENU SAYS ONE. A single

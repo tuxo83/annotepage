@@ -37,9 +37,11 @@
 
 import { readFileSync } from 'node:fs';
 
-/* The site: a header, a menu, the Source panel. Five pages, one block.
+/* The site: a header, a menu, the Source panel. Five menu pages, one block.
    The value beside each one is the href its own menu entry carries, which is
-   what aria-current must sit on. */
+   what aria-current must sit on. how-to-install-it.html marks its entry inside
+   the Install menu ("With PHP", the primary install path); the four others mark
+   theirs in the top row. */
 const PAGES = new Map([
     ['docs/index.html', '/'],
     ['docs/how-to-use-it.html', 'how-to-use-it.html'],
@@ -57,20 +59,22 @@ const APART = [
     'docs/install.html',
 ];
 
-/* CARRIES THE HEADER, BUT THE MENU DOES NOT NAME IT. A third case, between the
-   two above: a real page of the site, with the shared header so a reader is not
-   stranded, yet absent from the five-entry menu on purpose -- its subject is
-   one a reader seeks out, not one the whole audience should meet in a menu that
-   follows them everywhere. node.html (the Node server) is the first.
+/* CARRIES THE HEADER AND IS REACHED FROM THE MENU, BUT MARKS NO CURRENT ENTRY.
+   A third case: a real page of the site, with the shared header so a reader is
+   not stranded, opened from the Install menu, yet lighting none of its entries
+   as "the one you are on". The two stack-specific install paths are here --
+   node.html ("With Node") and wordpress.html ("In WordPress"): the detailed
+   install page (how-to-install-it.html, "With PHP") is the primary one and is
+   the only install path that marks itself; these two do not.
 
-   It is checked like a page -- its header must match the others, byte for byte
-   once aria-current is set aside -- with one difference that is verified rather
-   than forgiven: it carries aria-current on NO entry, because none of the five
-   is it. A day it gains a menu entry, it moves into PAGES and marks that entry;
-   a day it loses its header, it moves into APART. Being in neither list is the
-   one thing that is refused, for every page, which is why this list exists. */
+   It is checked like a page -- header identical byte for byte once aria-current
+   is set aside -- with one difference that is verified rather than forgiven: it
+   carries aria-current on NO entry. A day one is promoted to mark its own entry
+   it moves into PAGES; a day it loses its header, into APART. Being in neither
+   list is the one thing refused, for every page, which is why this list exists. */
 const UNLISTED = new Map([
     ['docs/node.html', null],
+    ['docs/wordpress.html', null],
 ]);
 
 const OPEN = '<a class="mark"';
