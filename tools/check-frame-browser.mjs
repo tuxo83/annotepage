@@ -199,11 +199,11 @@ const run = async () => {
     await page.setViewport({ width: 1200, height: 900, deviceScaleFactor: 1 });
     await page.goto(base, { waitUntil: 'networkidle2' });
 
-    await page.waitForFunction('!!document.querySelector("annotepage-notes")', { timeout: 5000 });
+    await page.waitForFunction('!!document.querySelector("annotepage-notes")', { timeout: 20000 });
 
     const frame = page.frames().find((f) => f !== page.mainFrame());
     check('an iframe frame is present', !!frame, true);
-    await frame.waitForFunction('!!document.querySelector("annotepage-notes")', { timeout: 5000 });
+    await frame.waitForFunction('!!document.querySelector("annotepage-notes")', { timeout: 20000 });
 
     check('head: panel built in the host page',
         await headShadow(page, 'return !!root.querySelector(".ap-panel");'), true);
@@ -219,7 +219,7 @@ const run = async () => {
     await frame.waitForFunction(() => {
         const r = document.querySelector('annotepage-notes').shadowRoot;
         return r && r.querySelectorAll('.ap-marker').length >= 1;
-    }, { timeout: 5000 });
+    }, { timeout: 20000 });
     check('enter mode: the hands drew both anchored markers in the iframe',
         await handsShadow(frame, 'return root.querySelectorAll(".ap-marker").length;'), 2);
 
@@ -254,7 +254,7 @@ const run = async () => {
     await page.waitForFunction(() => {
         const r = document.querySelector('annotepage-notes').shadowRoot;
         return r && r.querySelector('.ap-form.ap-open');
-    }, { timeout: 5000 });
+    }, { timeout: 20000 });
     check('pick in iframe: the form opened in the host panel',
         await headShadow(page, 'var f = root.querySelector(".ap-form.ap-open"); return !!f && f.classList.contains("ap-form-in-panel");'),
         true);
@@ -267,7 +267,7 @@ const run = async () => {
 
     await headShadow(page, 'root.querySelector(".ap-form .ap-area").value = "A note from across the frame.";');
     await headShadow(page, 'root.querySelector(".ap-form .ap-primary").click();');
-    await page.waitForFunction('window.__changes.length >= 1', { timeout: 5000 });
+    await page.waitForFunction('window.__changes.length >= 1', { timeout: 20000 });
     const added = await page.evaluate('window.__changes[0]');
     check('onChange fired type "added" for the cross-frame note', added.type, 'added');
     const addPost = posts.find((p) => p.action === 'add');

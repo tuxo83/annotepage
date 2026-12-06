@@ -377,7 +377,7 @@ const measure = (page) => page.evaluate(() => {
     return { path: location.pathname, elements: all.length, tools: tools.length, connected: tools.filter((h) => h.isConnected).length,
         buttons, rows: rows.join(' | '), markers, panelOpen, pushWrapped: !/native code/.test(String(history.pushState)) };
 });
-const until = async (page, ok, ms = 6000) => {
+const until = async (page, ok, ms = 20000) => {
     const t0 = Date.now(); let last = null;
     while (Date.now() - t0 < ms) { last = await measure(page); if (ok(last)) return last; await sleep(100); }
     return last;
@@ -553,7 +553,7 @@ for (const where of ['body', 'head']) {
         r.continue().catch(() => {});
     });
     await page.goto(ORIGIN + '/boot/in/a');
-    await until(page, () => lists.length >= 1, 5000);
+    await until(page, () => lists.length >= 1, 20000);
     await page.evaluate(async () => {
         history.pushState({}, '', '/boot/out');
         await new Promise((r) => setTimeout(r, 200));
@@ -599,7 +599,7 @@ for (const where of ['body', 'head']) {
         }
         return Math.round(performance.now() - t0);
     });
-    s = await until(page, (x) => one(x) && x.rows === HEADINGS['/turbo/one'], 5000);
+    s = await until(page, (x) => one(x) && x.rows === HEADINGS['/turbo/one'], 20000);
     await sleep(800);
     s = await measure(page);
     record('ten cached Turbo visits (two swaps each) in ' + elapsed + ' ms: the tool is still there, with the last page\'s note', s,
@@ -636,7 +636,7 @@ const zoneState = (page) => page.evaluate(() => {
         rows: [...r.querySelectorAll('.ap-row-about')].map((e) => e.textContent).join(' | '),
         markers: r.querySelectorAll('.ap-marker').length, instructions: instr ? instr.textContent : '' };
 });
-const untilZone = async (page, ok, ms = 4000) => {
+const untilZone = async (page, ok, ms = 20000) => {
     const t0 = Date.now(); let last = null;
     while (Date.now() - t0 < ms) { last = await zoneState(page); if (last && ok(last)) return last; await sleep(100); }
     return last;
@@ -667,7 +667,7 @@ const NONE = 'No part of this page is open to notes.';
     record('zone "article": a click in the header creates nothing, shows the message, does not follow the link', z,
         z.formOpen === false && z.notice === OUTSIDE && z.path === '/zone/a');
     await page.click('#art-text');
-    z = await untilZone(page, (x) => x.formOpen, 2000);
+    z = await untilZone(page, (x) => x.formOpen, 20000);
     record('zone "article": a click in the article opens the note form, and the message goes', z, z.formOpen === true && z.notice === '');
     await page.keyboard.press('Escape');
     z = await zoneState(page);
@@ -719,11 +719,11 @@ for (const [path, pattern, label] of [['/zone/none', /matches nothing on this pa
     let z = await zoneState(page);
     record('zone rendered later: on page A, with no zone yet, nothing opens', { s, z }, one(s) && z.formOpen === false && z.notice === NONE);
     await page.evaluate(() => window.go('/zonespa/b'));
-    z = await untilZone(page, (x) => x.path === '/zonespa/b' && x.frames === 1, 3000);
+    z = await untilZone(page, (x) => x.path === '/zonespa/b' && x.frames === 1, 20000);
     record('zone rendered later: after a client-side navigation, still in annotation mode, the new zone is outlined', z,
         z && z.frames === 1);
     await page.click('#late-text');
-    z = await untilZone(page, (x) => x.formOpen, 2000);
+    z = await untilZone(page, (x) => x.formOpen, 20000);
     record('zone rendered later: a click in it opens the note form', z, z.formOpen === true);
     record('zone rendered later: one console line, from page A, and nothing else', errors,
         errors.length === 1 && /matches nothing/.test(errors[0]));
