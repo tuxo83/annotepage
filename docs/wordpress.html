@@ -156,11 +156,11 @@ code:not(pre code) {
 
 .use-steps + .see-out { margin-top: clamp(2.4rem, 6vw, 3.6rem); }
 
-/* -- WORDPRESS PAGE: a download button and two drawn admin crops -----------
-   The site keeps no screenshots -- every "capture" is drawn furniture
-   (.frame + .bar-line, base.css) with the one real element shown. These follow
-   that: the plugin download (not on wordpress.org yet), the Upload-Plugin
-   screen with Install Now ringed, and the visibility radios, the first chosen. */
+/* -- WORDPRESS PAGE: a download button and three drawn screens --------------
+   Like the other pages, the "captures" are drawn furniture (base.css .frame +
+   .pg crop + .bar-line) -- but concrete: a URL strip, a page title and real
+   labels, not a field of grey bars. Three screens: Upload Plugin, a page
+   carrying the Annotate button, and the visibility setting. */
 .get-wrap { margin: 0; }
 .get {
     display: inline-flex; align-items: center; gap: .7rem;
@@ -174,7 +174,7 @@ code:not(pre code) {
 .get-txt { display: flex; flex-direction: column; }
 .get-sub { font-family: var(--mono); font-size: .72rem; font-weight: 400; opacity: .85; margin-top: .18rem; overflow-wrap: anywhere; }
 
-.wp-up { display: flex; align-items: center; gap: .7rem; margin: 1rem 0 0; }
+.wp-up { display: flex; align-items: center; gap: .7rem; margin: .3rem 0 .2rem; }
 .wp-drop {
     flex: 1; min-width: 0; padding: .5rem .6rem;
     border: 1px dashed var(--line); border-radius: 6px;
@@ -187,11 +187,24 @@ code:not(pre code) {
     font-size: .74rem; font-weight: 650;
 }
 
-.opt-frame .opts { list-style: none; margin: .3rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
-.opt-frame .opts li { display: flex; align-items: center; gap: .55rem; }
-.opt-frame .opts .bar-line { margin: 0; }
-.opt-frame .rad { width: .72rem; height: .72rem; border-radius: 50%; border: 1.5px solid var(--line); flex: none; }
-.opt-frame .opts li.on .rad { border-color: var(--accent); background: radial-gradient(circle at center, var(--accent) 42%, transparent 46%); }
+/* The page crop: a URL strip and a title above the body, so a screen reads as
+   a screen. Same furniture as the usage page's crops. */
+.pg-bar {
+    display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap;
+    margin: -.2rem 0 .9rem; padding-bottom: .5rem;
+    border-bottom: 1px solid var(--line-soft);
+    font-family: var(--mono); font-size: .68rem; letter-spacing: .03em; color: var(--dim);
+}
+.pg-bar .ver { margin-left: auto; }
+.pg-bar b { color: var(--text); font-weight: 650; }
+.pg-h { margin: 0 0 .7rem; font-size: .95rem; font-weight: 650; letter-spacing: -.01em; }
+
+/* Visibility setting: real radio rows with labels, the first one chosen. */
+.opts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .55rem; }
+.opts li { display: flex; align-items: center; gap: .55rem; font-size: .82rem; color: var(--dim); }
+.opts li.on { color: var(--text); font-weight: 650; }
+.rad { width: .78rem; height: .78rem; border-radius: 50%; border: 1.5px solid var(--line); flex: none; }
+.opts li.on .rad { border-color: var(--accent); background: radial-gradient(circle at center, var(--accent) 42%, transparent 46%); }
 
 /* The step numbers -- 01, 02, 03 down the Install list, as on the other pages.
    Only caps that carry a <span class="n"> show one, so the "Who sees it" row,
@@ -291,13 +304,15 @@ main .wrap { counter-reset: step; }
                 </div>
                 <div>
                     <div class="frame" aria-hidden="true">
-                        <div class="bar-line head"></div>
-                        <div class="bar-line w70"></div>
-                        <div class="wp-up">
-                            <span class="wp-drop">annotepage-wordpress-1.0.2.zip</span>
-                            <span class="target"><span class="wp-btn">Install Now</span></span>
+                        <div class="pg">
+                            <div class="pg-bar"><span>your-site.com/wp-admin</span><span class="ver">Plugins</span></div>
+                            <p class="pg-h">Upload Plugin</p>
+                            <div class="wp-up">
+                                <span class="wp-drop">annotepage-wordpress-1.0.2.zip</span>
+                                <span class="wp-btn">Install Now</span>
+                            </div>
+                            <div class="bar-line w45 below"></div>
                         </div>
-                        <div class="bar-line w45 below"></div>
                     </div>
                 </div>
             </li>
@@ -308,13 +323,15 @@ main .wrap { counter-reset: step; }
                 </div>
                 <div>
                     <div class="frame" aria-hidden="true">
-                        <div class="bar-line head"></div>
-                        <div class="bar-line w85"></div>
-                        <div class="bar-line w70"></div>
-                        <div class="bar-line w45"></div>
-                        <div class="bar-line w70 below"></div>
-                        <div class="bar-line w85"></div>
-                        <div class="bar-line w45"></div>
+                        <div class="pg">
+                            <div class="pg-bar"><span>your-site.com/about</span><span class="ver">version <b>1.0.2</b></span></div>
+                            <p class="pg-h">About us</p>
+                            <div class="bar-line w85"></div>
+                            <div class="bar-line w70"></div>
+                            <div class="bar-line w45"></div>
+                            <div class="bar-line w70 below"></div>
+                            <div class="bar-line w85"></div>
+                        </div>
                         <span class="pill"><span class="dot"></span>Annotate</span>
                     </div>
                 </div>
@@ -331,14 +348,17 @@ main .wrap { counter-reset: step; }
                     <p class="say">Anyone shown the tool can also switch it off <b>for themselves</b>.</p>
                 </div>
                 <div>
-                    <div class="frame opt-frame" aria-hidden="true">
-                        <div class="bar-line head"></div>
-                        <ul class="opts">
-                            <li class="on"><span class="rad"></span><span class="bar-line w70"></span></li>
-                            <li><span class="rad"></span><span class="bar-line w85"></span></li>
-                            <li><span class="rad"></span><span class="bar-line w70"></span></li>
-                            <li><span class="rad"></span><span class="bar-line w45"></span></li>
-                        </ul>
+                    <div class="frame" aria-hidden="true">
+                        <div class="pg">
+                            <div class="pg-bar"><span>your-site.com/wp-admin</span><span class="ver">annotepage</span></div>
+                            <p class="pg-h">Who sees the tool</p>
+                            <ul class="opts">
+                                <li class="on"><span class="rad"></span>Administrators only</li>
+                                <li><span class="rad"></span>Everyone signed in</li>
+                                <li><span class="rad"></span>Chosen roles &amp; people</li>
+                                <li><span class="rad"></span>Everyone, visitors too</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </li>
