@@ -192,6 +192,13 @@ code:not(pre code) {
 .opt-frame .opts .bar-line { margin: 0; }
 .opt-frame .rad { width: .72rem; height: .72rem; border-radius: 50%; border: 1.5px solid var(--line); flex: none; }
 .opt-frame .opts li.on .rad { border-color: var(--accent); background: radial-gradient(circle at center, var(--accent) 42%, transparent 46%); }
+
+/* The step numbers -- 01, 02, 03 down the Install list, as on the other pages.
+   Only caps that carry a <span class="n"> show one, so the "Who sees it" row,
+   which is the one thing that is not a step, stays unnumbered. */
+main .wrap { counter-reset: step; }
+.use-steps > li { counter-increment: step; }
+.use-steps .cap .n::before { content: counter(step, decimal-leading-zero); }
 </style>
 </head>
 <body>
@@ -265,8 +272,8 @@ code:not(pre code) {
         <ol class="use-steps">
             <li>
                 <div>
-                    <p class="cap">Get the plugin</p>
-                    <p class="say">It is not on wordpress.org yet, so download it here. A one-click install from the directory will follow.</p>
+                    <p class="cap"><span class="n"></span> Get the plugin</p>
+                    <p class="say">Not on wordpress.org yet &mdash; download it here. A one-click install will follow.</p>
                 </div>
                 <div>
                     <p class="get-wrap">
@@ -279,9 +286,8 @@ code:not(pre code) {
             </li>
             <li>
                 <div>
-                    <p class="cap">Add it in wp-admin</p>
-                    <p class="say"><b>Plugins &rarr; Add New &rarr; Upload Plugin</b>, choose the zip, <b>Install Now</b>, then <b>Activate</b>.</p>
-                    <p class="say">Activation draws a key and points at the shared relay &mdash; or at <a href="how-to-install-it.html">your own server</a>.</p>
+                    <p class="cap"><span class="n"></span> Add it in wp-admin</p>
+                    <p class="say"><b>Plugins &rarr; Add New &rarr; Upload Plugin</b>, pick the zip, then <b>Activate</b>.</p>
                 </div>
                 <div>
                     <div class="frame" aria-hidden="true">
@@ -297,8 +303,8 @@ code:not(pre code) {
             </li>
             <li>
                 <div>
-                    <p class="cap">Open any page</p>
-                    <p class="say">The button is at the bottom right, for administrators and nobody else. No dashboard, no new role, no shortcode: a note lives in the panel on the page itself, beside the thing it is about.</p>
+                    <p class="cap"><span class="n"></span> Open any page</p>
+                    <p class="say">The button sits at the bottom right. No dashboard, no shortcode &mdash; a note lives on the page itself, beside what it is about.</p>
                 </div>
                 <div>
                     <div class="frame" aria-hidden="true">
@@ -321,8 +327,8 @@ code:not(pre code) {
             <li>
                 <div>
                     <p class="cap">Widen it when you are ready</p>
-                    <p class="say">One radio on the settings screen widens who sees the tool &mdash; everybody signed in, chosen roles and named people, or everyone including visitors &mdash; and the screen says what each one costs before you pick it.</p>
-                    <p class="say">Everyone it is shown to also gets a switch that turns it off <b>for them alone</b>, changing nothing for anybody else.</p>
+                    <p class="say">One radio widens it &mdash; everyone signed in, chosen roles, or all visitors &mdash; and says what each costs first.</p>
+                    <p class="say">Anyone shown the tool can also switch it off <b>for themselves</b>.</p>
                 </div>
                 <div>
                     <div class="frame opt-frame" aria-hidden="true">
