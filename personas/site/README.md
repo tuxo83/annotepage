@@ -9,11 +9,11 @@ Ceux qui découvrent annotepage (le site du projet) et décident de l'adopter, o
 
 **Règles**
 - Texte court : quand un personnage dit « trop long », on coupe.
-- Chaque étape obtient au moins un « c'est pour moi » de Benoît ou de Driss.
+- Chaque étape obtient au moins un « c'est pour moi » de Benoît ou de Sébastien.
 - Les scores sont des notes sur 10, pas un classement.
 
 | Personnage | Fichier |
 |---|---|
 | Benoît, 44 ans, gère le site d'une PME | [benoit.md](benoit.md) |
-| Sofia, 29 ans, développeuse qui évalue vite | [sofia.md](sofia.md) |
-| Driss, 38 ans, celui qui installera | [driss.md](driss.md) |
+| Julie, 29 ans, développeuse qui évalue vite | [julie.md](julie.md) |
+| Sébastien, 38 ans, celui qui installera | [sebastien.md](sebastien.md) |

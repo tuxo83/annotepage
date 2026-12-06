@@ -10,5 +10,5 @@ Les utilisateurs finaux, une fois l'outil en place sur une page : ils écrivent 
 | Personnage | Fichier |
 |---|---|
 | Théo, écrit des notes | [theo.md](theo.md) |
-| Rachel, lit et résout | [rachel.md](rachel.md) |
-| Nadia, tient à la confidentialité | [nadia.md](nadia.md) |
+| Isabelle, lit et résout | [isabelle.md](isabelle.md) |
+| Florence, tient à la confidentialité | [florence.md](florence.md) |

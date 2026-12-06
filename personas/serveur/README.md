@@ -10,5 +10,5 @@ Ceux qui montent le store &mdash; là où les notes sont gardées &mdash; et le 
 | Personnage | Fichier |
 |---|---|
 | Gérard, hébergement mutualisé (PHP) | [gerard.md](gerard.md) |
-| Lina, développeuse Node | [lina.md](lina.md) |
+| Émilie, développeuse Node | [emilie.md](emilie.md) |
 | Samuel, ops | [samuel.md](samuel.md) |

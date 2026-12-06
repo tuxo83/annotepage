@@ -8,11 +8,11 @@ Un principe de structure que ce panel garde en place : **chaque page d'installat
 
 | Famille | Dossier | Qui | Relit |
 |---|---|---|---|
-| Public du site | [site/](site/) | [Benoît](site/benoit.md), [Sofia](site/sofia.md), [Driss](site/driss.md) | le site et son message : adopter ou non (les trois questions) |
-| Installe le serveur | [serveur/](serveur/) | [Gérard](serveur/gerard.md) (PHP mutualisé), [Lina](serveur/lina.md) (Node), [Samuel](serveur/samuel.md) (ops) | how-to-install-it et node.html, de bout en bout |
-| Intègre le client | [client/](client/) | [Yacine](client/yacine.md) | embed.html : enchâsser le client dans un composant |
+| Public du site | [site/](site/) | [Benoît](site/benoit.md), [Julie](site/julie.md), [Sébastien](site/sebastien.md) | le site et son message : adopter ou non (les trois questions) |
+| Installe le serveur | [serveur/](serveur/) | [Gérard](serveur/gerard.md) (PHP mutualisé), [Émilie](serveur/emilie.md) (Node), [Samuel](serveur/samuel.md) (ops) | how-to-install-it et node.html, de bout en bout |
+| Intègre le client | [client/](client/) | [Romain](client/romain.md) | embed.html : enchâsser le client dans un composant |
 | WordPress | [wordpress/](wordpress/) | [Chantal](wordpress/chantal.md) | la page du plugin et son installation en un clic |
-| Annote | [annote/](annote/) | [Théo](annote/theo.md), [Rachel](annote/rachel.md), [Nadia](annote/nadia.md) | l'outil en place : écrire, lire, résoudre une note |
+| Annote | [annote/](annote/) | [Théo](annote/theo.md), [Isabelle](annote/isabelle.md), [Florence](annote/florence.md) | l'outil en place : écrire, lire, résoudre une note |
 | Spécialistes | [specialistes/](specialistes/) | [Olivier](specialistes/olivier.md), [Yann](specialistes/yann.md), [Élise](specialistes/elise.md), [Thomas](specialistes/thomas.md), [Victor](specialistes/victor.md), [Rose](specialistes/rose.md), [Karim](specialistes/karim.md) | chacun son domaine, sur les pages et le code |
 
 ## Règles
