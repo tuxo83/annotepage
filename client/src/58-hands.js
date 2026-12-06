@@ -104,48 +104,43 @@ const hideHighlight = () => {
 /* WHERE A BADGE SITS, given the element's rectangle and the viewport size. The
    value returned is the badge's TOP-LEFT corner, in viewport pixels.
 
-   NORMALLY 8px up and to the left of the element's own top-left corner, kept on
-   screen -- the exact position the tool has always drawn, so every page that
-   already has badges keeps them to the pixel. It leans a little over the
-   corner, in the element's margin, which reads as "this element".
+   THE RULE: a badge never covers the element's own text. It sits in the margin
+   just OUTSIDE the element -- ABOVE it by preference (the badge's bottom meeting
+   the element's top, its horizontal place kept), and to its LEFT when the
+   element is against the top of the page with no room above (the badge's right
+   meeting the element's left). A true top-left corner, with room on neither
+   side, falls back to the pinned position -- there is nowhere clear to go.
 
-   THE EDGES ARE WHERE THAT BROKE. An element flush to the LEFT edge has r.left
-   near 0, so r.left - 8 is negative; the old Math.max(2, ...) then drove the
-   badge to x=2, flat onto the element's first glyphs -- "1exte". The TOP edge
-   had the same fault downward. So when a margin has no room, the badge is
-   lifted CLEAR of the text into the margin that does: hard against the left, it
-   sits just ABOVE the element (its bottom meeting the element's top); hard
-   against the top, just to its LEFT. The common, non-edge case is untouched.
+   THIS CHANGED, and every page with badges will show it. The tool used to draw
+   the badge 8px up and to the left of the element's corner, leaning over it into
+   the first glyphs. On anything not flush to the left edge that reads as
+   "1exte": a paragraph indented from the margin (common), and every element of a
+   page shown inside a padded iframe (frame mode). Only the flush-left case was
+   ever lifted clear; now every badge is, so the number marks the element without
+   hiding the start of it.
 
    A badge is about 28px (min-width/height 22px plus its 2px halo, .ap-marker),
-   and 28 is already the reach the on-screen clamp below assumes (vw/vh - 30,
-   two px shy of the edge). Lifting by it clears a 26px badge with room over --
-   WHERE THERE IS ROOM. Against one edge and within ~28px of the other (a corner,
-   in effect), there is nowhere that clears the text; the badge then lifts as far
-   as the near edge allows, which is never lower than the old clamp and so never
-   over more of the glyphs than before. Only the floating, open-margin case is
-   promised to clear entirely -- which is the case the fix was reported for. */
+   and 28 is the reach the on-screen clamp here assumes (vw/vh - 30, two px shy
+   of the edge). Lifting or shifting by it clears a 26px badge with room to spare
+   where there is room; where there is not -- an element in the top-left corner
+   -- it falls back to the clamped pinned position. */
 const badgePosition = (r, vw, vh) => {
     const BADGE = 28;
-    const left = Math.min(r.left - 8, vw - 30);
-    const top = Math.min(r.top - 8, vh - 30);
-    const leftTight = left < 2;   // the left margin has no room: would clamp on
-    const topTight = top < 2;     // the top margin has no room: would clamp on
-    if (leftTight && !topTight) {
-        // Lift into the margin above: the badge's bottom meets the element's
-        // top when there is room, and as near it as the top edge allows when
-        // the element is also close to the top -- never below the old position.
-        return { left: 2, top: Math.max(2, Math.min(r.top - BADGE, vh - 30)) };
+    // Pinned to the element's top-left, kept on screen: the fallback for a
+    // top-left corner, where no margin can clear the text.
+    const left = Math.max(2, Math.min(r.left - 8, vw - 30));
+    const top = Math.max(2, Math.min(r.top - 8, vh - 30));
+    // Clear the text. Lift into the margin ABOVE when the element has room over
+    // it -- the badge's bottom meets the element's top, its horizontal place
+    // unchanged. Failing that, the element is against the top of the page: put
+    // the badge in the margin to the LEFT, its right meeting the element's left.
+    if (r.top >= BADGE + 2) {
+        return { left, top: Math.max(2, r.top - BADGE) };
     }
-    if (topTight && !leftTight) {
-        // The same, into the margin to the left: its right meets the element's
-        // left where there is room, and as near as the left edge allows.
-        return { left: Math.max(2, Math.min(r.left - BADGE, vw - 30)), top: 2 };
+    if (r.left >= BADGE + 2) {
+        return { left: Math.max(2, r.left - BADGE), top };
     }
-    /* Non-edge -- the overwhelming case -- is byte-for-byte the old result; and
-       the degenerate top-left corner, where no margin has room at all, falls
-       back on it too, there being nowhere clear to lift to. */
-    return { left: Math.max(2, left), top: Math.max(2, top) };
+    return { left, top };
 };
 
 const drawMarkers = () => {

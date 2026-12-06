@@ -23,6 +23,13 @@ const wireHands = () => {
 
     onBridge('pick:off', () => handsLeave());
 
+    /* The head switched away -- configure({ frame }) pointed it at another
+       iframe -- and THIS one was kept in the page. Leave no trace: stop pointing
+       (handsLeave takes down every listener and empties the badges) and drop the
+       notes. If the host removed the iframe instead, this never runs: the
+       message reached a window that is gone. */
+    onBridge('stop', () => { notes = []; handsLeave(); });
+
     /* The note dataset: the hands hold it as their `notes`, anchor it to the
        live page, draw the badges, and report which ones they could not place so
        the head's panel can list them (reportAnchored). */

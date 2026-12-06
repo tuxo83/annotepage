@@ -1072,15 +1072,18 @@ const main = async () => {
             const LOCAL_LABELS_URL = h.labels || null;
             let PROJECT = '';
             let PUBLIC_KEY = false;
-            const DECLARED_KEY = '', DECLARED_PROJECT = '', KEY_DECLARED = false, SETUP_REQUESTED = false;
+            let DECLARED_KEY = '', DECLARED_PROJECT = '', KEY_DECLARED = false;
+            const SETUP_REQUESTED = false;
             const DECLARED_AUTHOR = '', AUTHOR_FIXED = false, MAX_AUTHOR = 80, ON_CHANGE = null;
-            const ROLE = 'full';
+            let ROLE = 'full';
+            let FRAME_EL = null;
+            const bridgeSend = () => { h.log.push('bridgeSend'); };
             const DOMAINS = [];
             const PATH_PREFIX = h.prefix || '';
             const COPY_IDENTITY = 'harness';
             const complain = (line) => { h.warnings.push(line); };
             const CRYPTO = {};
-            const keyFromText = () => new Uint8Array(32);
+            const keyFromText = (t) => (t ? new Uint8Array(32) : null);
             const derive = () => h.wait('derive');
             const pagePath = () => { h.pathReads += 1; return h.path; };
             const indexOfPath = () => h.wait('index');
@@ -1105,6 +1108,16 @@ const main = async () => {
             const clearLayer = () => { if (root) ui = null; };
             const openTagScreen = () => {}, openSaltScreen = () => {}, openSetupScreen = () => {},
                 openContextScreen = () => {};
+            // configure({ page }) reads these from 00-preamble in the build; the
+            // harness does not load it, so they are stubbed to just what the
+            // page branch of reconfigure() needs.
+            let DECLARED_PAGE = '';
+            const MAX_PAGE = 300;
+            const pageProblem = (page) => (page.length > MAX_PAGE
+                || page.indexOf('..') !== -1 || page.charAt(0) !== '/') ? 'shape' : '';
+            // The bridge lives in 55-bridge, not loaded here; destroy() and
+            // configure({ frame }) call bridgeStop, a no-op in 'full' mode.
+            const bridgeStop = () => { h.log.push('bridgeStop'); };
         `;
         const run = new Function('window', 'document', 'h', 'Date', 'FORMAT', 'TOOL_VERSION', 'SITE_VERSION',
             ['\'use strict\';', stubs, read('10-utils.js'), read('30-state.js'), read('80-upgrade.js'),
@@ -1203,6 +1216,184 @@ const main = async () => {
         b.fn('stepAside')();
         check('start() and stepAside() each raise the run', (afterStart - before) + ' ' + (b.run('bootRun') - afterStart),
             '1 1');
+    }
+
+    /* -- configure() and destroy(): the single-page-app controller ----------
+       box.annotepage.configure/destroy run through the same boot and navigation
+       machinery as everything above -- no second engine. Reviewed for data left
+       behind (Thomas), inertness when uncalled (Victor) and reuse (Paul). */
+
+    // destroy(): the tool leaves and the document is handed back. withdraw()
+    // takes the element and the listeners down; clearing the slot is what lets
+    // a later boot claim the page again.
+    {
+        const b = bootHarness();
+        b.fn('buildHost')();
+        b.run('ui = {}; mode = true');
+        b.run('slotOf(document).copy = { identity: "harness" }');
+        const before = b.run('bootRun');
+        b.fn('teardown')();
+        check('destroy: host gone, slot freed, a boot in flight made stale, the bridge stopped',
+            [b.run('host') === null, b.run('slotOf(document).copy') === null,
+                b.run('bootRun') - before, b.h.log.indexOf('bridgeStop') !== -1].join(' '),
+            'true true 1 true');
+    }
+    {
+        const b = bootHarness();
+        b.fn('buildHost')();
+        b.run('ui = {}; mode = true');
+        b.fn('teardown')();
+        let threw = '';
+        try { b.fn('teardown')(); } catch (e) { threw = e.message; }
+        check('destroy: a second call is harmless', (b.run('host') === null) + ' ' + threw, 'true ');
+    }
+
+    // configure({ version }): the label is set and the panel redrawn -- the
+    // resolved-by-version standing re-read -- with NOTHING asked of the network.
+    {
+        const b = bootHarness();
+        b.run('ui = {}');
+        let drew = false;
+        b.h.onDraw = () => { drew = true; };
+        const r = outcome(b.fn('reconfigure')({ version: '3.2.0' }));
+        await flush();
+        check('configure({version}): the label changes, the panel is redrawn live, no list is fetched',
+            [b.run('SITE_VERSION'), drew, b.h.waiting('call:list'), r.state].join(' '),
+            '3.2.0 true 0 resolved');
+    }
+
+    // configure({ page }): a running tool re-lists for the new page through
+    // changePage -- the router's own path -- clearing the old notes first.
+    {
+        const b = bootHarness();
+        b.run('keys = { indexKey: 1 }; ui = {}; notes = [{ id: "old" }]; PAGE_INDEX = "I"');
+        const r = outcome(b.fn('reconfigure')({ page: '/other.html' }));
+        await flush();
+        check('configure({page}): the old notes are dropped and the new index is awaited',
+            [b.run('notes.length'), JSON.stringify(b.run('PAGE_INDEX')), b.h.waiting('index')].join(' '),
+            '0 "" 1');
+        b.h.land('index', 'J');
+        await flush();
+        check('configure({page}): once the index lands it asks for the new page\'s list',
+            b.h.waiting('call:list') >= 1 ? 'listing' : 'not', 'listing');
+        b.h.land('call:list', { ok: true, data: {} });
+        await flush();
+        b.h.land('decrypt', []);
+        await flush();
+        check('configure({page}): the promise settles on the new list', r.state, 'resolved');
+    }
+
+    // configure({ key }): another project. The identity is re-pointed and the
+    // whole boot runs again -- the old project's keys and notes gone first, the
+    // new id DERIVED from the key by start(), never carried over.
+    {
+        const b = bootHarness();
+        b.run('keys = { indexKey: 1 }; keyText = "old"; PROJECT = "OLD"; '
+            + 'DECLARED_PROJECT = "OLD"; notes = [{ id: "stale" }]; PAGE_INDEX = "I"');
+        b.fn('buildHost')();
+        b.run('ui = {}');
+        const r = outcome(b.fn('reconfigure')({ key: 'a-new-key' }));
+        await flush();
+        check('configure({key}): old project, keys and notes dropped, host taken down, new key deriving',
+            [b.run('PROJECT === ""'), b.run('keys === null'), b.run('keyText === ""'),
+                b.run('notes.length'), b.run('host') === null, b.h.waiting('derive')].join(' '),
+            'true true true 0 true 1');
+        b.h.land('derive', { id: 'NEWPROJECT', indexKey: 2 });
+        await flush();
+        check('configure({key}): the new id is derived and adopted, its page then listed',
+            [b.run('PROJECT'), b.run('PUBLIC_KEY'), b.h.waiting('index')].join(' '),
+            'NEWPROJECT true 1');
+        b.h.land('index', 'J');
+        await flush();
+        b.h.land('call:list', { ok: true, data: {} });
+        await flush();
+        b.h.land('decrypt', [{ id: 'fresh' }]);
+        await flush();
+        check('configure({key}): it settles on the new project\'s notes',
+            [b.run('notes.length'), b.run('notes[0] && notes[0].id'), r.state].join(' '),
+            '1 fresh resolved');
+    }
+
+    // A key that is not a key, and a frame that is not an <iframe>, are refused
+    // whole -- nothing is applied, exactly like a malformed page.
+    {
+        const b = bootHarness();
+        b.run('ui = {}; notes = [{ id: "kept" }]; PROJECT = "KEEP"');
+        const bad = outcome(b.fn('reconfigure')({ key: '' }));
+        await flush();
+        check('configure({key}) with an empty key is refused, and nothing changes',
+            [(bad.state.indexOf('rejected') === 0), b.run('notes.length'), b.run('PROJECT')].join(' '),
+            'true 1 KEEP');
+        const notFrame = outcome(b.fn('reconfigure')({ frame: { nodeType: 1, tagName: 'DIV' } }));
+        await flush();
+        check('configure({frame}) with a non-iframe is refused',
+            notFrame.state.indexOf('rejected') === 0, true);
+    }
+
+    // A combined call switches document in ONE reboot: the page is declared,
+    // then the single reboot lists it under the new key.
+    {
+        const b = bootHarness();
+        b.run('keys = { indexKey: 1 }; PROJECT = "OLD"; DECLARED_PROJECT = "OLD"; notes = [{ id: "old" }]');
+        b.fn('buildHost')();
+        b.run('ui = {}');
+        const r = outcome(b.fn('reconfigure')({ key: 'k2', page: '/doc-two.html' }));
+        await flush();
+        check('configure({key, page}): one reboot, new page declared, deriving the new identity',
+            [b.run('DECLARED_PAGE'), b.run('PROJECT === ""'), b.h.waiting('derive')].join(' '),
+            '/doc-two.html true 1');
+        b.h.land('derive', { id: 'P2', indexKey: 9 });
+        await flush();
+        b.h.land('index', 'K');
+        await flush();
+        b.h.land('call:list', { ok: true, data: {} });
+        await flush();
+        b.h.land('decrypt', [{ id: 'two' }]);
+        await flush();
+        check('configure({key, page}): it settles on the new project\'s notes',
+            [b.run('notes[0] && notes[0].id'), r.state].join(' '), 'two resolved');
+    }
+
+    // Inert when nobody calls it right: an empty call touches nothing.
+    {
+        const b = bootHarness();
+        b.run('ui = {}; notes = [{ id: "kept" }]; SITE_VERSION = "1"');
+        const r = outcome(b.fn('reconfigure')({}));
+        await flush();
+        check('configure({}): an empty call changes nothing and resolves',
+            [b.run('notes.length'), b.run('SITE_VERSION'), b.h.waiting('index'), r.state].join(' '),
+            '1 1 0 resolved');
+    }
+
+    // A malformed page is refused clearly, not applied by halves.
+    {
+        const b = bootHarness();
+        b.run('keys = { indexKey: 1 }; ui = {}');
+        const r = outcome(b.fn('reconfigure')({ page: '../secret' }));
+        await flush();
+        check('configure({page}) with a malformed page is refused, and nothing changes',
+            [(r.state.indexOf('rejected') === 0), b.run('DECLARED_PAGE === ""'),
+                b.h.waiting('index')].join(' '),
+            'true true 0');
+    }
+
+    // destroy() is a reset: a list already on the network must not repaint once
+    // the tool is gone. withdraw() drops the panel; redraw then draws nothing.
+    {
+        const b = bootHarness();
+        b.fn('buildHost')();
+        b.run('keys = { indexKey: 1 }; ui = {}; PAGE_INDEX = "I"');
+        const listing = outcome(b.fn('reload')());
+        await flush();
+        let drew = false;
+        b.h.onDraw = () => { drew = true; };
+        b.fn('teardown')();
+        b.h.land('call:list', { ok: true, data: {} });
+        await flush();
+        b.h.land('decrypt', [{ id: 'late' }]);
+        await flush();
+        check('destroy: a list already in flight does not redraw after the tool is gone',
+            drew + ' ' + (b.run('host') === null) + ' ' + listing.state, 'false true resolved');
     }
 
     /* keepHostAttached, against the two sites the second review described. */
@@ -1496,8 +1687,11 @@ const main = async () => {
             badge('encrypted', false, false), 'ap-mode ap-mode-secure');
     }
 
-    /* FIX 3: the badge clears the element at the left and top edges, and sits
-       exactly where it always did everywhere else. */
+    /* FIX 3: the badge never covers the element's text. It sits in the margin
+       just outside the element -- above by preference, to the left when the
+       element is against the top of the page, clamped only in the top-left
+       corner where no margin has room. It used to lean 8px over the corner,
+       onto the first glyphs of anything not flush to the left edge. */
     {
         const hands = readFileSync(join(SRC, '58-hands.js'), 'utf8');
         const from = hands.indexOf('const badgePosition = (r, vw, vh) => {');
@@ -1510,27 +1704,86 @@ const main = async () => {
         const overlaps = (p, r) => p.left < r.right && p.left + BADGE > r.left
             && p.top < r.bottom && p.top + BADGE > r.top;
 
+        // Away from the top edge: lifted into the margin ABOVE, its bottom
+        // meeting the element's top, its horizontal place unchanged.
         const mid = { left: 400, top: 300, right: 500, bottom: 340 };
-        check('away from any edge: 8px up and left, exactly as before',
-            JSON.stringify(badgePosition(mid, VW, VH)), JSON.stringify({ left: 392, top: 292 }));
+        const pm = badgePosition(mid, VW, VH);
+        check('away from the top edge: lifted clear above the element, not over its text',
+            overlaps(pm, mid), false);
+        check('above the element, its bottom meeting the element\'s top',
+            JSON.stringify(pm), JSON.stringify({ left: 392, top: 300 - BADGE }));
 
+        // Indented from the left but with room above -- a paragraph in from the
+        // margin, or any element of a padded iframe: the reported case.
+        const indented = { left: 24, top: 300, right: 600, bottom: 340 };
+        check('indented from the left: the badge clears the first glyphs',
+            overlaps(badgePosition(indented, VW, VH), indented), false);
+
+        // Flush to the left edge, room above: lifted above, hard to the left.
         const leftEdge = { left: 0, top: 300, right: 120, bottom: 340 };
         const pl = badgePosition(leftEdge, VW, VH);
         check('flush to the left edge: the badge no longer covers the first glyphs',
             overlaps(pl, leftEdge), false);
-        check('it is lifted just above the element, not clamped onto its text at x=2',
+        check('lifted just above the element, at the far left',
             JSON.stringify(pl), JSON.stringify({ left: 2, top: 300 - BADGE }));
 
+        // Against the top of the page, with room at the left: shifted into the
+        // left margin instead, its right meeting the element's left.
         const topEdge = { left: 400, top: 0, right: 500, bottom: 40 };
         const pt = badgePosition(topEdge, VW, VH);
-        check('flush to the top edge: cleared the same way, to the element\'s left',
+        check('against the top edge: cleared to the element\'s left instead',
             overlaps(pt, topEdge), false);
         check('its right meeting the element\'s left',
             JSON.stringify(pt), JSON.stringify({ left: 400 - BADGE, top: 2 }));
 
-        const far = { left: VW - 5, top: VH - 5, right: VW, bottom: VH };
-        check('the right/bottom clamp is the other edge, and it is left exactly as it was',
-            JSON.stringify(badgePosition(far, VW, VH)), JSON.stringify({ left: VW - 30, top: VH - 30 }));
+        // The true top-left corner: no margin has room for the badge, so it
+        // falls back to the clamped pinned position -- a slight, unavoidable lean.
+        const corner = { left: 10, top: 8, right: 300, bottom: 48 };
+        check('top-left corner: falls back to the clamped pinned position',
+            JSON.stringify(badgePosition(corner, VW, VH)), JSON.stringify({ left: 2, top: 2 }));
+    }
+
+    /* FRAME RECONNECT: the head's 'ready' handler, with the real bridge
+       (55-bridge) and a fake window. When the hands say they are ready -- a
+       fresh iframe, OR the SAME iframe after the host reloaded its src with
+       nobody calling configure -- the head puts the numbers back IF the reader
+       is in annotation mode (the only time badges show): pointing on and the
+       markers handed over. Outside mode there is nothing on the page to
+       restore, so nothing is sent. This is what makes a reloaded iframe
+       reconnect on its own, no configure() call. */
+    {
+        const bridgeSrc = readFileSync(join(SRC, '55-bridge.js'), 'utf8');
+        const uiSrc = readFileSync(join(SRC, '60-ui.js'), 'utf8');
+        const from = uiSrc.indexOf('const startHeadBridge');
+        const headBridge = uiSrc.slice(from, uiSrc.indexOf('\n};', from) + 3);
+        const onReady = (modeOn) => {
+            const probe = { markers: 0, sent: [] };
+            const peer = { postMessage: (m) => probe.sent.push(m) };
+            const win = { _msg: null,
+                addEventListener(t, fn) { if (t === 'message') this._msg = fn; },
+                removeEventListener() { this._msg = null; } };
+            const fire = new Function('window', 'peer', 'probe', 'modeOn',
+                ['\'use strict\';', bridgeSrc,
+                    'const complain = () => {};',
+                    'let mode = modeOn;',
+                    'const pickPayload = () => ({ p: 1 });',
+                    'const sendMarkers = () => { probe.markers += 1; };',
+                    'const headPicked = () => {}, headTapped = () => {},'
+                        + ' headAnchored = () => {}, headEscape = () => {};',
+                    headBridge,
+                    'startHeadBridge(peer);',
+                    'return () => window._msg({ data: { ns: \'annotepage/bridge/1\','
+                        + ' type: \'ready\' }, source: peer });'].join('\n'))(win, peer, probe, modeOn);
+            fire();
+            return { markers: probe.markers,
+                pointing: probe.sent.filter((m) => m.type === 'pick:on').length };
+        };
+        const off = onReady(false);
+        check('frame reconnect: ready outside annotation mode puts nothing back (no badges show then)',
+            off.markers + ' ' + off.pointing, '0 0');
+        const on = onReady(true);
+        check('frame reconnect: ready in annotation mode re-sends the markers AND turns pointing on',
+            on.markers + ' ' + on.pointing, '1 1');
     }
 
     process.stdout.write(failures ? '\n' + failures + ' failure(s)\n' : '\neverything conforms\n');

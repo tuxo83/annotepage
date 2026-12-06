@@ -609,7 +609,10 @@ if (!CONFIG_FAILURE) {
    characters: the shape is checked here, because an id truncated by a
    copy-paste would otherwise produce an empty project on the server side,
    and a page that never shows a single note. */
-const DECLARED_PROJECT = read('project');
+// `let`, not `const`: configure({ key }) (90-boot) clears it when it re-points
+// the tool at another project, so start()'s "the two must agree" check compares
+// the new key only against itself, never against the project left behind.
+let DECLARED_PROJECT = read('project');
 const PROJECT_WELL_FORMED = /^[A-Za-z0-9_-]{22}$/.test(DECLARED_PROJECT);
 /* NOT a const: with a declared key the id is DERIVED rather than declared, and
    90-boot writes it here once derive() has produced it. There is one PROJECT
@@ -645,8 +648,11 @@ let PROJECT = PROJECT_WELL_FORMED ? DECLARED_PROJECT : '';
    format. What is recorded here is whether the key was WRITTEN at all -- an
    empty one is something somebody meant to fill in, and it gets said rather
    than ignored. */
-const DECLARED_KEY = read('key');
-const KEY_DECLARED = declaredIn(config, 'key');
+// `let`, not `const`: configure({ key }) (90-boot) writes a new key here and
+// re-boots, which is how a single-page app follows a change of conversation to
+// another project. With no such call they are exactly the tag's values.
+let DECLARED_KEY = read('key');
+let KEY_DECLARED = declaredIn(config, 'key');
 
 /* True once the key in the page has been checked and adopted. It is what the
    interface says out loud, at every draw: see PUBLIC_KEY in 60-ui. */
@@ -674,7 +680,12 @@ const PATH_PREFIX = read('path');
 /* The page this document says it is, or '' when it says nothing and the
    address answers (see THE PAGE, above, where it was judged). One reader:
    pagePath() in 20-crypto, which is the only place a page comes from. */
-const DECLARED_PAGE = read('page');
+/* `let`, not `const`: box.annotepage.configure({ page }) sets it again while the
+   page stays open (90-boot), which is how a single-page app points the tool at
+   the document it just opened. pagePath() returns it whenever it is set, so the
+   configured page is kept the way a declared one is -- a later URL change does
+   not fight it. */
+let DECLARED_PAGE = read('page');
 
 /* The project origins. The real lock is the server's (FORMAT.md section
    6.2); this one only avoids talking to a server that is going to say no,
@@ -735,7 +746,9 @@ const PUBLIC_NOTICE = read('publicnotice').toLowerCase() !== 'off';
    (a refused one draws nothing, so its handles would never be used). */
 const CONTAINER_EL = (!CONFIG_FAILURE && pageHandles.container) || null;
 const CONTAINER_SELECTOR = read('container');
-const FRAME_EL = (!CONFIG_FAILURE && pageHandles.frame) || null;
+// `let`, not `const`: configure({ frame }) (90-boot) points the head at another
+// iframe and re-boots the bridge, since each open document has its own.
+let FRAME_EL = (!CONFIG_FAILURE && pageHandles.frame) || null;
 const ON_CHANGE = (!CONFIG_FAILURE && pageHandles.onChange) || null;
 
 /* THE ROLE this copy plays (see the bridge, 55-bridge). 'full' is the ordinary
@@ -754,7 +767,11 @@ let ROLE = FRAME_EL ? 'head' : 'full';
    The viewport size is read AT SEND TIME and not here: the person may have
    resized, or flipped their phone, between the page load and the note.
    What counts is the size they had in front of them. */
-const SITE_VERSION = read('version');
+/* `let`, not `const`: box.annotepage.configure({ version }) sets it again while
+   the page stays open (90-boot). It is a label on the notes and decides which
+   resolved ones count as deployed (alreadyDeployed, 60-ui); nothing else reads
+   it, so changing it moves notes between open and history and no more. */
+let SITE_VERSION = read('version');
 const ENVIRONMENT = read('environment');
 const currentViewport = () =>
     String(window.innerWidth || 0) + 'x' + String(window.innerHeight || 0);
