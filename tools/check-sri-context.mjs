@@ -39,11 +39,11 @@ const at = (text, needle) => artifactAt(text, text.indexOf(needle));
    anyway, only at the filenames around its position, so a placeholder tests it
    exactly. */
 const mainTag =
-`<script src="https://cdn.jsdelivr.net/npm/annotepage-client@2.37.0/dist/annotepage.js"
+`<script src="https://cdn.jsdelivr.net/npm/annotepage-client@2.38.0-rc.1/dist/annotepage.js"
         integrity="PLACEHDR-MAIN"
         crossorigin="anonymous" defer></script>`;
 const frameTag =
-`<script src="https://cdn.jsdelivr.net/npm/annotepage-client@2.37.0/dist/annotepage-frame.js"
+`<script src="https://cdn.jsdelivr.net/npm/annotepage-client@2.38.0-rc.1/dist/annotepage-frame.js"
         integrity="PLACEHDR-FRAME"
         crossorigin="anonymous" defer></script>`;
 
@@ -59,9 +59,9 @@ ok('both shown, bundle first: bundle digest is bundle', at(bothMainFirst, 'PLACE
 ok('both shown, bundle first: companion digest is companion', at(bothMainFirst, 'PLACEHDR-FRAME') === 'frame');
 
 ok('the companion served-copy name reads as companion',
-   at('docs/annotepage-client-frame-2.37.0.js has PLACEHDR-FRAMESERVED pinned', 'PLACEHDR-FRAMESERVED') === 'frame');
+   at('docs/annotepage-client-frame-2.38.0-rc.1.js has PLACEHDR-FRAMESERVED pinned', 'PLACEHDR-FRAMESERVED') === 'frame');
 ok('the bundle served-copy name reads as bundle',
-   at('docs/annotepage-client-2.37.0.js has PLACEHDR-MAINSERVED pinned', 'PLACEHDR-MAINSERVED') === 'main');
+   at('docs/annotepage-client-2.38.0-rc.1.js has PLACEHDR-MAINSERVED pinned', 'PLACEHDR-MAINSERVED') === 'main');
 ok('a digest with no filename near it is the bundle',
    at('integrity="PLACEHDR-BARE" somewhere far from any name', 'PLACEHDR-BARE') === 'main');
 
