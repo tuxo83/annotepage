@@ -82,20 +82,20 @@ const served      = filterRegex(sriSrc, 'served');
 const frameServed = filterRegex(sriSrc, 'frameServed');
 
 ok('served accepts the plain full-client copy',
-   served.test('docs/annotepage-client-2.37.0.js'));
+   served.test('docs/annotepage-client-2.38.0.js'));
 ok('served accepts the pre-release full-client copy',
    served.test('docs/annotepage-client-2.36.0-rc.1.js'));
 ok('served does NOT swallow a companion copy',
-   !served.test('docs/annotepage-client-frame-2.37.0.js'));
+   !served.test('docs/annotepage-client-frame-2.38.0.js'));
 ok('served does NOT swallow a pre-release companion copy',
    !served.test('docs/annotepage-client-frame-2.36.0-rc.1.js'));
 
 ok('frameServed accepts the plain companion copy',
-   frameServed.test('docs/annotepage-client-frame-2.37.0.js'));
+   frameServed.test('docs/annotepage-client-frame-2.38.0.js'));
 ok('frameServed accepts the pre-release companion copy',
    frameServed.test('docs/annotepage-client-frame-2.36.0-rc.1.js'));
 ok('frameServed does NOT match a full-client copy',
-   !frameServed.test('docs/annotepage-client-2.37.0.js'));
+   !frameServed.test('docs/annotepage-client-2.38.0.js'));
 
 /* -- 3. release.mjs guards the announced file the same way for both packages -- */
 ok('release.mjs guards CLIENT_VERSION with a strict x.y.z test',
