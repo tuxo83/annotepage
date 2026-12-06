@@ -13,14 +13,14 @@ Un principe de structure que ce panel garde en place : **chaque page d'installat
 | Intègre le client | [client/](client/) | [Romain](client/romain.md) | embed.html : enchâsser le client dans un composant |
 | WordPress | [wordpress/](wordpress/) | [Chantal](wordpress/chantal.md) | la page du plugin et son installation en un clic |
 | Annote | [annote/](annote/) | [Théo](annote/theo.md), [Isabelle](annote/isabelle.md), [Florence](annote/florence.md) | l'outil en place : écrire, lire, résoudre une note |
-| Spécialistes | [specialistes/](specialistes/) | [Olivier](specialistes/olivier.md), [Yann](specialistes/yann.md), [Élise](specialistes/elise.md), [Thomas](specialistes/thomas.md), [Victor](specialistes/victor.md), [Rose](specialistes/rose.md), [Karim](specialistes/karim.md) | chacun son domaine, sur les pages et le code |
+| Spécialistes | [specialistes/](specialistes/) | [Paul](specialistes/paul.md), [Yann](specialistes/yann.md), [Élise](specialistes/elise.md), [Thomas](specialistes/thomas.md), [Victor](specialistes/victor.md), [Rose](specialistes/rose.md), [Karim](specialistes/karim.md) | chacun son domaine, sur les pages et le code |
 
 ## Règles
 
 - Un personnage est un lecteur, pas une autorité : quand il dit « trop long », on coupe ; « je ne comprends pas », on réécrit. Le propriétaire tranche entre eux.
 - Chaque personnage donne au plus trois retours par relecture, concrets et vérifiables. On le fait noter (sur 10) plutôt que classer, et on lui montre les images, pas seulement le texte.
 - Un retour devient une décision, ou est écarté avec sa raison : rien ne reste en suspens. Retours et décisions dans [revues/](revues/).
-- Olivier a un droit de veto sur la complexité : ce qui complique sans bénéfice clair est retiré ou simplifié.
+- Paul a un droit de veto sur la complexité : ce qui complique sans bénéfice clair est retiré ou simplifié.
 - Victor relit tout ajout d'option : elle doit être **désactivée par défaut**, le comportement d'origine inchangé, les tests existants verts.
 - Thomas relit tout ce qui touche au chiffrement de bout en bout, à l'injection ou aux données personnelles.
 - Yann relit tout ajout ou changement d'outil MCP ou de point d'API.

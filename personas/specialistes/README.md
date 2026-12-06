@@ -4,7 +4,7 @@ Chacun son domaine, sur les pages et sur le code. Ils ne jugent pas l'allure gé
 
 | Personnage | Spécialité | Fichier |
 |---|---|---|
-| Olivier | Simplicité du code (veto) | [olivier.md](olivier.md) |
+| Paul | Simplicité du code (veto) | [paul.md](paul.md) |
 | Yann | Intégration MCP et API | [yann.md](yann.md) |
 | Élise | Accessibilité et forme | [elise.md](elise.md) |
 | Thomas | Sécurité et données | [thomas.md](thomas.md) |
