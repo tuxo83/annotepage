@@ -28,6 +28,7 @@ const onBridge = (type, fn) => { bridgeHandlers[type] = fn; };
 
 let bridgePeer = null;    // the window on the other side, once known
 let bridgeStarted = false;
+let bridgeListener = null; // the one window listener, kept so it can be removed
 
 /* The head knows its peer from the start -- the iframe's contentWindow. The
    hands learn theirs from the first message they receive, which is the
@@ -52,7 +53,7 @@ const bridgeSend = (type, data) => {
 const bridgeStart = (expectedPeer) => {
     if (bridgeStarted) return;
     bridgeStarted = true;
-    window.addEventListener('message', (event) => {
+    bridgeListener = (event) => {
         const msg = event.data;
         if (!msg || typeof msg !== 'object' || msg.ns !== BRIDGE_NS) return;
         if (expectedPeer && event.source !== expectedPeer) return;
@@ -60,5 +61,17 @@ const bridgeStart = (expectedPeer) => {
         else if (event.source !== bridgePeer) return;
         const fn = bridgeHandlers[msg.type];
         if (fn) fn(msg.data, event);
-    });
+    };
+    window.addEventListener('message', bridgeListener);
+};
+
+/* TAKE THE BRIDGE DOWN: the one window listener goes, and the pairing is
+   forgotten, so a later bridgeStart() can pin to a DIFFERENT iframe -- another
+   document's frame -- or to none. destroy() and configure({ frame }) use it;
+   in 'full' mode, where the bridge never started, it does nothing. */
+const bridgeStop = () => {
+    if (bridgeListener) window.removeEventListener('message', bridgeListener);
+    bridgeListener = null;
+    bridgeStarted = false;
+    bridgePeer = null;
 };

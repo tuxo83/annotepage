@@ -139,50 +139,93 @@ const teardown = () => {
     // A boot still on the network belongs to the tool that is leaving.
     bootRun += 1;
     withdraw();
+    // In frame mode the head holds one window listener for the iframe; in
+    // 'full' there is none and this does nothing.
+    bridgeStop();
     slotOf(document).copy = null;
 };
 
-/* box.annotepage.configure(options): point the running tool at another PAGE, or
-   stamp its notes with another VERSION, without a reload -- for a single-page
-   app that opens one document after another in the same window. Only the keys
-   given change; the rest stays. Returns a promise that settles when the change
-   has taken, so the caller can await the new page's list.
+/* box.annotepage.configure(options): point the RUNNING tool at another page,
+   version, project (key) or iframe (frame), without the host reloading the
+   whole script -- for a single-page app that opens one document after another
+   in the same window. Only the fields given change; the rest stays. Returns a
+   promise that settles when the change has taken, so the caller can await it.
 
-   `key` (another project) and `frame` (another iframe) touch the identity, the
-   key derivation and the bridge to the iframe -- the most delicate code here --
-   and are a second pass. They are REFUSED rather than half-applied, so a call
-   that names one changes nothing. */
+   Two kinds of change, and the second is why the whole boot was made callable
+   again (start returns its promise):
+
+     - a LABEL: `version` restamps and redraws; `page` re-lists for the new page
+       through the very path a router's pushState takes. Nothing is torn down.
+
+     - a STRUCTURE: `key` (another project, its own identity and keys) or `frame`
+       (another iframe, its own bridge) RE-BOOTS -- withdraw, re-point, start
+       again. One call re-boots once and carries any page/version with it, so
+       switching document is a single rebuild.
+
+   A call that cannot be honoured in full changes NOTHING (half a configuration
+   is the very defect being avoided): every field is checked before any is
+   applied. */
 const reconfigure = (options) => {
     const opts = (options && typeof options === 'object') ? options : {};
-    if ('key' in opts || 'frame' in opts) {
+
+    // -- Check first, apply nothing yet. --
+    if ('key' in opts && !keyFromText(String(opts.key))) {
+        return Promise.reject(new Error('annotepage.configure: "key" is not a key.'));
+    }
+    if ('frame' in opts && !(opts.frame && opts.frame.nodeType === 1
+            && opts.frame.tagName === 'IFRAME')) {
         return Promise.reject(new Error(
-            'annotepage.configure: "key" and "frame" are not supported yet; '
-            + 'for now configure() changes "page" and "version".'));
+            'annotepage.configure: "frame" must be an <iframe> element.'));
     }
-    if ('version' in opts) {
-        SITE_VERSION = String(opts.version);
-        // Nothing is re-fetched: the notes are the same. What changes is which
-        // resolved ones count as deployed, and so which sit in the history
-        // (alreadyDeployed, 60-ui). A redraw re-reads exactly that.
-        if (ui) redraw();
+    if ('page' in opts && pageProblem(String(opts.page), '')) {
+        return Promise.reject(new Error(
+            'annotepage.configure: "page" is not a page path (a single leading '
+            + 'slash, no "..", ' + MAX_PAGE + ' characters at most).'));
     }
+
+    // -- Apply the labels. --
+    if ('version' in opts) SITE_VERSION = String(opts.version);
     if ('page' in opts) {
-        const page = String(opts.page);
-        // The shape a declared page must have, and no prefix: an explicit call
-        // is the intent itself, not a template shared across a path.
-        if (pageProblem(page, '')) {
-            return Promise.reject(new Error(
-                'annotepage.configure: "page" is not a page path (a single '
-                + 'leading slash, no "..", ' + MAX_PAGE + ' characters at most).'));
-        }
-        DECLARED_PAGE = page;
+        DECLARED_PAGE = String(opts.page);
         PAGE_PATH = pagePath();
-        // Running: re-list for the new page through the very path a router's
-        // pushState takes (changePage, 85-pages) -- old notes cleared before the
-        // new ones arrive, a half-written note dropped, the panel kept open. Not
-        // running yet: the declared page is set, and the boot to come reads it.
-        if (keys && ui) return changePage();
     }
+
+    // -- A structural change re-boots. One rebuild carries the page/version set
+    //    just above (start() reads the declared page and stamps the version). --
+    if ('frame' in opts || 'key' in opts) {
+        if ('frame' in opts) {
+            /* Tell the hands in the OLD iframe to stop, in case the host keeps
+               it around; if it has already removed it, the word falls into a
+               gone window and bridgeSend does nothing (55-bridge). Then the one
+               window listener goes, so the new bridge can pin to the new iframe
+               rather than keep rejecting it as the wrong source. */
+            bridgeSend('stop');
+            bridgeStop();
+            FRAME_EL = opts.frame;
+            ROLE = 'head';
+        }
+        if ('key' in opts) {
+            /* Re-point the identity. The id is DERIVED from the key by start(),
+               never carried over, so the project left behind is cleared -- and
+               with it the keys and the notes it decrypted, which a key the tool
+               no longer holds must not leave on screen (forgetKey, next door). */
+            DECLARED_KEY = String(opts.key);
+            KEY_DECLARED = true;
+            DECLARED_PROJECT = '';
+            PROJECT = '';
+            PUBLIC_KEY = false;
+            keyText = '';
+            keys = null;
+        }
+        notes = [];
+        PAGE_INDEX = '';
+        withdraw();
+        return start();
+    }
+
+    // -- No reboot: re-sync the running tool in place. --
+    if ('page' in opts && keys && ui) return changePage();
+    if ('version' in opts && ui) redraw();
     return Promise.resolve();
 };
 
@@ -403,7 +446,7 @@ const start = () => {
     if (CONFIG_FAILURE) {
         showScreen(() => openTagScreen(
             T(CONFIG_FAILURE.label, CONFIG_FAILURE.values), T('tag.title_config')));
-        return;
+        return Promise.resolve(null);
     }
 
     // Outside the project's scope: silence. So the declaration can live in a
@@ -413,13 +456,13 @@ const start = () => {
     // navigation can lift (85-pages).
     PAGE_PATH = pagePath();
     outOfScope = !inScope();
-    if (outOfScope) return;
+    if (outOfScope) return Promise.resolve(null);
 
     if (!CRYPTO) {
         // Without a secure context nothing is possible -- but if somebody
         // declared a project here, they have a right to know why.
         if (PROJECT || KEY_DECLARED || SETUP_REQUESTED) showScreen(openContextScreen);
-        return;
+        return Promise.resolve(null);
     }
 
     /* THE TAG CARRIES THE KEY: the project is public, and that settles the
@@ -436,10 +479,10 @@ const start = () => {
                no project at all, and the difference is exactly what nobody
                would find. */
             showScreen(() => openTagScreen(T('tag.key_shape')));
-            return;
+            return Promise.resolve(null);
         }
 
-        derive(keyBytes).then((derived) => {
+        return derive(keyBytes).then((derived) => {
             if (staleBoot(run)) return null;
             /* Both attributes on one tag: they have to AGREE, and the id is
                the one thing the key can check itself against (FORMAT.md
@@ -460,22 +503,21 @@ const start = () => {
             // that screen is about.
             if (!staleBoot(run)) showScreen(openContextScreen);
         });
-        return;
     }
 
     if (!PROJECT) {
         if (SETUP_REQUESTED) showScreen(openSetupScreen);
-        return;
+        return Promise.resolve(null);
     }
 
     const text = readSalt(PROJECT);
     const bytes = keyFromText(text);
     if (!bytes) {
         showScreen(openSaltScreen);
-        return;
+        return Promise.resolve(null);
     }
 
-    derive(bytes).then((derived) => {
+    return derive(bytes).then((derived) => {
         if (staleBoot(run)) return null;
         if (derived.id !== PROJECT) {
             // The key stored under this key does not derive this id: the

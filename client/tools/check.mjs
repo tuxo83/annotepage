@@ -1072,15 +1072,18 @@ const main = async () => {
             const LOCAL_LABELS_URL = h.labels || null;
             let PROJECT = '';
             let PUBLIC_KEY = false;
-            const DECLARED_KEY = '', DECLARED_PROJECT = '', KEY_DECLARED = false, SETUP_REQUESTED = false;
+            let DECLARED_KEY = '', DECLARED_PROJECT = '', KEY_DECLARED = false;
+            const SETUP_REQUESTED = false;
             const DECLARED_AUTHOR = '', AUTHOR_FIXED = false, MAX_AUTHOR = 80, ON_CHANGE = null;
-            const ROLE = 'full';
+            let ROLE = 'full';
+            let FRAME_EL = null;
+            const bridgeSend = () => { h.log.push('bridgeSend'); };
             const DOMAINS = [];
             const PATH_PREFIX = h.prefix || '';
             const COPY_IDENTITY = 'harness';
             const complain = (line) => { h.warnings.push(line); };
             const CRYPTO = {};
-            const keyFromText = () => new Uint8Array(32);
+            const keyFromText = (t) => (t ? new Uint8Array(32) : null);
             const derive = () => h.wait('derive');
             const pagePath = () => { h.pathReads += 1; return h.path; };
             const indexOfPath = () => h.wait('index');
@@ -1112,6 +1115,9 @@ const main = async () => {
             const MAX_PAGE = 300;
             const pageProblem = (page) => (page.length > MAX_PAGE
                 || page.indexOf('..') !== -1 || page.charAt(0) !== '/') ? 'shape' : '';
+            // The bridge lives in 55-bridge, not loaded here; destroy() and
+            // configure({ frame }) call bridgeStop, a no-op in 'full' mode.
+            const bridgeStop = () => { h.log.push('bridgeStop'); };
         `;
         const run = new Function('window', 'document', 'h', 'Date', 'FORMAT', 'TOOL_VERSION', 'SITE_VERSION',
             ['\'use strict\';', stubs, read('10-utils.js'), read('30-state.js'), read('80-upgrade.js'),
@@ -1227,10 +1233,10 @@ const main = async () => {
         b.run('slotOf(document).copy = { identity: "harness" }');
         const before = b.run('bootRun');
         b.fn('teardown')();
-        check('destroy: the host is gone, the slot is freed, a boot in flight is made stale',
+        check('destroy: host gone, slot freed, a boot in flight made stale, the bridge stopped',
             [b.run('host') === null, b.run('slotOf(document).copy') === null,
-                b.run('bootRun') - before].join(' '),
-            'true true 1');
+                b.run('bootRun') - before, b.h.log.indexOf('bridgeStop') !== -1].join(' '),
+            'true true 1 true');
     }
     {
         const b = bootHarness();
@@ -1277,16 +1283,75 @@ const main = async () => {
         check('configure({page}): the promise settles on the new list', r.state, 'resolved');
     }
 
-    // configure({ key }) / configure({ frame }): the delicate half, refused for
-    // now rather than half-applied -- a call naming one changes nothing at all.
+    // configure({ key }): another project. The identity is re-pointed and the
+    // whole boot runs again -- the old project's keys and notes gone first, the
+    // new id DERIVED from the key by start(), never carried over.
     {
         const b = bootHarness();
+        b.run('keys = { indexKey: 1 }; keyText = "old"; PROJECT = "OLD"; '
+            + 'DECLARED_PROJECT = "OLD"; notes = [{ id: "stale" }]; PAGE_INDEX = "I"');
+        b.fn('buildHost')();
         b.run('ui = {}');
-        const r = outcome(b.fn('reconfigure')({ key: 'another', page: '/x.html' }));
+        const r = outcome(b.fn('reconfigure')({ key: 'a-new-key' }));
         await flush();
-        check('configure({key}) is refused, and the page in the same call is not applied either',
-            (r.state.indexOf('rejected') === 0) + ' ' + b.run('DECLARED_PAGE === ""'),
-            'true true');
+        check('configure({key}): old project, keys and notes dropped, host taken down, new key deriving',
+            [b.run('PROJECT === ""'), b.run('keys === null'), b.run('keyText === ""'),
+                b.run('notes.length'), b.run('host') === null, b.h.waiting('derive')].join(' '),
+            'true true true 0 true 1');
+        b.h.land('derive', { id: 'NEWPROJECT', indexKey: 2 });
+        await flush();
+        check('configure({key}): the new id is derived and adopted, its page then listed',
+            [b.run('PROJECT'), b.run('PUBLIC_KEY'), b.h.waiting('index')].join(' '),
+            'NEWPROJECT true 1');
+        b.h.land('index', 'J');
+        await flush();
+        b.h.land('call:list', { ok: true, data: {} });
+        await flush();
+        b.h.land('decrypt', [{ id: 'fresh' }]);
+        await flush();
+        check('configure({key}): it settles on the new project\'s notes',
+            [b.run('notes.length'), b.run('notes[0] && notes[0].id'), r.state].join(' '),
+            '1 fresh resolved');
+    }
+
+    // A key that is not a key, and a frame that is not an <iframe>, are refused
+    // whole -- nothing is applied, exactly like a malformed page.
+    {
+        const b = bootHarness();
+        b.run('ui = {}; notes = [{ id: "kept" }]; PROJECT = "KEEP"');
+        const bad = outcome(b.fn('reconfigure')({ key: '' }));
+        await flush();
+        check('configure({key}) with an empty key is refused, and nothing changes',
+            [(bad.state.indexOf('rejected') === 0), b.run('notes.length'), b.run('PROJECT')].join(' '),
+            'true 1 KEEP');
+        const notFrame = outcome(b.fn('reconfigure')({ frame: { nodeType: 1, tagName: 'DIV' } }));
+        await flush();
+        check('configure({frame}) with a non-iframe is refused',
+            notFrame.state.indexOf('rejected') === 0, true);
+    }
+
+    // A combined call switches document in ONE reboot: the page is declared,
+    // then the single reboot lists it under the new key.
+    {
+        const b = bootHarness();
+        b.run('keys = { indexKey: 1 }; PROJECT = "OLD"; DECLARED_PROJECT = "OLD"; notes = [{ id: "old" }]');
+        b.fn('buildHost')();
+        b.run('ui = {}');
+        const r = outcome(b.fn('reconfigure')({ key: 'k2', page: '/doc-two.html' }));
+        await flush();
+        check('configure({key, page}): one reboot, new page declared, deriving the new identity',
+            [b.run('DECLARED_PAGE'), b.run('PROJECT === ""'), b.h.waiting('derive')].join(' '),
+            '/doc-two.html true 1');
+        b.h.land('derive', { id: 'P2', indexKey: 9 });
+        await flush();
+        b.h.land('index', 'K');
+        await flush();
+        b.h.land('call:list', { ok: true, data: {} });
+        await flush();
+        b.h.land('decrypt', [{ id: 'two' }]);
+        await flush();
+        check('configure({key, page}): it settles on the new project\'s notes',
+            [b.run('notes[0] && notes[0].id'), r.state].join(' '), 'two resolved');
     }
 
     // Inert when nobody calls it right: an empty call touches nothing.
@@ -1676,6 +1741,47 @@ const main = async () => {
         const corner = { left: 10, top: 8, right: 300, bottom: 48 };
         check('top-left corner: falls back to the clamped pinned position',
             JSON.stringify(badgePosition(corner, VW, VH)), JSON.stringify({ left: 2, top: 2 }));
+    }
+
+    /* FRAME RECONNECT: the head's 'ready' handler, with the real bridge
+       (55-bridge) and a fake window. When the hands say they are ready -- a
+       fresh iframe, OR the SAME iframe after the host reloaded its src with
+       nobody calling configure -- the head catches them up EXACTLY as a redraw
+       would: the markers always (the badges show outside annotation mode too),
+       and pointing only when the reader is in annotation mode. */
+    {
+        const bridgeSrc = readFileSync(join(SRC, '55-bridge.js'), 'utf8');
+        const uiSrc = readFileSync(join(SRC, '60-ui.js'), 'utf8');
+        const from = uiSrc.indexOf('const startHeadBridge');
+        const headBridge = uiSrc.slice(from, uiSrc.indexOf('\n};', from) + 3);
+        const onReady = (modeOn) => {
+            const probe = { markers: 0, sent: [] };
+            const peer = { postMessage: (m) => probe.sent.push(m) };
+            const win = { _msg: null,
+                addEventListener(t, fn) { if (t === 'message') this._msg = fn; },
+                removeEventListener() { this._msg = null; } };
+            const fire = new Function('window', 'peer', 'probe', 'modeOn',
+                ['\'use strict\';', bridgeSrc,
+                    'const complain = () => {};',
+                    'let mode = modeOn;',
+                    'const pickPayload = () => ({ p: 1 });',
+                    'const sendMarkers = () => { probe.markers += 1; };',
+                    'const headPicked = () => {}, headTapped = () => {},'
+                        + ' headAnchored = () => {}, headEscape = () => {};',
+                    headBridge,
+                    'startHeadBridge(peer);',
+                    'return () => window._msg({ data: { ns: \'annotepage/bridge/1\','
+                        + ' type: \'ready\' }, source: peer });'].join('\n'))(win, peer, probe, modeOn);
+            fire();
+            return { markers: probe.markers,
+                pointing: probe.sent.filter((m) => m.type === 'pick:on').length };
+        };
+        const off = onReady(false);
+        check('frame reconnect: ready outside annotation mode re-sends the markers, no pointing',
+            off.markers + ' ' + off.pointing, '1 0');
+        const on = onReady(true);
+        check('frame reconnect: ready in annotation mode re-sends the markers AND turns pointing on',
+            on.markers + ' ' + on.pointing, '1 1');
     }
 
     process.stdout.write(failures ? '\n' + failures + ' failure(s)\n' : '\neverything conforms\n');

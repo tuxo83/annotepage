@@ -128,13 +128,14 @@ const startHeadBridge = (frameWindow) => {
     }
     bridgeConnect(frameWindow);
     onBridge('ready', () => {
-        // The hands (re)appeared -- a reload of the iframe rebuilds them. If the
-        // reader is already in annotation mode, catch the new hands up: turn
-        // pointing on and hand over the current markers.
-        if (mode) {
-            bridgeSend('pick:on', pickPayload());
-            sendMarkers();
-        }
+        /* The hands (re)appeared. A reload of the iframe rebuilds them from
+           nothing -- and the host may reload the SAME iframe (its src changes)
+           with nobody calling configure. Catch them up EXACTLY as a redraw
+           would: the markers ALWAYS -- the badges show outside annotation mode
+           too, so a reconnect that sent nothing would drop the numbers -- and
+           pointing only if the reader is in annotation mode. */
+        sendMarkers();
+        if (mode) bridgeSend('pick:on', pickPayload());
     });
     onBridge('picked', (d) => headPicked(d));
     onBridge('tapped', (d) => headTapped(d));
