@@ -198,6 +198,10 @@ code:not(pre code) {
 .pg-bar .ver { margin-left: auto; }
 .pg-bar b { color: var(--text); font-weight: 650; }
 .pg-h { margin: 0 0 .7rem; font-size: .95rem; font-weight: 650; letter-spacing: -.01em; }
+/* Concrete text inside a screen: a dim helper line (wp-admin's own) and a line
+   of real page copy, so a crop reads as a filled screen, not a grey skeleton. */
+.pg-note { margin: -.1rem 0 .7rem; font-size: .74rem; line-height: 1.45; color: var(--dim); }
+.pg-txt  { margin: 0 0 .6rem; font-size: .78rem; line-height: 1.5; }
 
 /* Visibility setting: real radio rows with labels, the first one chosen. */
 .opts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .55rem; }
@@ -307,11 +311,11 @@ main .wrap { counter-reset: step; }
                         <div class="pg">
                             <div class="pg-bar"><span>your-site.com/wp-admin</span><span class="ver">Plugins</span></div>
                             <p class="pg-h">Upload Plugin</p>
+                            <p class="pg-note">If you have a plugin in a .zip format, upload it here.</p>
                             <div class="wp-up">
                                 <span class="wp-drop">annotepage-wordpress-1.0.2.zip</span>
                                 <span class="wp-btn">Install Now</span>
                             </div>
-                            <div class="bar-line w45 below"></div>
                         </div>
                     </div>
                 </div>
@@ -324,13 +328,11 @@ main .wrap { counter-reset: step; }
                 <div>
                     <div class="frame" aria-hidden="true">
                         <div class="pg">
-                            <div class="pg-bar"><span>your-site.com/about</span><span class="ver">version <b>1.0.2</b></span></div>
+                            <div class="pg-bar"><span>your-site.com/about</span></div>
                             <p class="pg-h">About us</p>
+                            <p class="pg-txt">We started in 2019 with a single small shop.</p>
                             <div class="bar-line w85"></div>
-                            <div class="bar-line w70"></div>
-                            <div class="bar-line w45"></div>
                             <div class="bar-line w70 below"></div>
-                            <div class="bar-line w85"></div>
                         </div>
                         <span class="pill"><span class="dot"></span>Annotate</span>
                     </div>
@@ -364,10 +366,9 @@ main .wrap { counter-reset: step; }
             </li>
         </ol>
 
-        <h2>The key, and your other environments</h2>
-        <p class="part-intro">The same key on two sites is one set of notes.</p>
-        <p>Paste your staging key into your development site and the two share every note, because a page is found by its path, not its domain. Drawing a new key starts a new project instead &mdash; nothing is deleted, and the screen says so before it happens.</p>
-        <p>Whether the key travels in the page or is asked of each reviewer once (<b>secure</b> mode) is set on the same screen, and laid out on the <a href="how-to-install-it.html#modes">install page</a>. In secure mode, losing it loses the notes: there is <a href="questions.html#no-recovery">no recovery</a>.</p>
+        <h2>One more thing, when you need it</h2>
+        <p class="part-intro">One key is one set of notes &mdash; carry it between sites, or keep it to one.</p>
+        <p>Paste the same key into a staging or development site and both share every note; draw a new key and you start a fresh project instead. How the key travels &mdash; in the page, or asked of each reviewer once in <b>secure</b> mode &mdash; is set on the same screen. <a href="how-to-install-it.html#modes">The install page lays it out</a>, including that secure mode has <a href="questions.html#no-recovery">no recovery</a>.</p>
 
         <p class="see-out">
             <a class="more" href="how-to-use-it.html">See a detailed usage example<span class="arrow" aria-hidden="true">&rarr;</span></a>
