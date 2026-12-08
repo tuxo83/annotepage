@@ -46,6 +46,9 @@ const reload = () => {
         return readList(r.data).then((read) => {
             if (index !== PAGE_INDEX) return null;
             notes = read;
+            /* Decide what is "new" against what the reader last saw, BEFORE the
+               draw -- the list rows and the badges read the flag it sets. */
+            markNewness(notes);
             currentFailure = null;
             redraw();
             return null;

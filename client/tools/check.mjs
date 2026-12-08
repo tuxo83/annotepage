@@ -1094,6 +1094,9 @@ const main = async () => {
             const readList = () => h.wait('decrypt');
             const anchor = () => {}, drawMarkers = () => {}, closePop = () => {}, closeForm = () => {},
                 hideHighlight = () => {};
+            // markNewness lives in 60-ui (not loaded here), like anchor/drawMarkers
+            // above: reload() calls it before redraw, so the harness stubs it.
+            const markNewness = () => {};
             const drawPanel = () => { const once = h.onDraw; h.onDraw = null; if (once) once(); };
             const leaveMode = () => { mode = false; };
             const buildHost = () => {

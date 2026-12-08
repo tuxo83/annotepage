@@ -305,6 +305,23 @@
     outline-offset: 2px;
 }
 
+/* NEW SINCE THE READER LAST LOOKED: a small dot at the corner of the number.
+   No animation -- on a phone that is noise, not a signal. The accent-coloured
+   halo separates the dot from the badge whatever state colour it carries, and
+   the light centre keeps it visible even on the accent badge itself. It clears
+   the moment the note is opened. */
+.ap-marker-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--ap-accent-text);
+    box-shadow: 0 0 0 2px var(--ap-accent);
+    pointer-events: none;
+}
+
 /* ----------------------------------------------------------------------------
    The panel.
    ---------------------------------------------------------------------------- */
@@ -462,6 +479,10 @@
 .ap-row-pending .ap-row-dot { background: var(--ap-text-soft); }
 .ap-row-done .ap-row-dot { background: transparent; border: 1px solid var(--ap-border); }
 .ap-row-done .ap-row-about { color: var(--ap-text-soft); }
+/* NEW SINCE THE READER LAST LOOKED: the card is ringed in the accent, nothing
+   more -- discreet, no animation. The inset ring sits on top of the 1px border
+   so it never shifts the row, and it clears the moment the note is opened. */
+.ap-row-new { border-color: var(--ap-accent); box-shadow: inset 0 0 0 1px var(--ap-accent); }
 @media (prefers-reduced-motion: reduce) { .ap-row { transition: none; } }
 
 /* -- a window that is not the panel --------------------------------------

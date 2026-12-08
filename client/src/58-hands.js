@@ -168,9 +168,22 @@ const drawMarkers = () => {
         const what = n === 1 ? T('marker.one') : T('marker.n', { n: n });
         const how = T(state === 'open' ? 'list.state_open'
             : (state === 'pending' ? 'list.state_pending' : 'list.state_done'));
-        badge.title = what + ' \u2014 ' + how;
+        /* A note in this group changed since the reader last looked: a dot on
+           the number. `_new` in full mode, `fresh` on the item the head sent in
+           frame mode -- the same fact under the two shapes group.notes can hold. */
+        let fresh = false;
+        for (let k = 0; k < group.notes.length; k += 1) {
+            if (group.notes[k]._new || group.notes[k].fresh) { fresh = true; break; }
+        }
+        badge.title = what + ' \u2014 ' + how + (fresh ? ' \u2014 ' + T('mark.new') : '');
         badge.setAttribute('aria-label', T('marker.open') + ' \u2014 ' + what
-            + ' \u2014 ' + how);
+            + ' \u2014 ' + how + (fresh ? ' \u2014 ' + T('mark.new') : ''));
+        if (fresh) {
+            badge.classList.add('ap-marker-new');
+            const dot = create('span', 'ap-marker-dot');
+            dot.setAttribute('aria-hidden', 'true');
+            badge.appendChild(dot);
+        }
         const at = badgePosition(r, window.innerWidth, window.innerHeight);
         badge.style.left = at.left + 'px';
         badge.style.top = at.top + 'px';

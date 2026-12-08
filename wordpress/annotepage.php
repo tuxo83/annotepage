@@ -210,7 +210,7 @@ define( 'ANNOTEPAGE_CLIENT_SRC', 'https://cdn.jsdelivr.net/npm/annotepage-client
    client package the copy was taken from. It is the enqueue version in local
    mode -- a real `?ver=` that busts a cache when a release ships a new client --
    where the CDN mode wants none, the range being re-resolved by jsDelivr itself. */
-define( 'ANNOTEPAGE_CLIENT_VERSION', '2.38.1' );
+define( 'ANNOTEPAGE_CLIENT_VERSION', '2.39.0-rc.1' );
 
 /**
  * THE ADDRESS THE NOTES GO TO, when nobody has said otherwise.
