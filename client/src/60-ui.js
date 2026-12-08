@@ -49,7 +49,8 @@ const markerItem = (note) => ({
     selector: note.selector,
     fingerprint: note.fingerprint,
     excerpt: note.excerpt,
-    state: noteState(note)
+    state: noteState(note),
+    fresh: !!note._new
 });
 
 const sendMarkers = () => {
@@ -336,7 +337,8 @@ const failureBlock = (failure, onClose) => {
 const noteRow = (note, orphan) => {
     const live = note.resolved_at ? alreadyDeployed(note.resolved_version) : false;
     const state = note.resolved_at ? (live ? 'done' : 'pending') : 'open';
-    const row = create('button', 'ap-row ap-row-' + state);
+    const row = create('button', 'ap-row ap-row-' + state
+        + (note._new ? ' ap-row-new' : ''));
     row.type = 'button';
     row.setAttribute('data-ap-note', String(note.id));
 
@@ -365,7 +367,8 @@ const noteRow = (note, orphan) => {
        spelled out in the accessible name, with what the note is about. */
     row.setAttribute('aria-label', T('list.open') + ' -- ' + about + ' -- '
         + T(state === 'open' ? 'list.state_open'
-            : (state === 'pending' ? 'list.state_pending' : 'list.state_done')));
+            : (state === 'pending' ? 'list.state_pending' : 'list.state_done'))
+        + (note._new ? ' -- ' + T('mark.new') : ''));
     row.title = T('list.open');
 
     row.addEventListener('click', () => showNote(note, orphan));
@@ -381,10 +384,66 @@ const noteRow = (note, orphan) => {
    badge that says 3, it holds three. */
 let popNotes = null;
 
+/* -- "New since you last looked" ------------------------------------------
+   What counts as a change the reader has not seen: a reply added, the note
+   resolved or reopened, the fix shipped, or a title written for it. A
+   signature, not a copy -- the body text never leaves the server. */
+const noteSignature = (note) => {
+    const replies = note.replies || [];
+    let last = '';
+    if (replies.length) last = String(replies[replies.length - 1].created_at || '');
+    return replies.length + '|' + (note.resolved_at || '') + '|'
+        + (note.resolved_version || '') + '|' + (note.title || '') + '|' + last;
+};
+
+/* Flag each note "new" or not, against what the reader last saw. A note open
+   right now, or met for the very first time, is never new: it is simply
+   recorded as seen -- so a fresh page does not light up wholesale, and the
+   reader's own reply does not mark their own note. Everything else is new when
+   its signature has moved. Runs at every read (reload), before redraw. */
+const markNewness = (list) => {
+    const seen = readSeen(PROJECT);
+    const open = popNotes ? popNotes.ids : [];
+    let changed = false;
+    for (let i = 0; i < list.length; i += 1) {
+        const note = list[i];
+        const sig = noteSignature(note);
+        const isOpen = open.indexOf(note.id) !== -1;
+        const known = Object.prototype.hasOwnProperty.call(seen, note.id);
+        if (isOpen || !known) {
+            note._new = false;
+            if (seen[note.id] !== sig) { seen[note.id] = sig; changed = true; }
+        } else {
+            note._new = seen[note.id] !== sig;
+        }
+    }
+    if (changed) writeSeen(PROJECT, seen);
+};
+
+/* The reader just opened these: absorb their current state so the mark clears
+   and stays clear until something new lands. */
+const markSeenNow = (list) => {
+    if (!list || !list.length) return false;
+    const seen = readSeen(PROJECT);
+    let changed = false;
+    let cleared = false;
+    for (let i = 0; i < list.length; i += 1) {
+        if (list[i]._new) cleared = true;
+        const sig = noteSignature(list[i]);
+        list[i]._new = false;
+        if (seen[list[i].id] !== sig) { seen[list[i].id] = sig; changed = true; }
+    }
+    if (changed) writeSeen(PROJECT, seen);
+    return cleared;
+};
+
 const showNotes = (notes, orphan, title, why) => {
     const ids = [];
     for (let i = 0; i < notes.length; i += 1) ids.push(notes[i].id);
     popNotes = { ids: ids, orphan: orphan, why: why || null };
+    /* Opening is seeing: the "new" mark on these clears at once, in the list and
+       on the page. redraw() below repaints both from the now-cleared flags. */
+    const wasFresh = markSeenNow(notes);
     openPop(title, (into) => {
         /* WHY THE PAGE DID NOT MOVE, at the top of what the reader is now
            looking at. It is one line and it only exists when there is
@@ -395,6 +454,8 @@ const showNotes = (notes, orphan, title, why) => {
             into.appendChild(noteCard(notes[i], orphan));
         }
     });
+    // Repaint the list row and the page badge only if a mark actually cleared.
+    if (wasFresh) redraw();
 };
 
 /* `showNote` and not `openNote`: 40-api.js already has an openNote, and it

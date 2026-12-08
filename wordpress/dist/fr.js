@@ -120,6 +120,7 @@
         "list.state_pending": "Résolue, en attente de déploiement",
         "list.state_done": "Résolue et en ligne",
         "list.untitled": "Une remarque",
+        "mark.new": "du nouveau depuis votre dernier passage",
         "config.show": "Fichier pour votre assistant",
         "config.title": "Le fichier dont votre assistant a besoin",
         "config.where": "Sur la machine où tourne l’assistant, enregistrez-le sous :",

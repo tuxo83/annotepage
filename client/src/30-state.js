@@ -155,6 +155,39 @@ const forgetSalt = (project) => {
     }
 };
 
+/* WHAT EACH NOTE LOOKED LIKE WHEN THE READER LAST LOOKED AT IT. A reply or a
+   resolution can land without the reader doing anything -- read on the next
+   visit, or pushed in by the host's refresh() -- and the panel would show it
+   with nothing to say it is new. We keep, per note id, a short signature of its
+   last-seen state (never its text, which stays on the server); a note whose
+   signature has moved since is marked "new" until it is opened.
+
+   UNDER THE PROJECT ID, exactly like the key and for the same reason: two
+   projects reviewed from one browser must not cross, and note ids restart per
+   project. */
+const SEEN_KEY = (project) => 'annotepage/seen/' + project;
+
+const readSeen = (project) => {
+    try {
+        const raw = window.localStorage.getItem(SEEN_KEY(project));
+        if (!raw) return {};
+        const map = JSON.parse(raw);
+        return (map && typeof map === 'object') ? map : {};
+    } catch (e) {
+        // No storage, or a value we did not write: start clean. The only cost
+        // is that nothing reads as "new" until notes are opened once.
+        return {};
+    }
+};
+
+const writeSeen = (project, map) => {
+    try {
+        window.localStorage.setItem(SEEN_KEY(project), JSON.stringify(map));
+    } catch (e) {
+        // No consequence beyond the "new" marks not surviving this visit.
+    }
+};
+
 function readAuthor() {
     let raw = '';
     try {

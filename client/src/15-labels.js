@@ -122,6 +122,9 @@ ns.defaultLabels = {
     'list.state_pending': 'Resolved, waiting to be deployed',
     'list.state_done': 'Resolved and online',
     'list.untitled': 'A note',
+    // Spoken form of the "new" mark (the ringed card, the dot on the badge), so
+    // the change is not carried by a colour alone.
+    'mark.new': 'new since you last looked',
     /* -- What the whole project holds ------------------------------------
        ONE ROW, ALWAYS, UNDER THE HEADER. A count is a glance, not a section:
        it was a fold behind a fourth link in a 350px header, and both that link

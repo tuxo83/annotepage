@@ -316,6 +316,10 @@ const publishController = () => {
         close: () => { if (mode) leaveMode(); },
         toggle: () => toggleMode(),
         get isOpen() { return mode; },
+        // Re-read the notes in place, without closing or reopening the panel:
+        // the host calls it when it knows a reply has landed. Returns reload's
+        // promise so the host can wait for the read if it wants to.
+        refresh: () => reload(),
         configure: (options) => reconfigure(options),
         destroy: () => teardown()
     };
